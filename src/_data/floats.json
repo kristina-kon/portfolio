@@ -1,7 +1,7 @@
 {
   "about": "Floating images in the home hero, in % of the hero; m* values are for phones. depth 0 is far, 1 is near: it sets the orbit on arrival and how far an image drifts afterwards. Keep dark images clear of the name, which is dark too.",
   "items": [
-    {"src": "/assets/photos/aeneis-mimosa-black.webp", "x": 19.4, "y": -3, "w": 13, "r": "3/4", "depth": 0.7, "mx": 2, "my": -2, "mw": 30},
+    {"src": "/assets/photos/float-mimosa-black.webp", "x": 19.4, "y": -3, "w": 13, "r": "3/4", "depth": 0.7, "mx": 2, "my": -2, "mw": 30},
     {"src": "/assets/photos/aeneis-como.webp", "x": 70.1, "y": -2, "w": 5.2, "r": "5/6", "depth": 0.4, "mx": 80, "my": 12, "mw": 14},
     {"src": "/assets/photos/tajmi-mood-2.webp", "x": 55.5, "y": 9, "w": 7.9, "r": "3/4", "depth": 1, "mx": 40, "my": 9, "mw": 20},
     {"src": "/assets/photos/aeneis-front.webp", "x": 76.5, "y": 5, "w": 14.6, "r": "3/4", "depth": 0.55, "mx": 64, "my": 21, "mw": 34},

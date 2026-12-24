@@ -52,6 +52,54 @@ export const keys = {
     return s + line('M80 60V180', 5) + mirror(solid(sideLeaf)) + stem(bits[3]);
   },
 };
+// ---- The main key: a K grown into the bow, lying on its side ----------
+const bez = ([a, b, c, d], t) => { const u = 1 - t; return [0, 1].map((i) => u ** 3 * a[i] + 3 * u * u * t * b[i] + 3 * u * t * t * c[i] + t ** 3 * d[i]); };
+// A stroke that swells and thins, like a pen: w(t) is its half width.
+function pen(pts, w, k = 28) {
+  const l = [], r = [];
+  for (let i = 0; i <= k; i++) {
+    const t = i / k, [x, y] = bez(pts, t), [p, q] = [bez(pts, Math.max(0, t - 0.01)), bez(pts, Math.min(1, t + 0.01))], L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
+    const nx = (-(q[1] - p[1]) / L) * w(t), ny = ((q[0] - p[0]) / L) * w(t);
+    l.push(`${n(x + nx)} ${n(y + ny)}`); r.unshift(`${n(x - nx)} ${n(y - ny)}`);
+  }
+  return solid(`M${l.join('L')}L${r.join('L')}Z`);
+}
+const sprig = (x, y, a, L, w) => `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(a)})">${solid(`M0 0C${n(L * 0.2)} ${-w} ${n(L * 0.65)} ${-w} ${L} 0C${n(L * 0.65)} ${w} ${n(L * 0.2)} ${w} 0 0ZM${n(L * 0.24)} 0C${n(L * 0.4)} ${n(-w * 0.16)} ${n(L * 0.62)} ${n(-w * 0.16)} ${n(L * 0.76)} 0C${n(L * 0.62)} ${n(w * 0.16)} ${n(L * 0.4)} ${n(w * 0.16)} ${n(L * 0.24)} 0Z`, 'fill-rule="evenodd"')}</g>`;
+
+export function mainKey(small = false) {
+  const X = 168, Y = 170, R = 132, at = (deg, r = R) => { const [x, y] = pol(r, (deg * Math.PI) / 180); return [X + x, Y + y]; };
+  let s = '';
+  // two branches leave the collar and meet, curling, on the far side
+  for (const m of [1, -1]) {
+    let l = [], r = [];
+    for (let a = 0; a <= 180; a += 4) { const w = lerp(6.5, 2.8, a / 180) * (small ? 1.7 : 1); l.push(at(m * a, R + w).map(n).join(' ')); r.unshift(at(m * a, R - w).map(n).join(' ')); }
+    s += solid(`M${l.join('L')}L${r.join('L')}Z`);
+    if (small) continue;
+    for (let i = 0; i < 10; i++) {
+      const a = 18 + i * 16, [x, y] = at(m * a), out = i % 2 === 0;
+      s += sprig(x, y, m * (a + (out ? 52 : 128)), out ? 40 - i * 1.4 : 25, out ? 11 : 7.5);
+      if (out && i) { const [bx, by] = at(m * (a - 8), R + 17), [cx, cy] = at(m * (a - 1)); s += line(`M${n(cx)} ${n(cy)}L${n(bx)} ${n(by)}`, 2) + `<circle cx="${n(bx)}" cy="${n(by)}" r="4.4"/>`; }
+    }
+  }
+  // the letter: a trunk, a thin arm that flowers, a leg that ends in a scroll
+  const b = small ? 1.35 : 1, top = Y - 116, foot = Y + 116;
+  s += solid(`M${120 - 13 * b} ${top + 14}C${120 - 10 * b} ${Y - 40} ${120 - 10 * b} ${Y + 40} ${120 - 13 * b} ${foot - 14}H${120 + 13 * b}C${120 + 10 * b} ${Y + 40} ${120 + 10 * b} ${Y - 40} ${120 + 13 * b} ${top + 14}Z`);
+  for (const [y, m] of [[top, 1], [foot, -1]]) s += solid(`M86 ${y + m * 6}Q120 ${y - m * 8} 154 ${y + m * 6}Q146 ${y + m * 17} 131 ${y + m * 17}H109Q94 ${y + m * 17} 86 ${y + m * 6}Z`);
+  s += pen([[126, 192], [166, 172], [192, 140], [211, 104]], (t) => (3.2 + 2 * t) * (small ? 2.2 : 1));
+  s += pen([[150, 178], [186, 176], [204, 232], [236, 246]], (t) => (small ? 13 : 3 + 11 * Math.sin(Math.min(1, t * 1.25 + 0.03) * Math.PI) * (1 - t * 0.2)));
+  if (!small) {
+    s += '<circle cx="236" cy="246" r="5"/>' + pen([[236, 246], [259, 256], [270, 222], [247, 220]], (t) => 5 - 3 * t) + '<circle cx="246" cy="223" r="6"/>';
+    s += `<g transform="translate(216 95) rotate(28) scale(.82)">${solid('M0 12C-24 6 -30 -18 -24 -40L-11 -24L0 -46L11 -24L24 -40C30 -18 24 6 0 12Z')}</g>`;
+    s += sprig(168, 164, -104, 36, 9) + sprig(190, 138, 14, 36, 9) + sprig(198, 214, -30, 34, 8.5) + sprig(112, 138, 214, 34, 8.5) + sprig(112, 202, 146, 34, 8.5) + sprig(X - R + 1, Y, 0, 32, 9);
+  }
+  // collar, shaft and bit
+  const x0 = X + R, sh = small ? 13 : 7.5;
+  s += solid(`M${x0 - 4} ${Y - 20}h10v40h-10zM${x0 + 11} ${Y - 28}h12v56h-12zM${x0 + 28} ${Y - 18}h8v36h-8z`) + solid(`M${x0 + 36} ${Y - sh}H640a${sh} ${sh} 0 0 1 0 ${sh * 2}H${x0 + 36}z`);
+  if (!small) s += `<circle cx="${x0 + 62}" cy="${Y}" r="13"/>` + solid(`M${x0 + 78} ${Y - 11}h7v22h-7z`);
+  return s + solid(small ? `M540 ${Y}h84v84h-26v-28h-20v28h-38z` : `M548 ${Y}h74v72h-20v-16h-10v16h-14v-26h-10v26h-20zM577 ${Y + 14}v18h24v-18z`, 'fill-rule="evenodd"');
+}
+const lerp = (a, b, t) => a + (b - a) * t;
+
 export const keySvg = (name) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 0 188 366" fill="currentColor" aria-hidden="true">${keys[name]()}</svg>`;
 
 // ---- Project objects --------------------------------------------------

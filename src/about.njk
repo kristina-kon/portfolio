@@ -11,11 +11,13 @@ permalink: /about/
     <div class="parade" aria-hidden="true"><div>{% for i in [1,2,3,4] %}<span>kristina kon</span>{% endfor %}</div></div>
     <img class="story-photo" src="/assets/photos/kristina-about.webp" width="1042" height="1302" alt="Kristina in wide mustard trousers and a black jacket, looking up into the light in front of a curved studio backdrop">
     <div class="story-text">
-      <p class="lead"><span class="initial" aria-hidden="true">I</span><span class="sr">I</span>’m Kristina and I transform complex ideas into clear, emotionally compelling brands’ narratives that serve design and business strategy.</p>
+      <p class="lead"><span class="initial" aria-hidden="true"><b>I</b></span><span class="sr">I</span>’m Kristina and I transform complex ideas into clear, emotionally compelling brands’ narratives that serve design and business strategy.</p>
       <p>Supported by a background in sociology and a lifelong passion for art I’m going deep down to the roots of the problem to connect the right dots.</p>
       <p>I uncover the precise insight that unlocks meaning and clarity — the kind that defines brand storytelling and sets the right strategy in motion.</p>
       <p>My contribution is a brand longevity on the market.</p>
     </div>
+    {# Ivy from the garden, over its wall and up the posts of the frame. #}
+    <i class="post"></i><i class="post"></i>
   </article>
 
   {# A white wall with a garden behind it, cut open tile by tile. The key is set
@@ -24,22 +26,24 @@ permalink: /about/
      scripts/garden.mjs by way of _data/spots.json. #}
   {% macro gateKey(real) %}
     <button class="gate-key" type="button"{% if real %} data-key aria-pressed="false"{% endif %}>
-      <span class="gate-key-art">{% include "art/key-global.svg" %}</span>
+      <span class="gate-key-art">{% include "art/key-main.svg" %}</span>
       <span data-key-label>Open the garden</span>
     </button>
   {% endmacro %}
+  <div class="gate-slot">
   <section class="gate" data-wall aria-label="The secret garden">
     <div class="gate-garden" data-garden inert>
       <div class="scene" data-scene>
-        <img src="/assets/art/garden.webp" width="2400" height="1500" alt="A garden at night: a rose arch, a fountain with a crowned frog, statues, a samovar and an easel among tall flowers">
+        <img src="/assets/art/garden.webp" width="2400" height="1500" alt="A garden at night: a rose arch, an ivy-covered wall, a fountain with a crowned frog, statues, a samovar and an easel among foxgloves, lilies and peonies">
         {% for t in garden %}{% set s = spots[t.id] %}
-        <button class="spot spot-{{ t.id }}" type="button" data-open="tale-{{ t.id }}" style="--sx:{{ s.x }}%;--sy:{{ s.y }}%;--sw:{{ s.w }}%;--sh:{{ s.h }}%;--bx:{{ s.bx }}%;--by:{{ s.by }}%;--bs:{{ 10000 / s.w }}%;--mask:url(/assets/art/spot-{{ t.id }}.webp)"><span>{{ t.name }}</span></button>
+        <button class="spot spot-{{ t.id }}" type="button" data-open="tale-{{ t.id }}" style="--sx:{{ s.x }}%;--sy:{{ s.y }}%;--sw:{{ s.w }}%;--sh:{{ s.h }}%;--bx:{{ s.bx }}%;--by:{{ s.by }}%;--bs:{{ 10000 / s.w }}%;--mask:url(/assets/art/spot-{{ t.id }}.webp)"><i></i><span>{{ t.name }}</span></button>
         {% endfor %}
       </div>
     </div>
-    <div class="gate-layer">{{ gateKey(true) }}<p class="gate-hint">Six things here have a story<span>. Swipe to look around</span></p></div>
+    <div class="gate-layer">{{ gateKey(true) }}</div>
     <div class="gate-layer wall" aria-hidden="true" inert>{{ gateKey(false) }}</div>
   </section>
+  </div>
 
   {% for t in garden %}{% set s = spots[t.id] %}
   <dialog class="tale" id="tale-{{ t.id }}" aria-labelledby="tale-{{ t.id }}-title">

@@ -12,10 +12,10 @@ function whileVisible(el, fn) {
   }).observe(el);
 }
 
-// ---- Menu: a mark on the edge of the key shows where you are -----------
+// ---- Menu: a mark on the border of the box shows where you are -----------
 const mark = $('[data-mark]');
 if (mark) {
-  const links = [...document.querySelectorAll('.nav-stem a')];
+  const links = [...document.querySelectorAll('.nav a')];
   const place = () => {
     const a = links.find((l) => l.hasAttribute('aria-current'));
     mark.hidden = !a;
@@ -23,14 +23,30 @@ if (mark) {
   };
   const spies = links.filter((l) => l.dataset.spy).map((l) => [l, document.getElementById(l.dataset.spy)]);
   if (spies.length) {
-    const update = () => {
-      const line = innerHeight * 0.45;
-      // The section whose top was passed last, in page order.
-      const [now] = spies.filter(([, el]) => el.getBoundingClientRect().top <= line).sort((x, y) => y[1].offsetTop - x[1].offsetTop)[0] || spies[0];
+    const show = (now) => {
       if (now.hasAttribute('aria-current')) return;
-      for (const [l] of spies) l.toggleAttribute('aria-current', l === now);
+      for (const [l] of spies) l.removeAttribute('aria-current');
       now.setAttribute('aria-current', 'true');
       place();
+    };
+    // After a click the mark goes straight to its link and waits there until the
+    // page has arrived, instead of stopping at every section on the way.
+    let going = false, idle = 0;
+    const arrive = () => { if (going) { going = false; update(); } };
+    for (const [l] of spies) l.addEventListener('click', () => { show(l); going = true; });
+    addEventListener('scrollend', arrive);
+    for (const type of ['wheel', 'touchmove', 'keydown']) addEventListener(type, () => { going = false; }, { passive: true });
+    const update = () => {
+      if (going) {
+        // Browsers without scrollend: arrived once scrolling has gone quiet.
+        clearTimeout(idle);
+        if (!('onscrollend' in window)) idle = setTimeout(arrive, 180);
+        return;
+      }
+      const line = innerHeight * 0.45;
+      // The section whose top was passed last, in page order.
+      const [now] = spies.filter(([, el]) => el.getBoundingClientRect().top <= line).sort((x, y) => y[1].getBoundingClientRect().top - x[1].getBoundingClientRect().top)[0] || spies[0];
+      show(now);
     };
     addEventListener('scroll', update, { passive: true });
     update();
@@ -39,6 +55,14 @@ if (mark) {
   document.fonts.ready.then(() => { place(); setTimeout(() => mark.classList.add('is-set'), 100); });
   addEventListener('resize', place);
   place();
+}
+
+// ---- Home: the climbers move at their own pace ------------------------
+const drifts = document.querySelectorAll('[data-drift]');
+if (drifts.length && !still.matches) {
+  const drift = () => { for (const el of drifts) el.style.transform = `translate3d(0, ${(Math.min(scrollY, 4200) * el.dataset.drift).toFixed(1)}px, 0)`; };
+  addEventListener('scroll', () => requestAnimationFrame(drift), { passive: true });
+  drift();
 }
 
 // ---- Home hero: images arrive on an orbit, then float ------------------
@@ -174,13 +198,39 @@ class Wall {
     this.root.addEventListener('pointerdown', (e) => {
       if (!this.allOpen && !e.target.closest('button')) { this.last = null; this.peek(this.at(e)); }
     });
+    const slot = this.root.parentElement, page = document.querySelectorAll('.nav, .skip, .story, .footer');
+    let done = 0;
     key.addEventListener('click', () => {
-      const b = key.getBoundingClientRect();
-      const open = this.toggle(this.at({ clientX: b.left + b.width / 2, clientY: b.top + b.height / 2 }) || { x: 0, y: this.rows });
-      key.setAttribute('aria-pressed', open);
-      this.root.classList.toggle('is-open', open);
-      garden.inert = !open;
-      for (const label of this.root.querySelectorAll('[data-key-label]')) label.textContent = open ? 'Close the garden' : 'Open the garden';
+      const b = key.getBoundingClientRect(), r = this.root.getBoundingClientRect(), opening = !this.allOpen;
+      const from = { clientX: b.left + b.width / 2, clientY: b.top + b.height / 2 };
+      const start = this.at(from) || { x: 0, y: this.rows };
+      clearTimeout(done);
+      if (opening) {
+        // Fill the screen first, from wherever the wall was standing.
+        this.root.classList.add('is-full');
+        document.documentElement.classList.add('is-locked');
+        this.build();
+        if (!still.matches) this.root.animate([{ transform: `translateY(${r.top}px)` }, { transform: 'none' }], { duration: 750, easing: 'cubic-bezier(0.6, 0, 0.2, 1)' });
+        done = setTimeout(() => scrollTo({ top: slot.getBoundingClientRect().top + scrollY, behavior: 'instant' }), 800);
+      } else {
+        // Give the wall time to close, then hand the page back.
+        scrollTo({ top: slot.getBoundingClientRect().top + scrollY, behavior: 'instant' });
+        done = setTimeout(() => {
+          this.root.classList.remove('is-full');
+          document.documentElement.classList.remove('is-locked');
+          for (const el of page) el.inert = false;
+        }, still.matches ? 0 : 1700);
+      }
+      this.toggle(start);
+      if (opening) for (const el of page) el.inert = true;
+      key.setAttribute('aria-pressed', opening);
+      this.root.classList.toggle('is-open', opening);
+      garden.inert = !opening;
+      garden.scrollLeft = (garden.scrollWidth - garden.clientWidth) / 2;
+      for (const label of this.root.querySelectorAll('[data-key-label]')) label.textContent = opening ? 'Close the garden' : 'Open the garden';
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && this.allOpen && !$('dialog[open]')) key.click();
     });
     // The ink copy can't be hovered or focused, so it mirrors the real key.
     const ink = $('.gate-key', this.wall);
@@ -235,57 +285,49 @@ for (const spot of document.querySelectorAll('[data-open]')) {
   tale.addEventListener('click', (e) => { if (e.target === tale) tale.close(); });
 }
 
-// ---- Case hero: white squares on a fixed grid ---------------------------
-// Now and then one goes out and another lights up, or one slides to the next
-// cell. Starting cells come from the sketch: 100px squares on 1440 x 800.
+// ---- Case hero: white squares sliding on a fixed grid -------------------
+// Starting cells come from the sketch: 100px squares on 1440 x 800.
 const START = [[0,0],[1,0],[2,0],[12,0],[13,0],[14,0],[0,1],[2,1],[3,1],[12,1],[3,2],[0,4],[1,4],[4,4],[0,5],[4,5],[0,6],[5,6],[11,6],[12,6],[12,7],[13,7],[14,7]];
 const WAYS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const any = (list) => list[Math.floor(Math.random() * list.length)];
 
 function squares(root) {
-  let cols, rows, size, list = [], timer = 0, on = false;
+  const stage = root.parentElement, facts = $('.stage-facts', stage);
+  let cols, rows, size, list = [], timer = 0, on = false, last;
   const free = (x, y) => x >= 0 && y >= 0 && x < cols && y < rows && !list.some((q) => q.x === x && q.y === y);
   // The middle of the picture stays clear.
   const quiet = (x, y) => Math.abs((x + 0.5) / cols - 0.5) < 0.17 && (y + 0.5) / rows < 0.8;
   const place = (q) => { q.el.style.transform = `translate3d(${q.x * size}px, ${q.y * size}px, 0)`; };
   const beat = () => {
-    const q = any(list);
-    if (Math.random() < 0.4) {
-      const ways = WAYS.filter(([dx, dy]) => free(q.x + dx, q.y + dy) && !quiet(q.x + dx, q.y + dy));
-      if (ways.length) { const [dx, dy] = any(ways); q.x += dx; q.y += dy; place(q); }
-    } else {
-      const cells = [];
-      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (free(x, y) && !quiet(x, y)) cells.push([x, y]);
-      q.el.classList.add('is-off');
-      q.move = setTimeout(() => {
-        [q.x, q.y] = any(cells);
-        q.el.style.transition = 'none';
-        place(q);
-        q.el.offsetWidth; // commit the jump before it fades back in
-        q.el.style.transition = '';
-        q.el.classList.remove('is-off');
-      }, 900);
-    }
-    timer = setTimeout(beat, 1500 + Math.random() * 1100);
+    // One square, one cell; never the same square twice running.
+    const moves = list.flatMap((q) => q === last ? [] : WAYS.map(([dx, dy]) => [q, q.x + dx, q.y + dy]).filter(([, x, y]) => free(x, y) && !quiet(x, y)));
+    if (moves.length) { const [q, x, y] = any(moves); q.x = x; q.y = y; last = q; place(q); }
+    timer = setTimeout(beat, 900 + Math.random() * 700);
   };
+  // Whole cells only: pick the grid that fits this screen best and let the
+  // block underneath take whatever height is left.
   const layout = () => {
-    const w = root.clientWidth, h = root.clientHeight;
-    size = Math.ceil(w / (w < 700 ? 8 : 14.4));
-    cols = Math.ceil(w / size); rows = Math.ceil(h / size);
-    root.style.setProperty('--sq', `${size + 1}px`);
-    for (const q of list) { clearTimeout(q.move); q.el.remove(); }
+    const w = stage.clientWidth, narrow = w < 700;
+    root.classList.remove('is-fit');
+    const room = stage.clientHeight - facts.offsetHeight;
+    const fits = (narrow ? [6, 7, 8, 9] : [12, 13, 14, 15, 16, 17]).map((c) => { const s = w / c, r = Math.max(2, Math.floor(room / s)); return { c, s, r, cost: room - r * s + Math.abs(c - (narrow ? 8 : 15)) * 6 }; });
+    ({ c: cols, s: size, r: rows } = fits.sort((a, b) => a.cost - b.cost)[0]);
+    root.style.height = `${rows * size}px`;
+    root.classList.add('is-fit');
+    root.style.setProperty('--sq', `${size + 0.6}px`);
+    for (const q of list) q.el.remove();
     list = [];
     for (const [sx, sy] of START) {
-      const x = sx % cols, y = Math.min(rows - 1, Math.round((sy * (rows - 1)) / 7));
-      if (!free(x, y) || list.length >= cols * rows * 0.22) continue;
+      const x = sx > 7 ? cols - 15 + sx : sx, y = Math.round((sy * (rows - 1)) / 7);
+      if (!free(x, y) || quiet(x, y) || list.length >= cols * rows * 0.22) continue;
       const q = { el: document.createElement('i'), x, y };
       list.push(q);
       place(q);
       root.append(q.el);
     }
   };
-  const play = () => { clearTimeout(timer); if (on && !still.matches) timer = setTimeout(beat, 1400); };
-  new ResizeObserver(() => { layout(); play(); }).observe(root);
+  const play = () => { clearTimeout(timer); if (on && !still.matches) timer = setTimeout(beat, 1200); };
+  new ResizeObserver(() => { layout(); play(); }).observe(stage);
   new IntersectionObserver(([e]) => { on = e.isIntersecting; play(); }).observe(root);
 }
 document.querySelectorAll('[data-squares]').forEach(squares);

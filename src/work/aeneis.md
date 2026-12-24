@@ -43,10 +43,13 @@ slides:
     title: What was already there
     lists:
       - title: What sets it apart
+        image: { src: aeneis-founder.webp, alt: "The designer in black at an open Paris window", pos: "50% 43%" }
         items: [Transparency, Female run, Personal story, Small craftsmanship manufacturing, Versatile prints, "An intimate, honest, trustful attitude toward partners, clients and business"]
       - title: What the product is
+        image: { src: aeneis-illusion-black.webp, alt: "Ivory line squares crossing on black silk", pos: "50% 40%" }
         items: ["High quality, limited edition", Unique prints, Brand aesthetic, Affordable luxury, Personal story behind the designs, Fulfils customers’ expectations]
       - title: What Aeneis is
+        image: { src: aeneis-back.webp, alt: "A graphic scarf tied over the hair, seen from behind", pos: "50% 36%" }
         items: [A timeless accessory with versatile prints, "A delicate treat, for themselves or their loved ones", "A niche brand: finding it takes some research, which adds value and joy to owning it"]
   - layout: split
     name: The value proposition
@@ -72,16 +75,6 @@ slides:
       - { is: open and respectful, not: but not formal and distant }
       - { is: passionate and enthusiastic, not: but not impulsive }
       - { is: humble and simple, not: but not plain }
-  - layout: lists
-    name: The muses
-    title: The women it speaks to
-    lists:
-      - title: Single ladies
-        items: ["@michelameni", "@miagardum", "@madamejuanapepa", "@nathaliemyrberg"]
-      - title: Motherhood
-        items: ["@blackandolive", "@mimithor", "@nathaliefelicias"]
-      - title: Older women
-        items: ["@inesdelafressangeofficial", "@sarahharris", "@thecooksatelier"]
   - layout: scene
     name: The mission
     images: [{ src: aeneis-wall.webp, alt: "Woman in black crouching by a pale blue wall, a sand scarf at her neck" }]

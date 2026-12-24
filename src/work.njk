@@ -1,0 +1,21 @@
+---
+layout: base.njk
+title: Work
+pageClass: work-page
+section: work
+permalink: /work/
+description: Brand strategy and creative concept projects by Kristina Kon.
+---
+<main id="main" class="block">
+  <h1 class="big">work</h1>
+  <ul class="index">
+    {% for p in home.projects %}
+    <li class="index-row project-{{ p.id }}">
+      <span class="window"><img src="{{ p.image }}" alt=""></span>
+      <h2>{% if p.url %}<a href="{{ p.url }}">{{ p.name }}</a>{% else %}{{ p.name }}{% endif %}</h2>
+      <p class="project-field">{{ p.field }}</p>
+      <p>{% if p.url %}Read the case study{% else %}Coming soon{% endif %}</p>
+    </li>
+    {% endfor %}
+  </ul>
+</main>
