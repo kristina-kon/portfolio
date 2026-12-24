@@ -12,28 +12,48 @@ function whileVisible(el, fn) {
   }).observe(el);
 }
 
-// ---- Menu: a mark on the border of the box shows where you are -----------
-const mark = $('[data-mark]');
-if (mark) {
-  const links = [...document.querySelectorAll('.nav a')];
+// ---- Menu: a line under the word shows where you are ----------------------
+const nav = $('[data-nav]');
+{
+  const mark = $('[data-mark]'), links = [...nav.querySelectorAll('a')], home = $('[data-home]'), hero = $('.hero');
   const place = () => {
     const a = links.find((l) => l.hasAttribute('aria-current'));
     mark.hidden = !a;
-    if (a) { mark.style.transform = `translateX(${a.offsetLeft}px)`; mark.style.width = `${a.offsetWidth}px`; }
+    if (!a) return;
+    const css = getComputedStyle(a), left = parseFloat(css.paddingLeft);
+    mark.style.transform = `translateX(${a.offsetLeft + left}px)`;
+    mark.style.width = `${a.offsetWidth - left - parseFloat(css.paddingRight)}px`;
   };
+  // Words first; the box comes with the first scroll, "Home" once the hero has gone.
+  const settle = () => {
+    if (!$('[data-deck]')) nav.classList.toggle('is-boxed', scrollY > 24);
+    if (!home) return;
+    const past = hero.getBoundingClientRect().bottom < 60;
+    if (past === nav.classList.contains('has-home')) return;
+    nav.classList.toggle('has-home', past);
+    // The words make room, and the line stays under its own.
+    mark.classList.remove('is-set');
+    const until = performance.now() + 460;
+    const follow = (t) => { place(); if (t < until) requestAnimationFrame(follow); else mark.classList.add('is-set'); };
+    requestAnimationFrame(follow);
+  };
+  addEventListener('scroll', settle, { passive: true });
+  settle();
+
   const spies = links.filter((l) => l.dataset.spy).map((l) => [l, document.getElementById(l.dataset.spy)]);
   if (spies.length) {
     const show = (now) => {
-      if (now.hasAttribute('aria-current')) return;
+      if (now?.hasAttribute('aria-current')) return;
       for (const [l] of spies) l.removeAttribute('aria-current');
-      now.setAttribute('aria-current', 'true');
+      now?.setAttribute('aria-current', 'true');
       place();
     };
-    // After a click the mark goes straight to its link and waits there until the
+    // After a click the line goes straight to its word and waits there until the
     // page has arrived, instead of stopping at every section on the way.
     let going = false, idle = 0;
     const arrive = () => { if (going) { going = false; update(); } };
     for (const [l] of spies) l.addEventListener('click', () => { show(l); going = true; });
+    home.addEventListener('click', () => { going = false; });
     addEventListener('scrollend', arrive);
     for (const type of ['wheel', 'touchmove', 'keydown']) addEventListener(type, () => { going = false; }, { passive: true });
     const update = () => {
@@ -43,10 +63,9 @@ if (mark) {
         if (!('onscrollend' in window)) idle = setTimeout(arrive, 180);
         return;
       }
-      const line = innerHeight * 0.45;
-      // The section whose top was passed last, in page order.
-      const [now] = spies.filter(([, el]) => el.getBoundingClientRect().top <= line).sort((x, y) => y[1].getBoundingClientRect().top - x[1].getBoundingClientRect().top)[0] || spies[0];
-      show(now);
+      // The section whose top was passed last; none while the hero is on screen.
+      const line = innerHeight * 0.45, top = ([, el]) => el.getBoundingClientRect().top;
+      show(spies.filter((x) => top(x) <= line).sort((x, y) => top(y) - top(x))[0]?.[0]);
     };
     addEventListener('scroll', update, { passive: true });
     update();
@@ -57,12 +76,15 @@ if (mark) {
   place();
 }
 
-// ---- Home: the climbers move at their own pace ------------------------
-const drifts = document.querySelectorAll('[data-drift]');
-if (drifts.length && !still.matches) {
-  const drift = () => { for (const el of drifts) el.style.transform = `translate3d(0, ${(Math.min(scrollY, 4200) * el.dataset.drift).toFixed(1)}px, 0)`; };
-  addEventListener('scroll', () => requestAnimationFrame(drift), { passive: true });
-  drift();
+// ---- Keys: solid ones, fetched when the first comes near the screen -----
+const keys = document.querySelectorAll('[data-key3d]');
+if (keys.length) {
+  const near = new IntersectionObserver((list) => {
+    if (!list.some((e) => e.isIntersecting)) return;
+    near.disconnect();
+    import('/js/keys3d.js').then((m) => m.start(keys)).catch(() => {});
+  }, { rootMargin: '900px' });
+  keys.forEach((k) => near.observe(k));
 }
 
 // ---- Home hero: images arrive on an orbit, then float ------------------
@@ -111,167 +133,84 @@ if (floats) {
   }
 }
 
-// ---- About: a wall that opens onto the garden -------------------------
-// Openings as [column, row, columns, rows] on an 18 x 10 grid, 6 x 12 on phones.
-const WIDE = [[3, 1, 3, 4], [1, 0, 1, 1], [0, 6, 2, 2], [4, 8, 2, 2], [9, 0, 2, 2], [11, 1, 1, 1], [14, 2, 3, 3], [13, 6, 1, 1], [16, 7, 2, 2], [11, 8, 2, 1]];
-const TALL = [[0, 1, 2, 2], [4, 0, 1, 1], [3, 2, 2, 2], [0, 8, 2, 2], [4, 9, 2, 2]];
+// ---- About: painted doors in the frame of the page ----------------------
+const gate = $('[data-gate]');
+if (gate) {
+  const slot = gate.parentElement, root = document.documentElement;
+  const garden = $('[data-garden]'), scene = $('[data-scene]'), unlock = $('[data-unlock]'), lock = $('[data-lock]');
+  const page = document.querySelectorAll('.nav, .skip, .story, .footer');
+  const wait = (ms) => new Promise((ok) => setTimeout(ok, still.matches ? 0 : ms));
+  let busy = false, open = false;
+  // Where the doorway stands in the page, as distances from the edges of the screen.
+  const measure = () => {
+    const r = slot.getBoundingClientRect();
+    for (const [k, v] of [['t', r.top], ['r', gate.clientWidth - r.right], ['b', gate.clientHeight - r.bottom], ['l', r.left]]) gate.style.setProperty(`--${k}`, `${v}px`);
+  };
+  const centre = () => { garden.scrollLeft = (garden.scrollWidth - garden.clientWidth) / 2; };
+  // The picture is a different size in the page and on the screen; carry it over.
+  const grow = (from, to, backwards) => {
+    if (still.matches) return;
+    const small = { transformOrigin: '0 0', transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})` };
+    scene.animate(backwards ? [{ transformOrigin: '0 0', transform: 'none' }, small] : [small, { transformOrigin: '0 0', transform: 'none' }], { duration: 1200, delay: backwards ? 0 : 260, easing: 'cubic-bezier(0.65, 0, 0.2, 1)', fill: 'both' });
+  };
 
-class Wall {
-  constructor(root) {
-    this.root = root;
-    this.wall = $('.wall', root);
-    this.allOpen = false;
-    this.tick = this.tick.bind(this);
-    this.build();
-    new ResizeObserver(() => {
-      if (root.clientWidth !== this.w || root.clientHeight !== this.h) this.build();
-    }).observe(root);
-    // The openings appear the first time the wall is seen.
-    const seen = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      seen.disconnect();
-      const now = performance.now();
-      this.ready = true;
-      for (const t of this.tiles) t.from = now + Math.hypot(t.x - this.cols / 2, t.y - this.rows / 2) * 55;
-      this.run();
-    }, { threshold: 0.3 });
-    seen.observe(root);
-    this.listen();
-  }
+  unlock.addEventListener('click', async () => {
+    if (busy || open) return;
+    busy = open = true;
+    $('[data-key3d]', unlock).dispatchEvent(new Event('turn'));
+    await wait(650);
+    scene.style.transform = '';
+    centre();
+    const small = scene.getBoundingClientRect();
+    root.classList.add('is-locked');
+    gate.classList.add('is-full');
+    measure();
+    centre();
+    const big = scene.getBoundingClientRect();
+    gate.offsetWidth;
+    gate.classList.add('is-moving', 'is-ajar');
+    grow(small, big);
+    await wait(260);
+    gate.classList.add('is-wide');
+    for (const el of page) el.inert = true;
+    await wait(1250);
+    scene.getAnimations().forEach((a) => a.cancel());
+    garden.inert = false;
+    lock.hidden = false;
+    lock.focus({ focusVisible: false });
+    busy = false;
+  });
 
-  build() {
-    this.w = this.root.clientWidth;
-    this.h = this.root.clientHeight;
-    const tall = this.w < 700 || this.w / this.h < 0.9;
-    this.size = Math.ceil(this.w / (tall ? 6 : 18));
-    this.cols = Math.ceil(this.w / this.size);
-    this.rows = Math.ceil(this.h / this.size);
-    this.tiles = [];
-    for (let y = 0; y < this.rows; y++) for (let x = 0; x < this.cols; x++) {
-      const rest = this.isWindow(x, y, tall);
-      this.tiles.push({ x, y, rest, open: this.ready && (rest || this.allOpen) ? 1 : 0, from: 0, until: 0 });
-    }
-    this.draw();
-  }
-
-  isWindow(x, y, tall) {
-    const k = this.rows / (tall ? 12 : 10);
-    return (tall ? TALL : WIDE).some(([c, r, w, h]) => {
-      const top = Math.round(r * k), deep = tall ? Math.max(1, Math.floor(h * k)) : h;
-      return x >= c && x < c + w && y >= top && y < top + deep;
-    });
-  }
-
-  at(e) {
-    const r = this.root.getBoundingClientRect();
-    return this.tiles[Math.floor((e.clientY - r.top) / this.size) * this.cols + Math.floor((e.clientX - r.left) / this.size)];
-  }
-
-  // Tiles open under the pointer and close again behind it.
-  peek(tile) {
-    if (!tile || tile === this.last) return;
-    this.last = tile;
-    tile.until = performance.now() + 1100;
-    this.run();
-  }
-
-  toggle(origin) {
-    this.allOpen = !this.allOpen;
-    const now = performance.now();
-    for (const t of this.tiles) {
-      t.until = 0;
-      t.from = now + (still.matches ? 0 : Math.hypot(t.x - origin.x, t.y - origin.y) * 55);
-    }
-    this.run();
-    return this.allOpen;
-  }
-
-  listen() {
-    const garden = $('[data-garden]', this.root), scene = $('[data-scene]', this.root), key = $('[data-key]', this.root);
-    garden.scrollLeft = (garden.scrollWidth - garden.clientWidth) / 2;
-    this.root.addEventListener('pointermove', (e) => {
-      if (e.pointerType !== 'mouse') return;
-      if (!this.allOpen) this.peek(this.at(e));
-      if (still.matches) return;
-      scene.style.transform = `translate3d(${(e.clientX / innerWidth - 0.5) * -20}px, ${(e.clientY / innerHeight - 0.5) * -12}px, 0)`;
-    });
-    this.root.addEventListener('pointerdown', (e) => {
-      if (!this.allOpen && !e.target.closest('button')) { this.last = null; this.peek(this.at(e)); }
-    });
-    const slot = this.root.parentElement, page = document.querySelectorAll('.nav, .skip, .story, .footer');
-    let done = 0;
-    key.addEventListener('click', () => {
-      const b = key.getBoundingClientRect(), r = this.root.getBoundingClientRect(), opening = !this.allOpen;
-      const from = { clientX: b.left + b.width / 2, clientY: b.top + b.height / 2 };
-      const start = this.at(from) || { x: 0, y: this.rows };
-      clearTimeout(done);
-      if (opening) {
-        // Fill the screen first, from wherever the wall was standing.
-        this.root.classList.add('is-full');
-        document.documentElement.classList.add('is-locked');
-        this.build();
-        if (!still.matches) this.root.animate([{ transform: `translateY(${r.top}px)` }, { transform: 'none' }], { duration: 750, easing: 'cubic-bezier(0.6, 0, 0.2, 1)' });
-        done = setTimeout(() => scrollTo({ top: slot.getBoundingClientRect().top + scrollY, behavior: 'instant' }), 800);
-      } else {
-        // Give the wall time to close, then hand the page back.
-        scrollTo({ top: slot.getBoundingClientRect().top + scrollY, behavior: 'instant' });
-        done = setTimeout(() => {
-          this.root.classList.remove('is-full');
-          document.documentElement.classList.remove('is-locked');
-          for (const el of page) el.inert = false;
-        }, still.matches ? 0 : 1700);
-      }
-      this.toggle(start);
-      if (opening) for (const el of page) el.inert = true;
-      key.setAttribute('aria-pressed', opening);
-      this.root.classList.toggle('is-open', opening);
-      garden.inert = !opening;
-      garden.scrollLeft = (garden.scrollWidth - garden.clientWidth) / 2;
-      for (const label of this.root.querySelectorAll('[data-key-label]')) label.textContent = opening ? 'Close the garden' : 'Open the garden';
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && this.allOpen && !$('dialog[open]')) key.click();
-    });
-    // The ink copy can't be hovered or focused, so it mirrors the real key.
-    const ink = $('.gate-key', this.wall);
-    key.addEventListener('focus', () => key.matches(':focus-visible') && ink.classList.add('is-focus'));
-    key.addEventListener('blur', () => ink.classList.remove('is-focus'));
-    key.addEventListener('pointerenter', () => ink.classList.add('is-hover'));
-    key.addEventListener('pointerleave', () => ink.classList.remove('is-hover'));
-  }
-
-  run() {
-    this.frame ||= requestAnimationFrame(this.tick);
-  }
-
-  tick(now) {
-    this.frame = 0;
-    const dt = now - (this.clock || now - 16);
-    this.clock = now;
-    let busy = false;
-    for (const t of this.tiles) {
-      if (now < t.from) { busy = true; continue; }
-      const goal = (this.ready && t.rest) || this.allOpen || now < t.until ? 1 : 0;
-      t.open = still.matches ? goal : t.open + (goal - t.open) * (1 - Math.exp(-dt / (goal ? 95 : 170)));
-      if (Math.abs(goal - t.open) < 0.01) t.open = goal;
-      if (t.open !== goal || t.until > now) busy = true;
-    }
-    this.draw();
-    if (busy) this.run(); else this.clock = 0;
-  }
-
-  draw() {
-    const s = this.size;
-    let d = `M0 0H${this.w}V${this.h}H0Z`;
-    for (const t of this.tiles) {
-      if (t.open <= 0) continue;
-      const inset = ((1 - t.open) * s) / 2, side = s - inset * 2;
-      d += `M${t.x * s + inset} ${t.y * s + inset}h${side}v${side}h${-side}Z`;
-    }
-    this.wall.style.clipPath = `path(evenodd, "${d}")`;
-  }
+  lock.addEventListener('click', async () => {
+    if (busy || !open) return;
+    busy = true;
+    lock.hidden = true;
+    garden.inert = true;
+    scene.style.transform = '';
+    // The screen may have changed since: find the place in the page again.
+    gate.classList.remove('is-moving');
+    measure();
+    const big = scene.getBoundingClientRect(), r = slot.getBoundingClientRect(), w = Math.max(r.width + 28, r.height * 1.6 + 28);
+    gate.offsetWidth;
+    gate.classList.add('is-moving');
+    grow({ left: r.left + (r.width - w) / 2, top: r.top + (r.height - w / 1.6) / 2, width: w }, big, true);
+    gate.classList.remove('is-wide');
+    await wait(420);
+    gate.classList.remove('is-ajar');
+    await wait(1350);
+    gate.classList.remove('is-full', 'is-moving');
+    scene.getAnimations().forEach((a) => a.cancel());
+    root.classList.remove('is-locked');
+    for (const el of page) el.inert = false;
+    unlock.focus({ preventScroll: true, focusVisible: false });
+    busy = open = false;
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open && !$('dialog[open]')) lock.click(); });
+  gate.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse' || still.matches || !open || busy) return;
+    scene.style.transform = `translate3d(${(e.clientX / innerWidth - 0.5) * -20}px, ${(e.clientY / innerHeight - 0.5) * -12}px, 0)`;
+  });
 }
-document.querySelectorAll('[data-wall]').forEach((el) => new Wall(el));
 
 // Things in the garden open a page of their own, growing from where they stand.
 for (const spot of document.querySelectorAll('[data-open]')) {
@@ -295,8 +234,9 @@ function squares(root) {
   const stage = root.parentElement, facts = $('.stage-facts', stage);
   let cols, rows, size, list = [], timer = 0, on = false, last;
   const free = (x, y) => x >= 0 && y >= 0 && x < cols && y < rows && !list.some((q) => q.x === x && q.y === y);
-  // The middle of the picture stays clear.
-  const quiet = (x, y) => Math.abs((x + 0.5) / cols - 0.5) < 0.17 && (y + 0.5) / rows < 0.8;
+  // The middle of the picture stays clear, and so does the menu.
+  const quiet = (x, y) => (Math.abs((x + 0.5) / cols - 0.5) < 0.17 && (y + 0.5) / rows < 0.8)
+    || (y * size < 56 && Math.abs((x + 0.5 - cols / 2) * size) < 118 + size / 2);
   const place = (q) => { q.el.style.transform = `translate3d(${q.x * size}px, ${q.y * size}px, 0)`; };
   const beat = () => {
     // One square, one cell; never the same square twice running.
@@ -335,45 +275,78 @@ document.querySelectorAll('[data-squares]').forEach(squares);
 // ---- Slide-show case study --------------------------------------------
 const deck = $('[data-deck]');
 if (deck) {
-  const slides = [...deck.children], prev = $('[data-prev]'), next = $('[data-next]');
-  let now = -1;
-  const go = (i) => deck.scrollTo({ left: Math.max(0, Math.min(slides.length - 1, i)) * deck.clientWidth, behavior: still.matches ? 'auto' : 'smooth' });
+  const slides = [...deck.children], prev = $('[data-prev]'), next = $('[data-next]'), tick = $('[data-tick]');
+  // Where the browser can tie the pictures to the scroll itself, leave it to it.
+  const native = CSS.supports('animation-timeline: view()');
+  let now = -1, turning = 0;
   const update = () => {
     const at = deck.scrollLeft / deck.clientWidth;
-    if (!still.matches) slides.forEach((s, i) => { if (Math.abs(i - at) < 1.2) s.style.setProperty('--p', (i - at).toFixed(3)); });
-    $('[data-tick]').style.transform = `scaleX(${(at + 1) / slides.length})`;
+    if (!native && !still.matches) slides.forEach((s, i) => { if (Math.abs(i - at) < 1.2) s.style.setProperty('--p', (i - at).toFixed(4)); });
+    tick.style.transform = `scaleX(${(at + 1) / slides.length})`;
     const i = Math.round(at);
     if (i === now) return;
     now = i;
+    nav.classList.toggle('is-boxed', i > 0);
     $('[data-count]').textContent = `${i + 1} / ${slides.length}`;
     $('[data-title]').textContent = slides[i].dataset.name;
     prev.disabled = i === 0;
     next.disabled = i === slides.length - 1;
+    // The pictures of the next pages are ready before they are needed.
+    for (const s of slides.slice(i, i + 3)) for (const img of s.querySelectorAll('img')) img.decode().catch(() => {});
   };
-  deck.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
-  addEventListener('resize', () => deck.scrollTo({ left: now * deck.clientWidth, behavior: 'instant' }));
-  prev.addEventListener('click', () => go(now - 1));
-  next.addEventListener('click', () => go(now + 1));
+  // The page turn is drawn here, so that pictures, words and page move in the
+  // same frame. The browser's own smooth scroll runs ahead of the script.
+  let goal = 0;
+  const stop = () => { cancelAnimationFrame(turning); turning = 0; deck.style.scrollSnapType = ''; };
+  const go = (i) => {
+    goal = Math.max(0, Math.min(slides.length - 1, i));
+    const from = deck.scrollLeft, by = goal * deck.clientWidth - from;
+    if (still.matches) { deck.scrollTo({ left: from + by, behavior: 'instant' }); return; }
+    if (Math.abs(by) < 1) return;
+    cancelAnimationFrame(turning);
+    deck.style.scrollSnapType = 'none';
+    let start;
+    const step = (t) => {
+      start ??= t;
+      const s = Math.min(1, (t - start) / 900), ease = s < 0.5 ? 8 * s ** 4 : 1 - (-2 * s + 2) ** 4 / 2;
+      deck.scrollLeft = from + by * ease;
+      update();
+      if (s < 1) turning = requestAnimationFrame(step); else stop();
+    };
+    turning = requestAnimationFrame(step);
+  };
+  const turn = (d) => go((turning ? goal : now) + d);
+  deck.addEventListener('scroll', () => { if (!turning) update(); }, { passive: true });
+  deck.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' && turning) stop(); });
+  addEventListener('resize', () => { const i = turning ? goal : now; stop(); deck.scrollTo({ left: i * deck.clientWidth, behavior: 'instant' }); });
+  prev.addEventListener('click', () => turn(-1));
+  next.addEventListener('click', () => turn(1));
   addEventListener('keydown', (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
-    const to = { ArrowRight: now + 1, PageDown: now + 1, ArrowLeft: now - 1, PageUp: now - 1, Home: 0, End: slides.length - 1 }[e.key];
-    if (to === undefined) return;
+    const d = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1, Home: -99, End: 99 }[e.key];
+    if (!d) return;
     e.preventDefault();
-    go(to);
+    turn(d);
   });
-  // One turn of the wheel, one slide. Sideways scrolling stays native.
-  let sum = 0, rest = 0;
+  // One push of the wheel or trackpad, one slide. What follows a push is only
+  // its momentum, until it fades or grows again. Sideways scrolling stays native.
+  let sum = 0, last = 0, size = 0, spent = false;
   deck.addEventListener('wheel', (e) => {
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-    const s = slides[now];
-    if (s.scrollHeight > s.clientHeight + 2 && (e.deltaY > 0 ? s.scrollTop + s.clientHeight < s.scrollHeight - 2 : s.scrollTop > 2)) return;
+    const s = slides[now], force = Math.abs(e.deltaY);
+    if (!turning && s.scrollHeight > s.clientHeight + 2 && (e.deltaY > 0 ? s.scrollTop + s.clientHeight < s.scrollHeight - 2 : s.scrollTop > 2)) return;
     e.preventDefault();
-    if (e.timeStamp < rest) return;
+    const quiet = e.timeStamp - last > 160;
+    if (quiet) sum = 0;
+    if (quiet || (!turning && force > size * 1.5 + 6)) spent = false;
+    last = e.timeStamp;
+    size = force;
+    if (spent || turning) return;
     sum += e.deltaY;
-    if (Math.abs(sum) < 40) return;
-    go(now + Math.sign(sum));
+    if (Math.abs(sum) < 30) return;
+    turn(Math.sign(sum));
     sum = 0;
-    rest = e.timeStamp + 800;
+    spent = true;
   }, { passive: false });
   update();
 }

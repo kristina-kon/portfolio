@@ -2,7 +2,6 @@
 layout: base.njk
 pageClass: home
 section: home
-climbers: true
 ---
 <header class="hero" id="top" data-floats>
   {% for f in floats.items %}
@@ -19,7 +18,7 @@ climbers: true
       <div>
         <h2><span lang="ru">Привет!</span> I’m Kristina</h2>
         <p>I transform complex ideas into emotionally compelling brand narratives that serve design and business strategy</p>
-        <a class="more" href="/about/">More about me</a>
+        <a class="more" href="/about/#garden">Visit my secret garden</a>
       </div>
     </div>
   </section>
@@ -28,8 +27,8 @@ climbers: true
     <h2 class="big">why me</h2>
     <div class="why-grid">
       {% for item in home.why %}
-      <div class="why-item">
-        {% set art = "art/key-" + item.key + ".svg" %}{% include art %}
+      <div class="why-item" data-key-area>
+        <span class="why-key" data-key3d="{{ item.key }}">{% set art = "art/key-" + item.key + ".svg" %}{% include art %}</span>
         <div><h3>{{ item.title }}</h3><p>{{ item.text }}</p></div>
       </div>
       {% endfor %}
@@ -41,9 +40,8 @@ climbers: true
     <div class="work-grid">
       {% for p in home.projects %}
       <article class="project project-{{ p.id }}">
-        <h3>{{ p.name }}</h3>
+        <header><h3>{{ p.name }}</h3> <p class="project-field">{{ p.field }}</p></header>
         <div class="window"><img src="{{ p.image }}" alt="" loading="lazy"></div>
-        <p class="project-field">{{ p.field }}</p>
         {% if p.url %}<a class="project-link" href="{{ p.url }}">Read the case study</a>{% else %}<p class="project-link">Case study coming soon</p>{% endif %}
       </article>
       {% endfor %}
@@ -54,12 +52,11 @@ climbers: true
     <h2 class="big">what I offer</h2>
     <div class="offer-grid">
       {% for o in home.offer %}
-      <div class="offer-item">
+      <div>
         <h3>{{ o.title }}</h3>
         <p>{{ o.text }}</p>
         <ul class="run">{% for i in o.items %}<li>{{ i }}</li>{% if not loop.last %} {% endif %}{% endfor %}</ul>
       </div>
-      {% if loop.first %}<div class="offer-key" aria-hidden="true">{% include "art/key-head.svg" %}<i></i>{% include "art/key-bit.svg" %}</div>{% endif %}
       {% endfor %}
     </div>
   </section>

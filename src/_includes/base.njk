@@ -13,9 +13,9 @@
 </head>
 <body class="{{ pageClass }}">
 <a class="skip" href="#main">Skip to content</a>
-<nav class="nav" aria-label="Main">
+<nav class="nav{% if navLight %} is-light{% endif %}" aria-label="Main" data-nav>
     {% if section == 'home' %}
-    <a href="#top" data-spy="top" aria-current="true">Home</a>
+    <a href="#top" data-home>Home</a>
     <a href="#work" data-spy="work">Work</a>
     <a href="#about" data-spy="about">About</a>
     {% else %}
@@ -25,16 +25,13 @@
     {% endif %}
     <i class="nav-mark" data-mark></i>
 </nav>
-{% if climbers %}
-<div class="climbers" aria-hidden="true"><i data-drift="-0.1"></i><i data-drift="-0.1"></i><i data-drift="0.16"></i><i data-drift="0.16"></i></div>
-{% endif %}
 {{ content | safe }}
 {% if not bare %}
 <footer class="footer">
   <div class="footer-row">
     <p>Barcelona based. Collaborations worldwide.</p>
-    <a{% if site.email %} href="mailto:{{ site.email }}"{% endif %}>Let’s connect!</a>
-    <a{% if site.linkedin %} href="{{ site.linkedin }}"{% endif %}>LinkedIn</a>
+    <a href="mailto:{{ site.email }}">Let’s connect!</a>
+    <p class="footer-links"><a href="{{ site.linkedin }}">LinkedIn</a> <a href="{{ site.instagram }}">Instagram</a></p>
   </div>
   <p class="footer-name" aria-hidden="true">{{ site.name }}</p>
 </footer>

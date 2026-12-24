@@ -1,6 +1,11 @@
+import { build } from 'esbuild';
+
 export default function (config) {
   config.addPassthroughCopy('src/assets');
   config.addWatchTarget('src/assets');
+  // The solid keys, with three.js, in a file of their own.
+  config.addWatchTarget('scripts/keys3d.js');
+  config.on('eleventy.after', ({ directories }) => build({ entryPoints: ['scripts/keys3d.js'], outfile: `${directories.output}js/keys3d.js`, bundle: true, minify: true, format: 'esm', target: 'es2022', logLevel: 'error' }));
 
   // Case study building blocks, used inside the markdown files.
   config.addShortcode('tags', (...items) => `<ul class="traits">${items.map((t) => `<li>${t}</li>`).join('')}</ul>`);

@@ -43,13 +43,13 @@ slides:
     title: What was already there
     lists:
       - title: What sets it apart
-        image: { src: aeneis-founder.webp, alt: "The designer in black at an open Paris window", pos: "50% 43%" }
+        image: { src: aeneis-boxes.webp, alt: "White gift boxes stamped with the Aeneis name", pos: "50% 30%" }
         items: [Transparency, Female run, Personal story, Small craftsmanship manufacturing, Versatile prints, "An intimate, honest, trustful attitude toward partners, clients and business"]
       - title: What the product is
-        image: { src: aeneis-illusion-black.webp, alt: "Ivory line squares crossing on black silk", pos: "50% 40%" }
+        image: { src: aeneis-silk.webp, alt: "Close view of folded cream silk printed with dark mimosa", pos: "50% 50%" }
         items: ["High quality, limited edition", Unique prints, Brand aesthetic, Affordable luxury, Personal story behind the designs, Fulfils customers’ expectations]
       - title: What Aeneis is
-        image: { src: aeneis-back.webp, alt: "A graphic scarf tied over the hair, seen from behind", pos: "50% 36%" }
+        image: { src: aeneis-neck.webp, alt: "Woman with a pale bandana-print scarf knotted at her neck", pos: "50% 38%" }
         items: [A timeless accessory with versatile prints, "A delicate treat, for themselves or their loved ones", "A niche brand: finding it takes some research, which adds value and joy to owning it"]
   - layout: split
     name: The value proposition

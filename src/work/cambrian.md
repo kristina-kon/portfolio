@@ -3,6 +3,7 @@ title: Cambrian
 id: cambrian
 order: 1
 pageClass: case case-cambrian
+navLight: true
 hero: /assets/art/cambrian-hero.webp
 heroAlt: Ammonites drifting over an illustrated seabed
 role: To confirm

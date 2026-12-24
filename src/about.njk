@@ -16,32 +16,27 @@ permalink: /about/
       <p>I uncover the precise insight that unlocks meaning and clarity — the kind that defines brand storytelling and sets the right strategy in motion.</p>
       <p>My contribution is a brand longevity on the market.</p>
     </div>
-    {# Ivy from the garden, over its wall and up the posts of the frame. #}
-    <i class="post"></i><i class="post"></i>
   </article>
 
-  {# A white wall with a garden behind it, cut open tile by tile. The key is set
-     twice, cream on the garden and ink on the wall. What can be opened in the
-     garden is listed in _data/garden.json; where it stands comes from
-     scripts/garden.mjs by way of _data/spots.json. #}
-  {% macro gateKey(real) %}
-    <button class="gate-key" type="button"{% if real %} data-key aria-pressed="false"{% endif %}>
-      <span class="gate-key-art">{% include "art/key-main.svg" %}</span>
-      <span data-key-label>Open the garden</span>
-    </button>
-  {% endmacro %}
-  <div class="gate-slot">
-  <section class="gate" data-wall aria-label="The secret garden">
+  {# The frame of the story goes on down the page, round two painted doors, and
+     the garden is behind them. Opened, the frame grows until it holds the whole
+     screen. What can be opened in the garden is listed in _data/garden.json;
+     where it stands comes from scripts/garden.mjs by way of _data/spots.json. #}
+  <div class="gate-slot" id="garden">
+  <section class="gate" data-gate data-key-area aria-label="The secret garden">
     <div class="gate-garden" data-garden inert>
       <div class="scene" data-scene>
-        <img src="/assets/art/garden.webp" width="2400" height="1500" alt="A garden at night: a rose arch, an ivy-covered wall, a fountain with a crowned frog, statues, a samovar and an easel among foxgloves, lilies and peonies">
+        <img src="/assets/art/garden.webp" width="2400" height="1500" alt="A garden at dusk in the manner of an old Russian fairy-tale book: a rose arch over a fountain with a crowned frog, an ivy-covered wall, statues, a samovar, an easel, and a white town with golden domes far behind">
         {% for t in garden %}{% set s = spots[t.id] %}
-        <button class="spot spot-{{ t.id }}" type="button" data-open="tale-{{ t.id }}" style="--sx:{{ s.x }}%;--sy:{{ s.y }}%;--sw:{{ s.w }}%;--sh:{{ s.h }}%;--bx:{{ s.bx }}%;--by:{{ s.by }}%;--bs:{{ 10000 / s.w }}%;--mask:url(/assets/art/spot-{{ t.id }}.webp)"><i></i><span>{{ t.name }}</span></button>
+        <button class="spot spot-{{ t.id }}" type="button" data-open="tale-{{ t.id }}" style="--sx:{{ s.x }}%;--sy:{{ s.y }}%;--sw:{{ s.w }}%;--sh:{{ s.h }}%;--bx:{{ s.bx }}%;--by:{{ s.by }}%;--bs:{{ 10000 / s.w }}%;--mask:url(/assets/art/spot-{{ t.id }}.webp)"><span>{{ t.name }}</span></button>
         {% endfor %}
       </div>
     </div>
-    <div class="gate-layer">{{ gateKey(true) }}</div>
-    <div class="gate-layer wall" aria-hidden="true" inert>{{ gateKey(false) }}</div>
+    <div class="doorway">
+      <div class="doors" aria-hidden="true"><div class="door"><i></i><i></i></div><div class="door"><i></i><i></i></div></div>
+      <button class="gate-key" type="button" data-unlock><span class="gate-key-art" data-key3d="main">{% include "art/key-main.svg" %}</span><span class="gate-key-label">Open the garden</span></button>
+      <button class="gate-close" type="button" data-lock hidden>{% include "art/key-close.svg" %}Close the garden</button>
+    </div>
   </section>
   </div>
 

@@ -1,7 +1,7 @@
 // Small drawing kit: flat colour + ink contour, after the way Russian
 // fairy-tale books were printed around 1900. Everything returns SVG strings.
 
-export const INK = '#15132e';
+export const INK = '#1b181b';
 
 export const rng = (seed) => () => {
   seed = (seed + 0x6d2b79f5) | 0;
@@ -125,6 +125,14 @@ export const flowers = {
       s += g(x * r, y * r, rot, (k * r) / 62, path(bell, a, 2.4) + path('M0 6L0 34M-7 10L-11 34M7 10L11 34', 'none', 1.3) + circ(0, 0, 5, c, 1.8));
     return s;
   },
+};
+
+// An open rose, seen a little from the side: no two petals alike.
+flowers.rose = (r, [a, b, c]) => {
+  const p = (d, f, w = 2) => `<g transform="scale(${n(r) / 40})">${path(d, f, (w * 40) / r)}</g>`;
+  return p('M-6 26C-30 34 -46 14 -38 -6C-34 -20 -20 -20 -10 -10Z', b) + p('M8 28C30 34 46 18 40 -4C36 -20 22 -20 10 -8Z', b) + p('M-22 -6C-36 -28 -14 -42 2 -36C22 -42 38 -24 24 -4Z', a) +
+    p('M-28 4C-32 -18 -16 -26 -2 -22C16 -28 30 -12 26 8C24 28 8 34 -4 32C-18 32 -26 20 -28 4Z', a) + p('M-30 6C-22 16 -8 18 2 16C14 16 22 10 28 0C32 22 16 38 -2 36C-20 36 -32 22 -30 6Z', b) +
+    p('M-16 -2C-18 -16 -4 -20 4 -16C16 -16 20 -4 14 6C6 16 -14 14 -16 -2Z', c) + p('M-15 0C-8 8 6 8 15 -2C16 10 6 16 -2 15C-10 14 -15 8 -15 0ZM-8 -6C-2 -12 8 -10 8 -4C6 2 -4 2 -8 -6Z', a, 1.5);
 };
 
 // rowan cluster, hanging or upright
