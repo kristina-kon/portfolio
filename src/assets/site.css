@@ -121,11 +121,7 @@ a.project-link::after { content: ''; position: absolute; inset: 0; }
 /* ---- Offer ---- */
 .offer { padding-block: 160px 140px; }
 .offer-grid { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--rule); }
-.offer-grid > div { display: flex; flex-direction: column; padding: 52px clamp(20px, 4vw, 52px) 0; }
-/* Two things from the garden stand on the bottom line. */
-.offer-grid img { height: clamp(200px, 22vw, 300px); width: auto; margin: auto 0 0 auto; padding-top: 40px; box-sizing: content-box; transform-origin: 50% 100%; transition: transform 0.7s cubic-bezier(0.3, 1.5, 0.5, 1); }
-.offer-grid .offer-book img { height: clamp(120px, 13vw, 180px); }
-.offer-grid > div:hover img { transform: rotate(-2.5deg) scale(1.04); }
+.offer-grid > div { padding: 52px clamp(20px, 4vw, 52px); }
 .offer-grid > div + div { border-left: 1px solid var(--rule); }
 .offer h3 { font-size: 1.4rem; margin-bottom: 0.6em; }
 .run { margin-top: 28px; font-size: clamp(1.1rem, 1.55vw, 1.3rem); font-weight: 300; line-height: 1.8; }
@@ -404,7 +400,7 @@ section.slide-words h2 { font-size: clamp(2rem, 3.6vw, 3.4rem); }
   .why-item { gap: 18px; justify-content: start; }
   .why-key { width: 68px; height: 136px; }
   .offer-grid { grid-template-columns: 1fr; }
-  .offer-grid > div { padding: 36px 20px 0; }
+  .offer-grid > div { padding: 36px 20px; }
   .offer-grid > div + div { border-left: 0; border-top: 1px solid var(--rule); }
   .footer-row { grid-template-columns: 1fr auto; align-content: center; gap: 8px 24px; }
   .footer-row > p:first-child { grid-column: 1 / -1; }

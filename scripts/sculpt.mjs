@@ -1,8 +1,9 @@
 // Carves the two statues as solid forms, looks at them from where the garden is
 // looked at, and prints them as flat tones inside an ink line. Slow, so it runs
 // on its own (npm run sculpt) and leaves one picture for each in scripts/
-// for the garden to use. The bust's head is traced from the home page portrait.
+// for the garden to use. The bust itself is a pen drawing (bust.mjs) on a modelled foot.
 import sharp from 'sharp';
+import { bust } from './bust.mjs';
 
 // ---- Solids: distance functions, one unit = 100 px at the statue ---------
 const { sin, cos, sqrt, abs, min, max, hypot, floor } = Math;
@@ -68,26 +69,13 @@ function wolf(X, Y, Z) {
   return min(stone, d);
 }
 
-function torso(X, Y, Z) {
+function pedestal(X, Y, Z) {
   let d = plinth(X, Y, Z, 1.12, 2.7);
   if (Y < -0.3) return d;
   // turned socle
   const r = hypot(X, Z), prof = 0.34 + 0.3 * (1 - clamp(Y / 0.2)) ** 2 + 0.26 * clamp((Y - 0.42) / 0.3) ** 2;
   d = min(d, max(r - prof, Y - 0.72, -Y) * 0.7, max(hypot(max(r - 0.56, 0), Y - 0.06) - 0.06, -Y));
-  // chest and shoulders, cut off in a curve below
-  const y = Y - 1.5;
-  let c = ell(X, y, Z, 1.32, 0.86, 0.56);
-  c = smin(c, ell(abs(X) - 1.12, y - 0.1, Z, 0.46, 0.5, 0.44), 0.35);
-  c = smin(c, cone(X, y, Z, 0, 0.5, 0, 0.4, 0, 1.5, 0.06, 0.32), 0.25);
-  c = smax(c, -(y + 0.8 - 0.2 * X * X), 0.06);
-  // drapery: folds fall from one shoulder across the breast
-  if (c < 0.14) {
-    const q = X * 0.95 - y * 0.55, along = y + X * 0.5;
-    const f = sin(q * 11 + noise(along * 1.4, q * 3) * 3.6), hem = clamp((hypot(X * 0.9, y - 1.0) - 0.62) * 9);
-    c -= (0.05 * f * abs(f)) * hem * clamp((y + 0.9) * 3);
-    c -= 0.03 * hem * (1 - hem) * 4;
-  }
-  return min(d, c * 0.8);
+  return d;
 }
 
 // ---- Several materials in one solid --------------------------------------
@@ -221,7 +209,7 @@ function look(solid, { foot, k, top, left, w, h, moon, below = 30, deep = 3.6 },
     let sh = 1; for (let q = 0.05, s = 0; s < 22 && q < 3; s++) { const d = at(x + a * 0.02 + L[0] * q, y + b * 0.02 + L[1] * q, z + c * 0.02 + L[2] * q); sh = min(sh, 9 * d / q); if (sh < 0.02) break; q += clamp(d, 0.04, 0.3); }
     let ao = 0; for (let s = 1; s < 5; s++) ao += (s * 0.07 - at(x + a * s * 0.07, y + b * s * 0.07, z + c * s * 0.07)) / 2 ** s;
     at(x, y, z); mat[o] = kind; if (kind === 13) tex[o] = uv[0] * 1000 | 0 | (uv[1] * 1000 | 0) << 12; depth[o] = t; nor[o * 3] = a; nor[o * 3 + 1] = b; nor[o * 3 + 2] = c;
-    lit[o] = clamp(0.2 + 0.62 * max(0, a * L[0] + b * L[1] + c * L[2]) * clamp(sh) + 0.16 * (0.5 + 0.5 * b) + 0.1 * max(0, -c)) * clamp(1 - ao * 2.6, 0.35, 1);
+    lit[o] = clamp(0.2 + 0.62 * max(0, a * L[0] + b * L[1] + c * L[2]) * clamp(sh) + 0.16 * (0.5 + 0.5 * b) + 0.1 * max(0, -c)) * clamp(1 - ao, 0.7, 1);
   }
   return { W, H, depth, nor, lit, mat, tex };
 }
@@ -232,12 +220,13 @@ const INK = [21, 21, 31];
 async function blur(a, W, H, r) {
   const b = Buffer.from(Uint8Array.from(a, (v) => clamp(v) * 255)); const o = await sharp(b, { raw: { width: W, height: H, channels: 1 } }).blur(r).extractChannel(0).raw().toBuffer(); return Float32Array.from(o, (v) => v / 255);
 }
-const tone = (v, dye) => { let c = dye ? dye[0] : STONE[0][1]; for (let i = 1; i < STONE.length; i++) { const t = clamp((v - STONE[i][0]) / 0.018 + 0.5); if (t > 0) c = c.map((q, n) => mix(q, (dye ? dye[i] : STONE[i][1])[n], t)); } return c; };
+// One colour in the light and one in the shade, close together, as he printed.
+const tone = (v, dye) => { const c = dye || STONE.map((t) => t[1]), t = clamp((v - 0.43) / 0.02 + 0.5); return c[4].map((q, n) => mix(mix(c[3][n], c[2][n], 0.45), q, t)); };
 
 // Every material is the same five steps of light in its own colours.
 const DYES = { 1: [[24, 40, 52], [38, 62, 76], [58, 88, 100], [92, 122, 128], [140, 162, 158], [190, 200, 186]], 2: [[24, 38, 32], [42, 62, 48], [62, 86, 62], [88, 112, 78], [122, 142, 98], [160, 172, 124]], 3: [[52, 58, 44], [88, 94, 68], [118, 122, 86], [146, 148, 104], [172, 170, 122], [194, 188, 140]], 4: [[15, 15, 20], [15, 15, 20], [22, 22, 26], [34, 34, 38], [90, 90, 86], [220, 210, 180]], 5: [[42, 30, 24], [80, 54, 30], [116, 80, 38], [150, 108, 50], [186, 142, 72], [222, 188, 118]], 6: [[70, 68, 70], [104, 100, 96], [140, 133, 120], [172, 163, 142], [200, 189, 163], [220, 209, 182]], 7: [[48, 18, 22], [74, 26, 28], [100, 34, 34], [124, 44, 40], [142, 56, 48], [160, 70, 58]], 8: [[24, 32, 50], [38, 52, 76], [54, 74, 102], [76, 98, 126], [106, 126, 148], [150, 164, 172]], 10: [[62, 34, 20], [104, 62, 26], [142, 88, 32], [174, 118, 44], [200, 148, 64], [226, 188, 110]], 12: [[30, 24, 24], [50, 40, 34], [74, 58, 46], [100, 80, 60], [128, 104, 78], [160, 134, 100]], 14: [[18, 18, 22], [28, 28, 30], [42, 40, 38], [60, 56, 48], [86, 78, 62], [120, 106, 80]], 15: [[214, 142, 56], [222, 154, 66], [230, 168, 80], [236, 182, 98], [242, 196, 116], [246, 208, 132]], 16: [[70, 58, 46], [98, 82, 62], [124, 104, 78], [148, 126, 94], [170, 146, 110], [188, 166, 128]], 17: [[60, 56, 56], [72, 68, 66], [88, 82, 76], [104, 96, 86], [116, 108, 96], [128, 118, 104]], 11: [[60, 26, 16], [88, 38, 20], [118, 54, 26], [146, 74, 34], [170, 100, 54], [200, 140, 90]] };
 async function engrave({ W, H, depth, nor, lit, mat, tex }, SS, art) {
-  const soft = await blur(lit, W, H, 1.6 * SS), out = Buffer.alloc(W * H * 4), line = new Float32Array(W * H), R = Math.round(SS);
+  const soft = await blur(lit, W, H, 3.4 * SS), out = Buffer.alloc(W * H * 4), line = new Float32Array(W * H), R = Math.round(SS * 1.3);
   for (let j = R; j < H - R; j++) for (let i = R; i < W - R; i++) {
     const o = j * W + i; let q = 0;
     for (const p of [o + R, o - R, o + R * W, o - R * W]) {
@@ -247,44 +236,13 @@ async function engrave({ W, H, depth, nor, lit, mat, tex }, SS, art) {
     if (!q && (mat[o] !== mat[o + R] || mat[o] !== mat[o + R * W])) q = 0.5;
     line[o] = q;
   }
-  const pen = await blur(line, W, H, 0.6 * SS + 0.3), solid = await blur(Float32Array.from(depth, (d) => (d < 1e5 ? 1 : 0)), W, H, 0.5);
-  for (let o = 0; o < W * H; o++) { let c = tone(soft[o], DYES[mat[o]]); if (mat[o] === 13) { const q = (min(art.H - 1, (tex[o] >>> 12) / 1000 * art.H | 0) * art.W + min(art.W - 1, (tex[o] & 4095) / 1000 * art.W | 0)) * 3, k = 0.4 + soft[o] * 0.46, grey = (art.data[q] + art.data[q + 1] + art.data[q + 2]) / 3; c = [0, 1, 2].map((n) => mix(grey, art.data[q + n], 0.78) * k); }
-    const p = clamp((pen[o] - 0.2) * 2.6); for (let n = 0; n < 3; n++) out[o * 4 + n] = mix(c[n], INK[n], p); out[o * 4 + 3] = max(solid[o], pen[o] > 0.2 ? p : 0) * 255; }
+  const pen = await blur(line, W, H, 0.75 * SS + 0.3), solid = await blur(Float32Array.from(depth, (d) => (d < 1e5 ? 1 : 0)), W, H, 0.5);
+  for (let o = 0; o < W * H; o++) { let c = tone(soft[o], DYES[mat[o]]); if (mat[o] === 13) { const q = (min(art.H - 1, (tex[o] >>> 12) / 1000 * art.H | 0) * art.W + min(art.W - 1, (tex[o] & 4095) / 1000 * art.W | 0)) * 3, k = 0.8, grey = (art.data[q] + art.data[q + 1] + art.data[q + 2]) / 3; c = [0, 1, 2].map((n) => mix(grey, art.data[q + n], 0.78) * k); }
+    const p = clamp((pen[o] - 0.17) * 3.4); for (let n = 0; n < 3; n++) out[o * 4 + n] = mix(c[n], INK[n], p); out[o * 4 + 3] = max(solid[o], pen[o] > 0.2 ? p : 0) * 255; }
   return { data: out, W, H };
 }
 
-// ---- The head, traced ----------------------------------------------------
-// The portrait is reduced to a few planes of light and the lines a pen would
-// keep; hair and skin become one stone.
-async function head(size) {
-  const N = 900, { data } = await sharp('src/assets/photos/kristina-home.webp').resize(N, N).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-  const L = new Float32Array(N * N), M = new Float32Array(N * N), skin = new Float32Array(N * N);
-  for (let o = 0; o < N * N; o++) { const [r, g, b] = [data[o * 3], data[o * 3 + 1], data[o * 3 + 2]]; L[o] = (0.3 * r + 0.59 * g + 0.11 * b) / 255; M[o] = r - b > 16 || L[o] > 0.34 ? 1 : 0; skin[o] = L[o] > 0.42 && r - b > 20 ? 1 : 0; }
-  let m = await blur(M, N, N, 7); m = m.map((v, o) => { const x = (o % N) / N, y = floor(o / N) / N; return v > 0.5 || hypot((x - 0.47) / 0.17, (y - 0.24) / 0.15) < 1 || hypot((x - 0.5) / 0.3, (y - 0.72) / 0.2) < 1 ? 1 : 0; });
-  // the hair ends in a soft curve on the shoulders
-  for (let o = 0; o < N * N; o++) { const x = (o % N) / N, y = floor(o / N) / N; if (y > 0.975 - 0.75 * (x - 0.52) ** 2 - 0.022 * abs(sin(x * 24 + 0.7)) ** 2 - 0.01 * abs(sin(x * 57))) m[o] = 0; }
-  // keep what hangs together with the face
-  const keep = new Uint8Array(N * N), todo = [Math.round(N * 0.45) * N + Math.round(N * 0.45)]; keep[todo[0]] = 1;
-  while (todo.length) { const o = todo.pop(), x = o % N; for (const p of [x > 0 ? o - 1 : -1, x < N - 1 ? o + 1 : -1, o - N, o + N]) if (p >= 0 && p < N * N && !keep[p] && m[p]) { keep[p] = 1; todo.push(p); } }
-  const mask = await blur(Float32Array.from(keep), N, N, 3), face = await blur(skin, N, N, 9);
-  const s1 = await blur(L, N, N, 2.4), s2 = await blur(L, N, N, 5.4), wide = await blur(L, N, N, 34), mid = await blur(L, N, N, 5);
-  const out = Buffer.alloc(N * N * 4), v = new Float32Array(N * N), pen = new Float32Array(N * N);
-  for (let o = 0; o < N * N; o++) {
-    const f = clamp((face[o] - 0.35) * 3), hair = 0.46 + (mid[o] - wide[o]) * 2.7, flesh = 0.7 + (mid[o] - 0.63) * 1.25;
-    // a little of the moon, from the right
-    v[o] = mix(hair, flesh, f) + ((o % N) / N - 0.5) * 0.12;
-    pen[o] = clamp((s2[o] - s1[o] - mix(0.019, 0.02, f)) * mix(44, 46, f));
-  }
-  const smooth = await blur(v, N, N, 4.2), pn = await blur(pen, N, N, 0.7);
-  for (let o = 0; o < N * N; o++) {
-    const x = o % N, y = (o - x) / N, c = tone(smooth[o]), rim = clamp((0.9 - mask[o]) * 4) * clamp((mask[o] - 0.4) * 8), p = max(clamp(pn[o] * 1.35), rim);
-    for (let n = 0; n < 3; n++) out[o * 4 + n] = mix(c[n], INK[n], p);
-    out[o * 4 + 3] = clamp((mask[o] - 0.45) * 8) * 255 * (y < N - 6 ? 1 : 0);
-  }
-  return sharp(out, { raw: { width: N, height: N, channels: 4 } }).resize(size, size).png().toBuffer();
-}
-
-async function painting() { const { data, info } = await sharp('src/assets/photos/kristina-watercolour.webp').resize(642, 798).removeAlpha().raw().toBuffer({ resolveWithObject: true }); return { data, W: info.width, H: info.height }; }
+async function painting() { const { data, info } = await sharp('src/assets/photos/kristina-watercolour.webp').resize(642, 798).median(13).removeAlpha().raw().toBuffer({ resolveWithObject: true }); for (let i = 0; i < data.length; i++) data[i] = Math.round(data[i] / 34) * 34; return { data, W: info.width, H: info.height }; }
 
 export const VIEW = {
   fountain: { foot: [1290, 1046], k: 0.98, top: 0, left: 940, w: 700, h: 640, below: 76, moon: [0.35, 0.8, -0.7] },
@@ -296,10 +254,12 @@ export const VIEW = {
 };
 if (process.argv[1].endsWith('sculpt.mjs')) {
   const [, , name, scale = 2] = process.argv, SS = +scale, V = VIEW[name], t = Date.now();
-  const e = await engrave(look({ wolf, bust: torso, fountain, samovar: table, easel, book }[name], V, SS), SS, name === 'easel' && await painting()), size = Math.round(276 * SS);
-  const at = { left: Math.round((V.foot[0] - V.left) * SS - size * 0.515), top: Math.round((V.h - 30 - (V.top + 1.66) * 98) * SS - size) };
+  const e = await engrave(look({ wolf, bust: pedestal, fountain, samovar: table, easel, book }[name], V, SS), SS, name === 'easel' && await painting());
   let out = sharp(e.data, { raw: { width: e.W, height: e.H, channels: 4 } });
-  if (name === 'bust') out = out.composite([{ input: await head(size), ...at }]);
+  if (name === 'bust') out = out.composite([{ input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${e.W}" height="${e.H}" viewBox="0 0 ${V.w} ${V.h}"><g transform="translate(${V.foot[0] - V.left} ${V.h - 30 - V.top * 98 - 14})">${bust()}</g></svg>`) }]);
+  // the wolf's coat, a few strokes of the pen
+  const fur = 'M176 118q-4 16 -14 24M190 122q-2 20 -12 32M206 128q2 20 -8 36M172 158q0 16 -8 26M186 168q2 18 -6 30M202 176q4 18 -4 32M178 206q4 14 0 26M194 218q6 12 4 26M222 150q8 18 6 36M236 184q10 16 10 32M252 220q12 12 14 28M276 236q14 12 18 26M290 262q12 10 14 24M262 262q-14 10 -16 28';
+  if (name === 'wolf') out = out.composite([{ input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${e.W}" height="${e.H}" viewBox="0 0 ${V.w} ${V.h}"><path d="${fur}" fill="none" stroke="#15151f" stroke-width="1.7" stroke-linecap="round"/></svg>`) }]);
   await out.webp({ quality: 88 }).toFile(`scripts/${name}.webp`);
   console.log(name, Date.now() - t, 'ms');
 }

@@ -1,8 +1,8 @@
-// Plants with volume. Every leaf, petal and bract is a blade in space: it has a
-// midrib that droops, two halves that fold, and a side turned to the moon. It
-// is then flattened to a few tones inside an ink line, the way Bilibin's
-// prints were. x runs right, y up, z towards you; feet stand at 0,0.
+// Plants. Leaves, petals and bracts are drawn as blades in space, so they turn
+// and overlap as real ones do, but each is printed as one flat colour inside an
+// ink line, the way Bilibin's were. x runs right, y up, z towards you; feet stand at 0,0.
 import { INK, n, g } from './lib.mjs';
+import { mass, LEAF, leafAt } from './forest.mjs';
 
 const { sin, cos, PI, sqrt, max, min, floor, hypot } = Math;
 const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
@@ -15,10 +15,10 @@ export const pick = (rnd, l) => l[floor(rnd() * l.length)];
 
 // Dark to light. Night keeps the first steps close together.
 export const DYE = {
-  deep: ['#121c1b', '#17241f', '#1d2d25', '#26382b', '#324632', '#43563a'],
-  leaf: ['#16231d', '#1f3026', '#2b3f2d', '#3b5136', '#526640', '#748150'],
-  olive: ['#1e2519', '#2d3521', '#40482a', '#575e35', '#727545', '#938f5c'],
-  blue: ['#142023', '#1c2e31', '#284042', '#385452', '#4e6c64', '#728a7c'],
+  deep: ['#10191a', '#14201e', '#1a2925', '#22352b', '#2c4433', '#3d5a3f'],
+  leaf: ['#1a2720', '#22332a', '#2e4430', '#435739', '#5e6b41', '#7d8253'],
+  olive: ['#23281b', '#343a24', '#4c5130', '#6a6a3d', '#878350', '#a59c66'],
+  blue: ['#142023', '#1a2b2e', '#243a3c', '#304b4a', '#41605a', '#5f7a6e'],
   bract: ['#35152c', '#521d42', '#74295a', '#963d72', '#b45c8c', '#cd8bab'],
   bone: ['#4c4c4c', '#706c64', '#958d7c', '#b8ad93', '#d3c7a8', '#e6dbbd'],
   wine: ['#2c1216', '#451a1e', '#622527', '#823531', '#9e4c40', '#b97460'],
@@ -47,11 +47,10 @@ export function blade(rnd, { o, dir, up, L, w = 0.3, shape = 'ovate', droop = 0.
     const t = i / m, c = add(add(o, d, L * t * (1 - 0.18 * droop * t)), nr, -droop * L * t * t), h = W(t) * L * w, wv = wave ? 1 + wave * sin(t * 17 + ph) : 1, wv2 = wave ? 1 + wave * sin(t * 15 + ph * 2) : 1;
     mid.push(c); a.push(add(add(c, sd, h * cos(fold) * wv), nr, h * sin(fold))); b.push(add(add(c, sd, -h * cos(fold) * wv2), nr, h * sin(fold)));
   }
-  const tone = (nn) => { if (nn[2] < 0) nn = nn.map((v) => -v * 0.8); return dye[max(0, min(5, floor((0.12 + 0.78 * max(0, dot(nn, light)) + bias) * 6)))]; };
-  // the face bends away from its base, so take the light halfway along
-  const nb = unit(add(nr, d, droop)), A = tone(unit(add(nb, sd, -fold * 1.3))), B = tone(unit(add(nb, sd, fold * 1.3)));
+  // one flat colour; only depth, never the light on it, moves it a step
+  const flatTone = dye[max(2, min(4, floor(3.5 + bias * 5)))];
   const pa = line(mid) + more([...a].reverse()) + 'Z', pb = line(mid) + more([...b].reverse()) + 'Z';
-  let s = `<path d="${pa}" fill="${A}"/><path d="${pb}" fill="${B}"/>`;
+  let s = `<path d="${pa}${pb}" fill="${flatTone}"/>`;
   if (veins) { let v = ''; for (let i = 0; i < veins; i++) { const t = 0.08 + (i / veins) * 0.74, q = floor(t * m), r = min(m, q + 3); for (const e of [a, b]) { const M1 = mid[q], E = e[r], K = add(M1, add(E, M1, -1), 0.9), C = add(add(M1, add(E, M1, -1), 0.45), d, -L * 0.02); v += `M${n(M1[0])} ${n(-M1[1])}Q${n(C[0])} ${n(-C[1])} ${n(K[0])} ${n(-K[1])}`; } } s += `<path d="${v}" fill="none" stroke="${INK}" stroke-width="${n(sw * 0.75)}" opacity=".75"/>`; }
   s += `<path d="${line(a)}${more([...b].reverse())}Z${line(mid)}" fill="none" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round"/>`;
   return { z: (o[2] + mid[m][2]) / 2, s };
@@ -61,21 +60,27 @@ export const flat = (list) => list.sort((p, q) => p.z - q.z).map((l) => l.s).joi
 export function stem(pts, w, dye, z = 0, taper = 0.4) {
   const L = [], R = [], M = [], k = pts.length - 1;
   pts.forEach((p, i) => { const q = pts[min(k, i + 1)], r = pts[max(0, i - 1)], l = hypot(q[0] - r[0], q[1] - r[1]) || 1, nx = -(q[1] - r[1]) / l, ny = (q[0] - r[0]) / l, h = (w / 2) * lerp(1, taper, i / k); L.push([p[0] + nx * h, p[1] + ny * h]); R.push([p[0] - nx * h, p[1] - ny * h]); M.push([p[0] - nx * h * 0.1, p[1] - ny * h * 0.1]); });
-  const lit = L[floor(k / 2)][0] > R[floor(k / 2)][0] ? L : R;
-  return { z, s: `<path d="${line(L)}${more([...R].reverse())}Z" fill="${dye[2]}" stroke="${INK}" stroke-width="1.6"/><path d="${line(M)}${more([...lit].reverse())}Z" fill="${dye[4]}"/>` };
+  return { z, s: `<path d="${line(L)}${more([...R].reverse())}Z" fill="${dye[4]}" stroke="${INK}" stroke-width="1.8"/>` };
 }
 export const curve = (a, b, c, k = 10) => Array.from({ length: k + 1 }, (_, i) => { const t = i / k, u = 1 - t; return [0, 1, 2].map((j) => u * u * a[j] + 2 * u * t * b[j] + t * t * c[j]); });
 
-// A crown of leaves over a few rounded masses. lobes: [x, y, z, rx, ry]
-export function crown(rnd, lobes, count, { size = 26, dye = [DYE.deep, DYE.leaf], shape = 'ovate', w = 0.3, hang = 0.7 } = {}) {
-  let s = lobes.map(([x, y, , rx, ry]) => `<ellipse cx="${n(x)}" cy="${n(-y)}" rx="${n(rx * 0.93)}" ry="${n(ry * 0.93)}" fill="#101917"/>`).join('');
-  const area = lobes.reduce((t, l) => t + l[3] * l[4], 0), out = [];
-  for (const [x, y, z, rx, ry] of lobes) for (let i = 0; i < count * (rx * ry / area); i++) {
-    const a = rnd() * 6.283, q = sqrt(rnd()), u = [cos(a) * q, sin(a) * q, sqrt(max(0, 1 - q * q))], deep = rnd() ** 2 * 0.35, o = [x + u[0] * rx * (1.03 - deep), y + u[1] * ry * (1.03 - deep), z + u[2] * min(rx, ry) * (1 - deep)];
-    const facing = dot(u, MOON), twig = add(add([u[0], u[1] - hang, u[2] * 0.4], [0, 0, 0]), jit(rnd, 1.2));
-    out.push(blade(rnd, { o, dir: twig, up: add(add(u, [0, 0.6, 0.3]), jit(rnd, 0.9)), L: size * (0.7 + rnd() * 0.6), w, shape, dye: facing + rnd() * 0.3 > 0.72 ? dye[1] : dye[0], bias: facing * 0.26 - 0.14 - deep * 0.6, sw: 1 }));
+// Foliage: a black mass, and on it sprays of leaves, each spray one flat
+// colour inside one line, with the dark left open between them.
+// lobes: [x, y, z, rx, ry]; dye: two palettes, for the shade and the moon side.
+export function crown(rnd, lobes, count, { size = 26, dye = [DYE.deep, DYE.leaf], kind = 'round', dens = 1 } = {}) {
+  let s = '', dark = [];
+  const tones = [dye[0][2], dye[0][4], dye[1][3], dye[1][4]], k = size / 30, sprays = [];
+  for (const [x, y, z, rx, ry] of lobes) {
+    dark.push(`<ellipse cx="${n(x)}" cy="${n(-y)}" rx="${n(rx * 0.9)}" ry="${n(ry * 0.9)}"/>`);
+    for (let i = 0; i < (rx * ry * 3.1) / (size * size * 2.35) * dens; i++) {
+      const a = rnd() * 6.283, q = sqrt(rnd()) * 0.98, u = cos(a) * q, v = sin(a) * q, lit = u * 0.25 + v * 0.75 + (rnd() - 0.5) * 0.9, dir = Math.atan2(u + (rnd() - 0.5) * 0.9, v + 0.25 + (rnd() - 0.5) * 0.9) * 57.3, list = [], c = 5 + floor(rnd() * 4), len = size * (1.5 + rnd());
+      const X = x + u * rx, Y = -y - v * ry, sn = sin(dir / 57.3), cs = -cos(dir / 57.3), sag = (rnd() - 0.3) * size * 0.9;
+      let d = `M${n(X)} ${n(Y)}`;
+      for (let j = 1; j <= c; j++) { const t = j / c, px = X + sn * len * t, py = Y + cs * len * t + sag * t * t; d += `L${n(px)} ${n(py)}`; list.push(leafAt(LEAF[kind], px, py, dir + (j === c ? 0 : (j % 2 ? 58 : -58)) + (rnd() - 0.5) * 24, k * (0.75 + rnd() * 0.45))); }
+      sprays.push({ z: z + lit * 60 + rnd() * 30, s: mass(list, tones[max(0, min(3, floor(1.45 + lit * 1.9)))], 1.7) + `<path d="${d}" fill="none" stroke="${INK}" stroke-width="1.5"/>` });
+    }
   }
-  return s + flat(out);
+  return `<g fill="#0f1717">${dark.join('')}</g>` + flat(sprays);
 }
 
 // Bougainvillea glabra: three papery bracts, each round a thin cream tube with
@@ -129,16 +134,21 @@ export function burdock(rnd, R, k = 7, dye = DYE.leaf, bias = 0) {
   }
   return flat(out);
 }
-// Male fern, its fronds bowing over; every leaflet is its own blade.
+// Fern: every frond is a single toothed shape in one colour.
 export function fern(rnd, R, k = 7, dye = DYE.leaf, bias = 0) {
-  const out = [];
-  for (let i = 0; i < k; i++) {
-    const a = PI * (0.04 + 0.92 * ((i + 0.5) / k)) + (rnd() - 0.5) * 0.25, L = R * (0.8 + rnd() * 0.35), z = (rnd() - 0.35) * R * 0.7, p = curve([0, 0, 0], [cos(a) * L * 0.35, L * (0.5 + 0.35 * sin(a)), z * 0.5], [cos(a) * L * 0.95, L * (0.12 + 0.62 * sin(a)), z], 26);
-    out.push(stem(p, R * 0.016 + 2, DYE.olive, z, 0.3));
-    for (let j = 3; j < 26; j++) for (const m of [-1, 1]) { const d = unit(add(p[j + 1], p[j], -1)), sd = unit(cross(d, [0, 0.5, 1])), q = sin(PI * min(1, (j / 26) ** 0.7)) * L * 0.23 + 4; out.push(blade(rnd, { o: p[j], dir: add([sd[0] * m, sd[1] * m, sd[2] * m], d, 0.5), up: add([0, 0.75, 0.6], sd, -m * 0.3), L: q, w: 0.15, shape: 'lance', droop: 0.28, fold: 0.3, dye, bias: bias + (m > 0 ? 0.03 : -0.05), sw: 1 })); }
+  let s = '';
+  const order = Array.from({ length: k }, (_, i) => i).sort((a, b) => Math.abs(b - k / 2) - Math.abs(a - k / 2));
+  for (const i of order) {
+    const a = PI * (0.03 + 0.94 * ((i + 0.5) / k)) + (rnd() - 0.5) * 0.2, L = R * (0.85 + rnd() * 0.3), N = 17, p = curve([0, 0, 0], [cos(a) * L * 0.35, L * (0.5 + 0.35 * sin(a)), 0], [cos(a) * L * 0.98, L * (0.1 + 0.62 * sin(a)), 0], N), list = [];
+    for (let j = 2; j < N; j++) for (const m of [-1, 1]) {
+      const an = Math.atan2(-(p[j + 1][1] - p[j][1]), p[j + 1][0] - p[j][0]) * 57.3 + 90 + m * 62, q = (sin(PI * min(1, (j / N) ** 0.75)) * L * 0.27 + 5) / 38;
+      list.push(leafAt(FROND, p[j][0], -p[j][1], an, q));
+    }
+    s += mass(list, dye[max(2, min(4, floor(3.6 + bias * 5 + (rnd() - 0.5) * 1.6)))], 1.3) + `<path d="${line(p)}" fill="none" stroke="${INK}" stroke-width="${n(1.4 + R * 0.006)}"/>`;
   }
-  return flat(out);
+  return s;
 }
+const FROND = 'M-2 1L-3.4 -8L-2 -9L-3 -17L-1.6 -18L-2 -26L0 -38L2 -26L1.6 -18L3 -17L2 -9L3.4 -8L2 1Z';
 // Giant hogweed: a ribbed stem and wide white plates of flowers.
 export function hogweed(rnd, h, R, lean = 0, bias = 0) {
   const p = curve([0, 0, 0], [lean * 0.2, h * 0.5, 0], [lean, h, 0], 12), out = [stem(p, R * 0.12, DYE.olive, -20, 0.55)];
@@ -147,8 +157,8 @@ export function hogweed(rnd, h, R, lean = 0, bias = 0) {
     const pts = Array.from({ length: N }, (_, i) => { const a = i * 2.4, q = sqrt((i + 0.4) / N); return [o[0] + cos(a) * r * q + tilt * r * 0.2, o[1] + r * (0.46 - q * q * 0.3) + sin(a) * r * q * 0.26, sin(a) * -q]; }).sort((a, b) => a[2] - b[2]);
     for (const [x, y, z] of pts) {
       rays += `M${n(o[0])} ${n(-o[1])}Q${n(lerp(o[0], x, 0.5))} ${n(-lerp(o[1], y, 0.75))} ${n(x)} ${n(-y)}`; const c = r * 0.19;
-      heads += `<ellipse cx="${n(x)}" cy="${n(-y)}" rx="${n(c)}" ry="${n(c * 0.5)}" fill="${DYE.bone[z > 0 ? 1 : 2]}" stroke="${INK}" stroke-width="1.1"/>`;
-      for (let i = 0; i < 15; i++) { const a = i * 2.4, q = sqrt(i / 15) * c; heads += `<circle cx="${n(x + cos(a) * q)}" cy="${n(-y - c * 0.16 + sin(a) * q * 0.5)}" r="${n(c * (0.13 + rnd() * 0.07))}" fill="${DYE.bone[max(0, min(5, floor(3.4 + (cos(a) * 0.6 - sin(a)) * 0.9 + bias * 6 + rnd())))]}" stroke="${INK}" stroke-width=".55"/>`; }
+      heads += `<ellipse cx="${n(x)}" cy="${n(-y)}" rx="${n(c)}" ry="${n(c * 0.5)}" fill="${DYE.bone[2]}" stroke="${INK}" stroke-width="1.1"/>`;
+      for (let i = 0; i < 15; i++) { const a = i * 2.4, q = sqrt(i / 15) * c; heads += `<circle cx="${n(x + cos(a) * q)}" cy="${n(-y - c * 0.16 + sin(a) * q * 0.5)}" r="${n(c * (0.13 + rnd() * 0.07))}" fill="${DYE.bone[sin(a) > 0.55 ? 3 : 4]}" stroke="${INK}" stroke-width=".55"/>`; }
     }
     return { z: 60 + r, s: `<path d="${rays}" fill="none" stroke="${INK}" stroke-width="${n(r * 0.035 + 1.6)}"/><path d="${rays}" fill="none" stroke="${DYE.olive[3]}" stroke-width="${n(r * 0.02)}"/>${heads}` };
   };

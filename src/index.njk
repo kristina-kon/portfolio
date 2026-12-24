@@ -52,11 +52,10 @@ section: home
     <h2 class="big">what I offer</h2>
     <div class="offer-grid">
       {% for o in home.offer %}
-      <div class="offer-{{ o.art }}">
+      <div>
         <h3>{{ o.title }}</h3>
         <p>{{ o.text }}</p>
         <ul class="run">{% for i in o.items %}<li>{{ i }}</li>{% if not loop.last %} {% endif %}{% endfor %}</ul>
-        <img src="/assets/art/offer-{{ o.art }}.webp" alt="" loading="lazy">
       </div>
       {% endfor %}
     </div>

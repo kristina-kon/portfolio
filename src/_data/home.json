@@ -53,7 +53,6 @@
   ],
   "offer": [
     {
-      "art": "easel",
       "title": "Creative Concept Development",
       "text": "How a brand looks, sounds and tells its story, from the first concept to creative direction.",
       "items": [
@@ -65,7 +64,6 @@
       ]
     },
     {
-      "art": "book",
       "title": "Brand Strategy",
       "text": "Who a brand is for, what it stands for and where it sits in its market, grounded in research.",
       "items": [

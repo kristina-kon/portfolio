@@ -12,14 +12,12 @@ fs.mkdirSync(INC, { recursive: true });
 
 // Three separate parts, so they can be drawn at the same time.
 const part = process.argv[2] || 'all', want = (p) => part === 'all' || part === p;
-if (want('garden')) await (await print(sharp, await night(), 2400, 1500, [[1392, 268, 520, '#c9c7b6', 0.22], [1700, 1180, 300, '#d08a3c', 0.16], [990, 1250, 230, '#d08a3c', 0.36], [1200, 760, 700, '#8fa3b0', 0.14], [520, 650, 380, '#a9b3b8', 0.08], [2000, 760, 340, '#a9b3b8', 0.06]])).webp({ quality: 78 }).toFile(OUT + 'garden.webp');
+if (want('garden')) await (await print(sharp, await night(), 2400, 1500, [[1700, 1180, 260, '#d08a3c', 0.08], [990, 1250, 190, '#d08a3c', 0.2]], true)).webp({ quality: 78 }).toFile(OUT + 'garden.webp');
 if (want('door')) await (await print(sharp, door(), ...DOOR, [[450, 480, 520, '#e8c890', 0.16]])).webp({ quality: 78 }).toFile(OUT + 'door.webp');
 if (want('rest')) {
 const [sea, W, H] = seabed();
 await (await print(sharp, sea, W, H, [[800, 480, 520, '#d08a3c', 0.18]])).webp({ quality: 80 }).toFile(OUT + 'cambrian-hero.webp');
 
-// The two that stand under "what I offer", by daylight and without the night.
-for (const id of ['easel', 'book']) await sharp(`scripts/${id}.webp`).trim({ threshold: 1 }).webp({ quality: 86 }).toFile(OUT + `offer-${id}.webp`);
 // Yuma still uses its drawing; the others were replaced by photos and are kept in archive/.
 fs.writeFileSync(OUT + 'yuma.svg', objects.yuma());
 // Keys, flat. site.js puts the solid ones (scripts/keys3d.js) in their place.
