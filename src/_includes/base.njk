@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if title %}{{ title }} · Kristina Kon{% else %}Kristina Kon · Brand strategist & creative curator{% endif %}</title>
+<meta name="description" content="{{ description or site.description }}">
+<link rel="icon" href="/assets/art/favicon.svg">
+<link rel="preload" href="/assets/fonts/yeseva-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="{{ pageClass }}">
+<a class="skip" href="#main">Skip to content</a>
+{% block body %}{{ content | safe }}{% endblock %}
+<footer class="footer">
+  <div class="footer-row">
+    <p>Barcelona based. Collaborations worldwide.</p>
+    <a class="connect"{% if site.email %} href="mailto:{{ site.email }}"{% endif %}>Let’s connect!</a>
+    <a{% if site.linkedin %} href="{{ site.linkedin }}"{% endif %}>LinkedIn</a>
+  </div>
+  <div class="footer-garden" aria-hidden="true">
+    <img src="/assets/art/garden.webp" alt="" loading="lazy">
+    <div class="footer-edge"></div>
+    <p class="footer-name">{{ site.name }}</p>
+  </div>
+</footer>
+<script src="/assets/wall.js" defer></script>
+</body>
+</html>

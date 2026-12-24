@@ -1,0 +1,1 @@
+{ "layout": "case.njk", "tags": "case", "permalink": "/work/{{ page.fileSlug }}/" }

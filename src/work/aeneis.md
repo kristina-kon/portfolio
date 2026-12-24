@@ -1,0 +1,51 @@
+---
+title: Aeneis
+id: aeneis
+order: 3
+pageClass: case case-aeneis
+hero: /assets/art/aeneis-hero.webp
+heroAlt: Illustrated banana leaves and flowers on red silk
+role: To confirm
+category: Fashion
+tasks: To confirm
+---
+
+## introduction
+
+### The client
+
+{% todo "Who Aeneis is, in one or two sentences." %}
+
+### The context
+
+{% todo "Where the brand stood when you joined, and what was missing." %}
+
+### The challenge
+
+{% todo "The problem to solve, and the main goal of the project." %}
+
+## the proposal
+
+### Value proposition
+
+{% todo "One line." %}
+
+### Brand positioning
+
+{% todo "Who it is for, what it gives them, why it is different." %}
+
+### Brand character
+
+{% todo "Five to seven traits." %}
+
+### Brand vision
+
+{% todo "The story you wrote for the brand. This is the place to go long." %}
+
+### Brand mission
+
+{% todo "One line." %}
+
+### Results
+
+{% todo "What changed: numbers, press, launches." %}

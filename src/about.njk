@@ -1,0 +1,31 @@
+---
+layout: base.njk
+title: About
+pageClass: about
+permalink: /about/
+---
+{% from "nav.njk" import nav %}
+<header class="top">{{ nav('about') }}</header>
+<main id="main">
+  <article class="story">
+    <h1 class="sr">About Kristina Kon</h1>
+    <div class="parade" aria-hidden="true"><div data-parade>{% for i in [1,2,3,4,5] %}<span>kristina kon</span>{% endfor %}</div></div>
+    <img class="story-photo" src="/assets/photos/kristina-about.webp" width="780" height="603" alt="Kristina in a cream embroidered cardigan, leaning towards the camera in front of a pale blue wall">
+    <div class="story-text">
+      <p class="lead"><span class="initial" aria-hidden="true">I</span><span class="sr">I</span>’m Kristina and I transform complex ideas into clear, emotionally compelling brands’ narratives that serve design and business strategy.</p>
+      <p>Supported by a background in sociology and a lifelong passion for art I’m going deep down to the roots of the problem to connect the right dots.</p>
+      <p>I uncover the precise insight that unlocks meaning and clarity — the kind that defines brand storytelling and sets the right strategy in motion.</p>
+      <p>My contribution is a brand longevity on the market.</p>
+      <p class="promise">I don’t guess. I observe, sense, and select the one key that opens the right door — whether it’s a brand’s voice, positioning, or creative concept development.</p>
+    </div>
+  </article>
+
+  {# Every opening looks onto the same garden. Add "image" and "alt" to an
+     entry in _data/gallery.json to hang a picture there instead. #}
+  <section class="gallery" aria-label="Gallery">
+    {% for g in gallery %}
+    {% set left = g.x / 11.8 %}{% set top = g.y / 17.32 %}{% set w = g.w / 11.8 %}{% set h = g.h / 17.32 %}
+    <div style="left:{{ left }}%;top:{{ top }}%;width:{{ w }}%;height:{{ h }}%;{% if not g.image %}background-size:{{ 10000 / w }}% auto;background-position:{{ left / (100 - w) * 100 }}% {{ top / (100 - h) * 100 }}%{% endif %}">{% if g.image %}<img src="/assets/photos/{{ g.image }}" alt="{{ g.alt }}" loading="lazy">{% endif %}</div>
+    {% endfor %}
+  </section>
+</main>

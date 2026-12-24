@@ -1,0 +1,18 @@
+{
+  "name": "kristina-kon",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Portfolio of Kristina Kon, brand strategist and creative curator",
+  "scripts": {
+    "dev": "eleventy --serve --port=8321",
+    "build": "eleventy",
+    "draw": "node scripts/draw.mjs"
+  },
+  "devDependencies": {
+    "@11ty/eleventy": "^3.2.0",
+    "@fontsource-variable/epilogue": "^5.3.1",
+    "@fontsource/yeseva-one": "^5.3.1",
+    "sharp": "^0.35.6"
+  }
+}

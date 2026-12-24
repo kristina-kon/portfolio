@@ -1,0 +1,32 @@
+---
+layout: base.njk
+---
+{% from "nav.njk" import nav %}
+<header class="case-hero" data-wall="all">
+  <img src="{{ hero }}" alt="{{ heroAlt }}" width="1440" height="800">
+  <div class="wall" aria-hidden="true"></div>
+  {{ nav('work') }}
+</header>
+<div class="case-meta">
+  <h1>{{ title }}</h1>
+  <dl>
+    <div><dt>Role</dt><dd>{{ role }}</dd></div>
+    <div><dt>Client category</dt><dd>{{ category }}</dd></div>
+    <div><dt>Project tasks</dt><dd>{{ tasks }}</dd></div>
+  </dl>
+</div>
+<main id="main" class="case-body">
+{{ content | safe }}
+{% if results %}
+<aside class="results">
+  <span class="results-key">{% include "art/key-works.svg" %}</span>
+  <h2>Results</h2><p>{{ results }}</p>
+</aside>
+{% endif %}
+{{ after | safe }}
+</main>
+{% set next = collections.cases | nextCase(page.url) %}
+<a class="next project-{{ next.data.id }}" href="{{ next.url }}">
+  <span class="window"><img src="/assets/art/{{ next.data.id }}.svg" alt="" loading="lazy"></span>
+  <span class="next-text"><span>Next project</span><strong>{{ next.data.title }}</strong></span>
+</a>

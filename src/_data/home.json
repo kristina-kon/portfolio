@@ -1,0 +1,20 @@
+{
+  "why": [
+    { "key": "global", "title": "Global adapter", "text": "I help brands find common ground with diverse audiences and cultures." },
+    { "key": "bridge", "title": "Bridge between creativity and technology", "text": "I translate complex products and ideas into language that’s clear to clients and users." },
+    { "key": "works", "title": "Creator of strategies that work", "text": "The projects I lead aren’t just beautiful ideas, they are practical solutions that deliver real results." },
+    { "key": "hybrid", "title": "Hybrid expert", "text": "I combine analytics, branding and management to create comprehensive solutions." }
+  ],
+  "projects": [
+    { "id": "cambrian", "name": "Cambrian", "field": "Blockchain", "url": "/work/cambrian/" },
+    { "id": "tajmi", "name": "Tajmi", "field": "Interior design", "url": "/work/tajmi/" },
+    { "id": "yuma", "name": "Yuma", "field": "AI SaaS" },
+    { "id": "aeneis", "name": "Aeneis", "field": "Fashion", "url": "/work/aeneis/" }
+  ],
+  "offer": [
+    { "title": "Creative Concept Development", "text": "How a brand looks, sounds and tells its story, from the first concept to creative direction.",
+      "items": ["Semiotic/Brand Attributes Analysis", "Creative Direction", "Look & Feel Development", "Visual Language & Storytelling", "Communication Strategy"] },
+    { "title": "Brand Strategy", "text": "Who a brand is for, what it stands for and where it sits in its market, grounded in research.",
+      "items": ["Brand Audit", "Market & Context Research", "Competitors Analysis", "Target Audience Study", "Brand Positioning & Values", "Brand Mission", "Value Proposition & Tone-Of-Voice"] }
+  ]
+}
