@@ -15,6 +15,6 @@ section: work
 </main>
 {% set next = collections.cases | nextCase(page.url) %}
 <a class="next project-{{ next.data.id }}" href="{{ next.url }}">
-  <span class="window"><img src="/assets/art/{{ next.data.id }}.svg" alt="" loading="lazy"></span>
+  <span class="window"><img src="/assets/photos/object-{{ next.data.id }}.webp" alt="" loading="lazy"></span>
   <span class="next-text"><span>Next project</span><strong>{{ next.data.title }}</strong></span>
 </a>

@@ -4,23 +4,25 @@ title: Aeneis
 id: aeneis
 order: 3
 pageClass: case deck-page
+description: Brand strategy, communication strategy and copywriting for Aeneis, a sustainable silk scarf brand from Paris.
 hero: /assets/photos/aeneis-campaign.webp
 heroAlt: Woman in a denim jacket and black neck scarf, arms spread along a sofa
 heroPos: 50% 35%
-role: To confirm
+role: Brand Strategist
 category: Fashion
-tasks: To confirm
-draft: true
+tasks: Brand strategy, Communication strategy, Copywriting
 slides:
   - layout: scene
-    name: Once
+    name: The company
     images: [{ src: aeneis-como.webp, alt: "Black and white view across a lake to the mountains" }]
-    title: Once there was a square of silk, printed beside a lake and worn in a city.
+    title: Aeneis is a sustainable fashion brand that specialises in silk scarves and accessories.
   - layout: split
-    name: The client
+    name: The context
     images: [{ src: aeneis-founder.webp, alt: "Designer seated at an open Paris window, in black and white" }]
-    title: A designer between two homes
-    text: Lisa Lubrini founded Aeneis in 2018, between Ticino and Paris. The silk twill scarves are printed near Como by family-run makers, in small runs.
+    title: A very personal story
+    text:
+      - Aeneis stands apart for the personal story behind it and its extreme attention to production, partnering only with local factories.
+      - It is a niche brand with very limited, unique pieces, where the owner is also the main designer and producer.
   - layout: cards
     name: The context
     images:
@@ -28,37 +30,60 @@ slides:
       - { src: aeneis-mimosa-sand.webp, alt: "Sand scarf printed with pale mimosa branches" }
       - { src: aeneis-sepia.webp, alt: "Sepia bandana-print scarf" }
       - { src: aeneis-shiitake.webp, alt: "Brown bandana-print scarf" }
-    title: A quiet brand in a loud market
-    text: Fashion asks for something new every few weeks. Aeneis makes a few pieces and expects them to last. The work was there. The words for it were not.
+    title: Told like everyone else’s
+    text: On social media the brand followed the most common aesthetic trends. The visual storytelling didn’t reveal its character and missed the key audience by values and age, while competing with Hermès, Etro and Gucci in a very niche category.
   - layout: say
     name: The challenge
     dark: true
     images: [{ src: aeneis-mimosa-black.webp, alt: "Black scarf printed with pale mimosa branches" }]
-    title: How do you speak about restraint without whispering?
+    title: Find the audience, shape the essence, carry it in the voice
+    text: Define a target audience, shape a brand essence based on common values, and transmit it in a tone of voice for authentic, consistent communication. The brand strategy had to reach the right clients, stand out among famous competitors and raise awareness of Aeneis.
+  - layout: lists
+    name: The brand audit
+    title: What was already there
+    lists:
+      - title: What sets it apart
+        items: [Transparency, Female run, Personal story, Small craftsmanship manufacturing, Versatile prints, "An intimate, honest, trustful attitude toward partners, clients and business"]
+      - title: What the product is
+        items: ["High quality, limited edition", Unique prints, Brand aesthetic, Affordable luxury, Personal story behind the designs, Fulfils customers’ expectations]
+      - title: What Aeneis is
+        items: [A timeless accessory with versatile prints, "A delicate treat, for themselves or their loved ones", "A niche brand: finding it takes some research, which adds value and joy to owning it"]
   - layout: split
-    name: The key
+    name: The value proposition
     flip: true
     key: true
     images: [{ src: aeneis-azzurro.webp, alt: "Woman with a pale blue scarf tied over her hair", pos: "50% 0%" }]
-    title: The scarf is the part that stays
-    text: Outfits change and cities change. The same square of silk gets tied a new way and comes along. Everything else in the strategy hangs from that thought.
+    title: Confidence in quality and timeless style
+    text: Our responsibly produced silk scarves, with a versatile and exclusive design, provide confidence in their quality and timeless styles.
+  - layout: say
+    name: The positioning
+    images: [{ src: aeneis-illusion-black.webp, alt: "Black scarf with overlapping ivory line squares" }]
+    title: Made to have many lives
+    text: For appreciators of craftsmanship and high-quality products, our uniquely designed silk scarves are responsibly produced to have many lives, to treat you every day and carry a sentimental memory.
   - layout: words
-    name: The proposal
+    name: The tone of voice
     images:
       - { src: aeneis-back.webp, alt: "Graphic black and ivory scarf tied over the hair, seen from behind" }
       - { src: aeneis-front.webp, alt: "The same scarf seen from the front" }
-    title: A character to write from
-    words: [Nostalgic, Minimal, Authentic, Unhurried, Precise]
+    title: We are…
+    words:
+      - { is: warm and personal, not: but not overwhelming }
+      - { is: inviting and informative, not: but not imposing }
+      - { is: open and respectful, not: but not formal and distant }
+      - { is: passionate and enthusiastic, not: but not impulsive }
+      - { is: humble and simple, not: but not plain }
+  - layout: lists
+    name: The muses
+    title: The women it speaks to
+    lists:
+      - title: Single ladies
+        items: ["@michelameni", "@miagardum", "@madamejuanapepa", "@nathaliemyrberg"]
+      - title: Motherhood
+        items: ["@blackandolive", "@mimithor", "@nathaliefelicias"]
+      - title: Older women
+        items: ["@inesdelafressangeofficial", "@sarahharris", "@thecooksatelier"]
   - layout: scene
-    name: The story
+    name: The mission
     images: [{ src: aeneis-wall.webp, alt: "Woman in black crouching by a pale blue wall, a sand scarf at her neck" }]
-    title: Tie it once. Keep it for years.
-  - layout: ending
-    name: The results
-    images: [{ src: aeneis-illusion-black.webp, alt: "Black scarf with overlapping ivory line squares" }]
-    title: And ever after
-    results:
-      - { figure: "+00%", label: "Sales, figure to come" }
-      - { figure: "00", label: "New stockists, figure to come" }
-      - { figure: "00", label: "Press features, figure to come" }
+    title: An honest product, and a trustworthy connection with like-minded women, invited to be part of the Aeneis family.
 ---

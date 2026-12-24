@@ -12,46 +12,76 @@ function whileVisible(el, fn) {
   }).observe(el);
 }
 
-// ---- Menu: gets its white plate once the page has moved ---------------
-const nav = $('[data-nav]');
-if (nav) {
-  const hero = $('.hero');
-  const update = () => {
-    nav.classList.toggle('is-moving', scrollY > 24);
-    nav.classList.toggle('has-name', !hero || scrollY > hero.offsetHeight * 0.55);
+// ---- Menu: a mark on the edge of the key shows where you are -----------
+const mark = $('[data-mark]');
+if (mark) {
+  const links = [...document.querySelectorAll('.nav-stem a')];
+  const place = () => {
+    const a = links.find((l) => l.hasAttribute('aria-current'));
+    mark.hidden = !a;
+    if (a) { mark.style.transform = `translateX(${a.offsetLeft}px)`; mark.style.width = `${a.offsetWidth}px`; }
   };
-  addEventListener('scroll', update, { passive: true });
-  update();
+  const spies = links.filter((l) => l.dataset.spy).map((l) => [l, document.getElementById(l.dataset.spy)]);
+  if (spies.length) {
+    const update = () => {
+      const line = innerHeight * 0.45;
+      // The section whose top was passed last, in page order.
+      const [now] = spies.filter(([, el]) => el.getBoundingClientRect().top <= line).sort((x, y) => y[1].offsetTop - x[1].offsetTop)[0] || spies[0];
+      if (now.hasAttribute('aria-current')) return;
+      for (const [l] of spies) l.toggleAttribute('aria-current', l === now);
+      now.setAttribute('aria-current', 'true');
+      place();
+    };
+    addEventListener('scroll', update, { passive: true });
+    update();
+  }
+  // No sliding on arrival, only between sections.
+  document.fonts.ready.then(() => { place(); setTimeout(() => mark.classList.add('is-set'), 100); });
+  addEventListener('resize', place);
+  place();
 }
 
-// ---- Home hero: floating images ---------------------------------------
+// ---- Home hero: images arrive on an orbit, then float ------------------
 const floats = $('[data-floats]');
 if (floats) {
-  const light = $('.hero-light', floats);
+  const LENGTH = 6200;
   const items = [...floats.querySelectorAll('.float')].map((el, i) => ({
-    el, depth: +el.dataset.depth, px: 7 + ((i * 2.7) % 5), py: 8 + ((i * 3.9) % 6), phase: i * 1.9,
+    el, depth: +el.dataset.depth, px: 7 + ((i * 2.7) % 5), py: 8 + ((i * 3.9) % 6), phase: i * 1.9, wait: ((i * 7) % 11) * 55,
   }));
   const aim = { x: 0, y: 0 }, at = { x: 0, y: 0 };
-  let box = [];
-  const measure = () => { box = items.map(({ el }) => [el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight]); draw(0); };
+  let W, H, start = null;
+  let arriving = !still.matches && scrollY < innerHeight / 3 && !location.hash;
+  const measure = () => {
+    W = floats.clientWidth; H = floats.clientHeight;
+    for (const f of items) { f.x = f.el.offsetLeft + f.el.offsetWidth / 2 - W / 2; f.y = f.el.offsetTop + f.el.offsetHeight / 2 - H / 2; }
+  };
   const draw = (ms) => {
-    const t = still.matches ? 0 : ms / 1000;
+    start ??= ms;
+    const t = still.matches ? 0 : ms / 1000, gone = ms - start;
+    const s = arriving ? Math.min(1, gone / LENGTH) : 1;
+    if (s === 1) arriving = false;
+    // One turn around the middle of the hero: gathers speed, then a long settle.
+    const turn = (1 - (1 - (1 - s ** 1.7) ** 2.6)) * -Math.PI * 2;
+    const cos = Math.cos(turn), sin = Math.sin(turn), eye = W * 1.5;
+    const calm = s ** 4;
     at.x += (aim.x - at.x) * 0.06;
     at.y += (aim.y - at.y) * 0.06;
-    let d = '';
-    items.forEach((f, i) => {
-      const reach = 10 + f.depth * 16;
-      const x = Math.sin((t / f.px) * 2 + f.phase) * reach * 0.7 + at.x * f.depth * -46;
-      const y = Math.cos((t / f.py) * 2 + f.phase) * reach + at.y * f.depth * -30 - scrollY * f.depth * 0.22;
-      f.el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
-      const [l, top, w, h] = box[i];
-      d += `M${(l + x).toFixed(2)} ${(top + y).toFixed(2)}h${w}v${h}h${-w}Z`;
-    });
-    light.style.clipPath = `path("${d}")`;
+    for (const f of items) {
+      const z0 = (f.depth - 0.68) * W * 1.1;
+      const x = f.x * cos + z0 * sin, z = z0 * cos - f.x * sin;
+      const k = (eye - z0) / (eye - z);
+      const reach = (10 + f.depth * 16) * calm;
+      const dx = x * k - f.x + Math.sin((t / f.px) * 2 + f.phase) * reach * 0.7 + at.x * f.depth * -46 * calm;
+      const dy = f.y * k - f.y + Math.cos((t / f.py) * 2 + f.phase) * reach + at.y * f.depth * -30 * calm - scrollY * f.depth * 0.22;
+      f.el.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${k.toFixed(4)})`;
+      f.el.style.zIndex = 100 + Math.round((z / W) * 90);
+      f.el.style.opacity = arriving ? Math.max(0, Math.min(1, (gone - f.wait) / 380)) : 1;
+    }
   };
-  new ResizeObserver(measure).observe(floats);
+  new ResizeObserver(() => { measure(); if (still.matches) draw(0); }).observe(floats);
   measure();
-  if (!still.matches) {
+  if (still.matches) draw(0);
+  else {
     whileVisible(floats, draw);
     floats.addEventListener('pointermove', (e) => { aim.x = e.clientX / innerWidth - 0.5; aim.y = e.clientY / innerHeight - 0.5; });
   }
@@ -59,8 +89,8 @@ if (floats) {
 
 // ---- About: a wall that opens onto the garden -------------------------
 // Openings as [column, row, columns, rows] on an 18 x 10 grid, 6 x 12 on phones.
-const WIDE = [[13, 0, 1, 1], [10, 0, 2, 2], [13, 1, 4, 4], [6, 1, 3, 1], [16, 6, 1, 1], [12, 7, 3, 3], [0, 0, 2, 2], [8, 8, 2, 1]];
-const TALL = [[0, 1, 2, 2], [4, 0, 1, 1], [3, 1, 3, 3], [4, 8, 2, 2], [0, 9, 1, 1]];
+const WIDE = [[3, 1, 3, 4], [1, 0, 1, 1], [0, 6, 2, 2], [4, 8, 2, 2], [9, 0, 2, 2], [11, 1, 1, 1], [14, 2, 3, 3], [13, 6, 1, 1], [16, 7, 2, 2], [11, 8, 2, 1]];
+const TALL = [[0, 1, 2, 2], [4, 0, 1, 1], [3, 2, 2, 2], [0, 8, 2, 2], [4, 9, 2, 2]];
 
 class Wall {
   constructor(root) {
@@ -133,20 +163,23 @@ class Wall {
   }
 
   listen() {
-    const garden = $('[data-garden]', this.root), key = $('[data-key]', this.root);
+    const garden = $('[data-garden]', this.root), scene = $('[data-scene]', this.root), key = $('[data-key]', this.root);
+    garden.scrollLeft = (garden.scrollWidth - garden.clientWidth) / 2;
     this.root.addEventListener('pointermove', (e) => {
-      if (e.pointerType === 'mouse') this.peek(this.at(e));
+      if (e.pointerType !== 'mouse') return;
+      if (!this.allOpen) this.peek(this.at(e));
       if (still.matches) return;
-      garden.style.transform = `translate3d(${(e.clientX / innerWidth - 0.5) * -22}px, ${(e.clientY / innerHeight - 0.5) * -14}px, 0)`;
+      scene.style.transform = `translate3d(${(e.clientX / innerWidth - 0.5) * -20}px, ${(e.clientY / innerHeight - 0.5) * -12}px, 0)`;
     });
     this.root.addEventListener('pointerdown', (e) => {
-      if (!e.target.closest('button')) { this.last = null; this.peek(this.at(e)); }
+      if (!this.allOpen && !e.target.closest('button')) { this.last = null; this.peek(this.at(e)); }
     });
     key.addEventListener('click', () => {
       const b = key.getBoundingClientRect();
-      const open = this.toggle(this.at({ clientX: b.left + 20, clientY: b.top + b.height / 2 }) || { x: 0, y: this.rows });
+      const open = this.toggle(this.at({ clientX: b.left + b.width / 2, clientY: b.top + b.height / 2 }) || { x: 0, y: this.rows });
       key.setAttribute('aria-pressed', open);
       this.root.classList.toggle('is-open', open);
+      garden.inert = !open;
       for (const label of this.root.querySelectorAll('[data-key-label]')) label.textContent = open ? 'Close the garden' : 'Open the garden';
     });
     // The ink copy can't be hovered or focused, so it mirrors the real key.
@@ -190,57 +223,68 @@ class Wall {
 }
 document.querySelectorAll('[data-wall]').forEach((el) => new Wall(el));
 
-// ---- Case hero: white squares that never settle -----------------------
-// Starting cells come from the sketch: 100px squares on a 1440 x 800 hero.
+// Things in the garden open a page of their own, growing from where they stand.
+for (const spot of document.querySelectorAll('[data-open]')) {
+  const tale = document.getElementById(spot.dataset.open);
+  spot.addEventListener('click', () => {
+    const b = spot.getBoundingClientRect();
+    tale.style.setProperty('--ox', `${b.left + b.width / 2}px`);
+    tale.style.setProperty('--oy', `${b.top + b.height / 2}px`);
+    tale.showModal();
+  });
+  tale.addEventListener('click', (e) => { if (e.target === tale) tale.close(); });
+}
+
+// ---- Case hero: white squares on a fixed grid ---------------------------
+// Now and then one goes out and another lights up, or one slides to the next
+// cell. Starting cells come from the sketch: 100px squares on 1440 x 800.
 const START = [[0,0],[1,0],[2,0],[12,0],[13,0],[14,0],[0,1],[2,1],[3,1],[12,1],[3,2],[0,4],[1,4],[4,4],[0,5],[4,5],[0,6],[5,6],[11,6],[12,6],[12,7],[13,7],[14,7]];
 const WAYS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+const any = (list) => list[Math.floor(Math.random() * list.length)];
 
 function squares(root) {
-  let cols, rows, size, on = false;
-  const taken = new Set(), id = (x, y) => `${x},${y}`;
-  const list = START.map(([x, y]) => {
-    const el = document.createElement('i');
-    root.append(el);
-    return { el, x, y, sx: x, sy: y, timer: 0 };
-  });
-  const place = (q, ms) => {
-    q.el.style.transitionDuration = `${ms}ms`;
-    q.el.style.transform = `translate3d(${q.x * size}px, ${q.y * size}px, 0)`;
-  };
-  const step = (q) => {
-    const far = 1 + Math.floor(Math.random() * 3), from = Math.floor(Math.random() * 4);
-    let ms = 300;
-    for (let k = 0; k < 4; k++) {
-      const [dx, dy] = WAYS[(from + k) % 4];
-      let n = 0;
-      while (n < far) {
-        const x = q.x + dx * (n + 1), y = q.y + dy * (n + 1);
-        if (x < 0 || y < 0 || x >= cols || y >= rows || taken.has(id(x, y))) break;
-        n++;
-      }
-      if (!n) continue;
-      taken.delete(id(q.x, q.y));
-      q.x += dx * n; q.y += dy * n;
-      taken.add(id(q.x, q.y));
-      ms = 700 + n * 550;
-      place(q, ms);
-      break;
+  let cols, rows, size, list = [], timer = 0, on = false;
+  const free = (x, y) => x >= 0 && y >= 0 && x < cols && y < rows && !list.some((q) => q.x === x && q.y === y);
+  // The middle of the picture stays clear.
+  const quiet = (x, y) => Math.abs((x + 0.5) / cols - 0.5) < 0.17 && (y + 0.5) / rows < 0.8;
+  const place = (q) => { q.el.style.transform = `translate3d(${q.x * size}px, ${q.y * size}px, 0)`; };
+  const beat = () => {
+    const q = any(list);
+    if (Math.random() < 0.4) {
+      const ways = WAYS.filter(([dx, dy]) => free(q.x + dx, q.y + dy) && !quiet(q.x + dx, q.y + dy));
+      if (ways.length) { const [dx, dy] = any(ways); q.x += dx; q.y += dy; place(q); }
+    } else {
+      const cells = [];
+      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (free(x, y) && !quiet(x, y)) cells.push([x, y]);
+      q.el.classList.add('is-off');
+      q.move = setTimeout(() => {
+        [q.x, q.y] = any(cells);
+        q.el.style.transition = 'none';
+        place(q);
+        q.el.offsetWidth; // commit the jump before it fades back in
+        q.el.style.transition = '';
+        q.el.classList.remove('is-off');
+      }, 900);
     }
-    q.timer = setTimeout(step, ms + Math.random() * 500, q);
+    timer = setTimeout(beat, 1500 + Math.random() * 1100);
   };
   const layout = () => {
     const w = root.clientWidth, h = root.clientHeight;
     size = Math.ceil(w / (w < 700 ? 8 : 14.4));
     cols = Math.ceil(w / size); rows = Math.ceil(h / size);
     root.style.setProperty('--sq', `${size + 1}px`);
-    taken.clear();
-    for (const q of list) {
-      q.x = q.sx % cols; q.y = Math.min(rows - 1, Math.round((q.sy * (rows - 1)) / 7));
-      q.el.hidden = taken.has(id(q.x, q.y)) || taken.size >= cols * rows * 0.22;
-      if (!q.el.hidden) { taken.add(id(q.x, q.y)); place(q, 0); }
+    for (const q of list) { clearTimeout(q.move); q.el.remove(); }
+    list = [];
+    for (const [sx, sy] of START) {
+      const x = sx % cols, y = Math.min(rows - 1, Math.round((sy * (rows - 1)) / 7));
+      if (!free(x, y) || list.length >= cols * rows * 0.22) continue;
+      const q = { el: document.createElement('i'), x, y };
+      list.push(q);
+      place(q);
+      root.append(q.el);
     }
   };
-  const play = () => list.forEach((q) => { clearTimeout(q.timer); if (on && !q.el.hidden && !still.matches) q.timer = setTimeout(step, Math.random() * 1200, q); });
+  const play = () => { clearTimeout(timer); if (on && !still.matches) timer = setTimeout(beat, 1400); };
   new ResizeObserver(() => { layout(); play(); }).observe(root);
   new IntersectionObserver(([e]) => { on = e.isIntersecting; play(); }).observe(root);
 }

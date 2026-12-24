@@ -1,4 +1,5 @@
-import { INK, rng, n, path, circ, cloud, fir, plant, flowers, leaf, fern, church, izba, g, firebird } from './lib.mjs';
+import { INK, rng, n, path, circ, cloud, fir, plant, flowers, leaf, fern, g } from './lib.mjs';
+import * as st from './statues.mjs';
 
 // A small, dark palette, close to khokhloma lacquer: brick, ochre and bone on
 // near-black, with two cold tones to keep it night.
@@ -40,19 +41,6 @@ function rowanBranch([a, b, c], w, rnd, clusters) {
   return back + path(d, 'none', w + 5) + path(d, 'none', w, '#3a2d2e') + front;
 }
 
-function row(rnd, W, base, count, hMin, hMax, rMin, rMax, greens, tones, types, valley, sw = 6) {
-  let s = '';
-  const order = [...Array(count).keys()].sort(() => rnd() - 0.5);
-  for (const i of order) {
-    const x = ((i + 0.5) / count) * (W + 160) - 80 + (rnd() - 0.5) * (W / count);
-    const edge = 1 + valley * Math.abs((x / W) * 2 - 1) ** 2;
-    s += plant({ x, y: base, h: (hMin + rnd() * (hMax - hMin)) * edge, lean: (rnd() - 0.5) * 120, r: rMin + rnd() ** 1.6 * (rMax - rMin),
-      type: types[Math.floor(rnd() * types.length)], tones: TONES[tones[Math.floor(rnd() * tones.length)]],
-      green: greens[Math.floor(rnd() * greens.length)], rnd, sw });
-  }
-  return s;
-}
-
 // Foliage and ferns that close the ground between stems.
 function brush(rnd, W, y, len, tones, k, valley = 0) {
   let s = `<rect x="-10" y="${y - len * 0.3}" width="${W + 20}" height="900" fill="${tones[0][0]}"/>`;
@@ -78,35 +66,123 @@ function sky(rnd, W, hor, mx, my, mr) {
   return s + circ(mx, my, mr * 1.22, '#232f38', 1.4) + circ(mx, my, mr, '#cdb98e', 2.6);
 }
 
-export function night() {
-  const W = 2400, H = 1500, hor = 780, rnd = rng(23);
-  let s = sky(rnd, W, hor, 1010, 330, 150);
-  s += cloud(1190, 420, 760, rnd, '#2b343b', '#4f585b') + cloud(520, 210, 700, rnd, '#202a33', '#3e4a52') + cloud(1720, 210, 620, rnd, '#202a33', '#3e4a52') + cloud(640, 590, 620, rnd, '#4e453e', '#76675a') + cloud(1760, 610, 560, rnd, '#5c483b', '#87694f');
-  // far bank
-  s += path(`M-10 ${hor - 20}Q${W * 0.2} ${hor - 90} ${W * 0.42} ${hor - 26}T${W * 0.78} ${hor - 40}T${W + 10} ${hor - 70}V${H}H-10Z`, '#1d2a2e', 2.2);
-  for (let x = -20; x < W + 40; x += 22 + rnd() * 22) { const e = Math.abs((x / W) * 2 - 1); if (Math.abs(x - 1010) > 210 && Math.abs(x - 1370) > 90) s += fir(x, hor + 14 + rnd() * 8, 70 + rnd() * 70 + 130 * e, rnd() > 0.5 ? '#16211f' : '#121b1d'); }
-  s += izba(1370, hor + 14, 0.92) + izba(690, hor + 14, 0.78) + church(1010, hor + 16, 0.98);
-  for (const [x, h] of [[790, 120], [1220, 150], [1262, 104], [1478, 130]]) s += fir(x, hor + 18, h, '#16211f');
-  // river, with the lit windows lying in it
-  s += path(`M-10 ${hor + 14}H${W + 10}V${H}H-10Z`, '#26343c', 2.2);
-  for (let i = 0; i < 46; i++) { const y = hor + 26 + rnd() * 150, x = rnd() * W; s += path(`M${n(x)} ${n(y)}h${n(50 + rnd() * 190)}`, 'none', 2, rnd() > 0.5 ? '#3d4e55' : '#182229'); }
-  for (const [x, w, c, k] of [[1010, 130, '#cdb98e', 9], [1010, 40, '#d99a48', 6], [1370, 80, '#c98a42', 5], [690, 66, '#c98a42', 5], [890, 26, '#c98a42', 4], [1126, 26, '#c98a42', 4]])
-    for (let i = 0; i < k; i++) { const ww = w * (0.35 + rnd() * 0.75); s += path(`M${n(x - ww / 2 + (rnd() - 0.5) * 20)} ${n(hor + 28 + i * 15 + rnd() * 5)}h${n(ww)}`, 'none', 3.4, c); }
+// ---- Garden plants with a shape of their own; foot at 0,0 ------------
+const lerp = (a, b, t) => a + (b - a) * t;
+const stalk = (h, bend, green, w = 7) => path(`M0 0Q${n(bend * 0.2)} ${n(-h * 0.5)} ${n(bend)} ${n(-h)}`, 'none', w + 4) + path(`M0 0Q${n(bend * 0.2)} ${n(-h * 0.5)} ${n(bend)} ${n(-h)}`, 'none', w, green);
+const along = (h, bend, t) => [2 * (1 - t) * t * bend * 0.2 + t * t * bend, -h * t];
+const lobed = (r, a, b) => { let d = ''; for (let i = 0; i <= 5; i++) { const t = -2.7 + i * 1.08 - Math.PI / 2 + 0.01, x = Math.cos(t), y = Math.sin(t); d += i ? `Q${n(x * r * 1.25 - y * -r * 0.35)} ${n(y * r * 1.25 + x * -r * 0.35)} ${n(x * r)} ${n(y * r)}` : `M0 ${n(r * 0.4)}L${n(x * r)} ${n(y * r)}`; } return path(d + 'Z', a, 2.2) + path(`M0 ${n(r * 0.4)}V${n(-r * 0.8)}M0 0L${n(-r * 0.7)} ${n(-r * 0.4)}M0 0L${n(r * 0.7)} ${n(-r * 0.4)}`, 'none', 1.4, b); };
 
-  // near bank
-  s += brush(rnd, W, hor + 200, 120, DARK, 170, 1.1);
-  s += row(rnd, W, hor + 350, 18, 190, 300, 20, 34, DARK, ['slate', 'mauve', 'rose', 'bone'], ['thistle', 'umbel', 'aster'], 0.7);
-  for (const [x, h] of [[-10, 980], [250, 760], [2130, 720], [2420, 1040]]) s += fir(x, hor + 420, h, '#0f1817');
-  s += birch(128, -10, H, 88, rnd) + birch(372, -10, H - 260, 50, rnd) + birch(2290, -10, H, 100, rnd);
-  s += rowanBranch([[-30, 40], [260, 20], [640, 190]], 15, rnd, 4) + rowanBranch([[2440, 30], [2200, 30], [1900, 150]], 15, rnd, 3);
-  const bough = 'M2440 640Q2080 700 1640 520';
-  s += path(bough, 'none', 29) + path(bough, 'none', 23, '#3a2d2e') + g(1700, 540, 150, 1, fern(130, '#28382a', '#4a4f2e')) + g(1760, 560, 60, 1, fern(120, '#22322c', '#3a452c'));
-  s += g(1850, 452, 0, 1.02, firebird());
-  s += brush(rnd, W, hor + 390, 160, MID, 150, 0.9);
-  s += row(rnd, W, hor + 580, 15, 230, 420, 30, 62, MID, ['brick', 'ochre', 'bone', 'mauve', 'rose'], ['thistle', 'umbel', 'fan', 'rowan', 'aster'], 0.7, 7);
-  s += brush(rnd, W, hor + 620, 230, NEAR, 120, 0.4);
-  s += row(rnd, W, H + 60, 12, 220, 440, 46, 88, NEAR, ['brick', 'bone', 'ochre', 'brick', 'slate', 'rose'], ['thistle', 'fan', 'rowan', 'aster', 'umbel'], 0.4, 9);
-  s += brush(rnd, W, H + 70, 220, NEAR, 60, 0.3).replace(/<rect[^>]*>/, '');
+const PLANTS = {
+  // the flower of every village fence
+  hollyhock(h, r, T, G, rnd) {
+    const bend = (rnd() - 0.5) * h * 0.12; let s = stalk(h, bend, G[0], 8), f = '';
+    for (let i = 0; i < 5; i++) { const m = i % 2 ? 1 : -1, [x, y] = along(h, bend, 0.06 + i * 0.09); s += g(x + m * r * 1.1, y, m * (50 - i * 6), 1, lobed(r * (1.5 - i * 0.16), G[0], G[1])); }
+    for (let i = 0; i < 9; i++) { const t = 0.42 + i * 0.062, [x, y] = along(h, bend, t), k = r * (1.05 - i * 0.085), m = i % 2 ? 1 : -1;
+      f += g(x + m * k * 0.55, y, m * 14, 1, i > 6 ? circ(0, 0, k * 0.6, G[1]) + path(`M${n(-k * 0.3)} 0q${n(k * 0.3)} ${n(-k * 0.5)} ${n(k * 0.6)} 0`, 'none', 1.4) : flowers.rosette(k, [T[0], T[1], T[2]])); }
+    return s + f;
+  },
+  delphinium(h, r, T, G, rnd) {
+    const bend = (rnd() - 0.5) * h * 0.14; let s = stalk(h, bend, G[0], 6);
+    for (let i = 0; i < 7; i++) { const m = i % 2 ? 1 : -1, [x, y] = along(h, bend, 0.05 + i * 0.05); s += g(x, y, m > 0 ? -25 : -155, 1, leaf(r * 2, r * 0.4 * m, G[0], G[1])); }
+    for (let i = 0; i < 19; i++) { const t = lerp(0.38, 1, i / 18), [x, y] = along(h, bend, t), w = r * 0.85 * (1 - (i / 19) ** 1.6) + 3;
+      for (const m of i % 2 ? [-1, 1] : [0]) s += g(x + m * w * 0.62, y, m * 20, 1, [0, 72, 144, 216, 288].map((a) => g(0, 0, a, 1, path(`M0 0C${n(-w * 0.3)} ${n(-w * 0.25)} ${n(-w * 0.2)} ${n(-w * 0.62)} 0 ${n(-w * 0.62)}C${n(w * 0.2)} ${n(-w * 0.62)} ${n(w * 0.3)} ${n(-w * 0.25)} 0 0Z`, a % 144 ? T[0] : T[1], 1.4))).join('') + circ(0, 0, w * 0.13, T[2], 1.2)); }
+    return s;
+  },
+  sunflower(h, r, T, G, rnd) {
+    const bend = (rnd() - 0.5) * h * 0.3; let s = stalk(h, bend, G[0], 11);
+    for (let i = 0; i < 5; i++) { const m = i % 2 ? 1 : -1, [x, y] = along(h, bend, 0.16 + i * 0.15); s += g(x, y, m > 0 ? -14 : -166, 1, leaf(r * 1.9, r * 0.75 * m, G[0], G[1])); }
+    let f = ''; for (const [k, L, w, c] of [[20, 1.35, 0.2, '#8f5a26'], [20, 1.18, 0.18, '#c08a3a']]) for (let i = 0; i < k; i++) f += g(0, 0, (i / k) * 360 + (L > 1.2 ? 9 : 0), 1, path(`M${n(r * 0.5)} 0C${n(r * 0.7)} ${n(-r * w)} ${n(r * 1.05)} ${n(-r * w)} ${n(r * L)} 0C${n(r * 1.05)} ${n(r * w)} ${n(r * 0.7)} ${n(r * w)} ${n(r * 0.5)} 0Z`, c, 1.6));
+    f += circ(0, 0, r * 0.64, '#3a2622') + circ(0, 0, r * 0.4, '#5f3a22', 1.6); for (let i = 0; i < 46; i++) { const a = i * 2.4, q = r * 0.6 * Math.sqrt(i / 46); f += `<circle cx="${n(Math.cos(a) * q)}" cy="${n(Math.sin(a) * q)}" r="${n(r * 0.03)}" fill="#a97a2c"/>`; }
+    return s + g(bend, -h, 0, 1, f);
+  },
+  poppy(h, r, T, G, rnd) {
+    const bend = (rnd() - 0.5) * h * 0.5; let s = stalk(h, bend, G[1], 4);
+    for (let i = 0; i < 4; i++) s += g(0, -h * 0.04 * i, i % 2 ? -40 - i * 8 : -140 + i * 8, 1, fern(r * 2, G[0], G[1]));
+    return s + g(bend, -h, bend * 0.1, 1, path(`M${-r} ${n(-r * 0.1)}C${n(-r * 1.2)} ${n(-r * 0.9)} ${n(-r * 0.3)} ${n(-r * 1.1)} 0 ${n(-r * 0.8)}C${n(r * 0.3)} ${n(-r * 1.1)} ${n(r * 1.2)} ${n(-r * 0.9)} ${r} ${n(-r * 0.1)}C${n(r * 0.7)} ${n(r * 0.1)} ${n(-r * 0.7)} ${n(r * 0.1)} ${-r} ${n(-r * 0.1)}Z`, T[0], 2.2) + `<ellipse cx="0" cy="${n(-r * 0.3)}" rx="${n(r * 0.42)}" ry="${n(r * 0.24)}" fill="${INK}"/>` + circ(0, -r * 0.34, r * 0.16, '#69713a', 1.6) +
+      path(`M${-r} ${n(-r * 0.1)}C${n(-r * 0.7)} ${n(r * 0.75)} ${n(-r * 0.2)} ${n(r * 0.6)} 0 ${n(r * 0.42)}C${n(r * 0.2)} ${n(r * 0.6)} ${n(r * 0.7)} ${n(r * 0.75)} ${r} ${n(-r * 0.1)}C${n(r * 0.6)} ${n(-r * 0.32)} ${n(r * 0.3)} ${n(-r * 0.02)} 0 ${n(-r * 0.1)}C${n(-r * 0.3)} ${n(-r * 0.02)} ${n(-r * 0.6)} ${n(-r * 0.32)} ${-r} ${n(-r * 0.1)}Z`, T[1], 2.2) + path(`M${n(-r * 0.5)} ${n(r * 0.1)}Q${n(-r * 0.4)} ${n(r * 0.3)} ${n(-r * 0.24)} ${n(r * 0.42)}M${n(r * 0.5)} ${n(r * 0.1)}Q${n(r * 0.4)} ${n(r * 0.3)} ${n(r * 0.24)} ${n(r * 0.42)}M0 0V${n(r * 0.3)}`, 'none', 1.3));
+  },
+  iris(h, r, T, G, rnd) {
+    const bend = (rnd() - 0.5) * h * 0.1; let s = '';
+    for (let i = 0; i < 5; i++) { const a = -90 + (i - 2) * 11; s += g((i - 2) * 6, 0, a, 1, leaf(h * (0.62 + rnd() * 0.3), r * 0.26, G[0], G[1])); }
+    const pet = (a, L, c) => g(0, 0, a, 1, path(`M0 0C${n(-L * 0.42)} ${n(-L * 0.4)} ${n(-L * 0.36)} ${n(-L)} 0 ${n(-L)}C${n(L * 0.36)} ${n(-L)} ${n(L * 0.42)} ${n(-L * 0.4)} 0 0Z`, c, 2) + path(`M0 ${n(-L * 0.15)}V${n(-L * 0.8)}M0 ${n(-L * 0.3)}L${n(-L * 0.16)} ${n(-L * 0.65)}M0 ${n(-L * 0.3)}L${n(L * 0.16)} ${n(-L * 0.65)}`, 'none', 1.2));
+    return s + stalk(h, bend, G[1], 5) + g(bend, -h, 0, 1, pet(-22, r * 1.2, T[1]) + pet(22, r * 1.2, T[1]) + pet(0, r * 1.25, T[0]) + pet(-112, r * 1.2, T[0]) + pet(112, r * 1.2, T[0]) + pet(180, r * 1.15, T[1]) + path(`M0 ${n(r * 0.1)}V${n(r * 0.62)}`, 'none', 6, T[2]));
+  },
+  hosta(h, r, T, G, rnd) {
+    let s = '';
+    for (let i = 0; i < 9; i++) { const a = [-168, -12, -150, -30, -130, -50, -110, -70, -90][i], L = h * (0.75 + rnd() * 0.3); s += g(0, 0, a, 1, leaf(L, L * 0.36, G[1], '#6d7a4c', 2.4) + path(`M${n(L * 0.2)} ${n(-L * 0.12)}Q${n(L * 0.6)} ${n(-L * 0.26)} ${n(L * 0.9)} ${n(-L * 0.04)}M${n(L * 0.2)} ${n(L * 0.1)}Q${n(L * 0.6)} ${n(L * 0.2)} ${n(L * 0.9)} ${n(L * 0.03)}`, 'none', 1.3)); }
+    return s;
+  },
+  hydrangea(h, r, T, G, rnd) {
+    let s = '';
+    for (let i = 0; i < 10; i++) s += g((rnd() - 0.5) * r * 2, -h * rnd() * 0.6, -170 + rnd() * 160, 1, leaf(r * 1.7, r * 0.5, G[0], G[1]));
+    for (const [x, y, k] of [[-0.9, 0.55, 0.8], [0.95, 0.6, 0.85], [0, 1, 1]]) { let b = circ(0, 0, r * k, T[0]); for (let i = 0; i < 26; i++) { const a = i * 2.4, q = r * k * Math.sqrt((i + 0.5) / 26); b += g(Math.cos(a) * q, Math.sin(a) * q, i * 40, r * k * 0.0105, [0, 90, 180, 270].map((v) => g(0, 0, v, 1, path('M0 0C-14 -8 -14 -24 0 -26C14 -24 14 -8 0 0Z', i % 3 ? T[1] : T[0], 2.6))).join('') + circ(0, 0, 4, T[2], 1.6)); } s += g(x * r, -h * y, 0, 1, b); }
+    return s;
+  },
+};
+const COLD = ['slate', 'mauve'], WARM = ['brick', 'rose', 'bone'];
+const put = (rnd, name, x, y, h, r, tone, green, k = 1) => g(x, y, 0, k, PLANTS[name](h, r, TONES[tone], green, rnd));
+
+// Old apple tree with golden apples.
+function appleTree(rnd) {
+  let s = path('M-60 0C-34 -120 -58 -230 -20 -330C10 -410 -30 -480 -110 -560L-84 -574C-20 -520 20 -480 26 -440C50 -500 110 -530 170 -560L184 -540C110 -490 62 -430 56 -350C40 -230 60 -110 88 0Z', '#3f3232', 4) + path('M-30 -20C-10 -140 -30 -220 4 -330M30 -10C20 -120 20 -230 36 -340M50 -20C44 -80 38 -120 38 -160', 'none', 2.4) + path('M-10 -210C-24 -224 -20 -250 -4 -252C12 -250 14 -224 -10 -210Z', INK, 2);
+  let l = '', f = '';
+  for (let i = 0; i < 250; i++) { const a = rnd() * 6.3, q = Math.sqrt(rnd()), x = Math.cos(a) * q * 380, y = -690 + Math.sin(a) * q * 235; const [c, d] = [['#22382d', '#36503a'], ['#2a402f', '#475a38'], ['#1d3029', '#2f4634']][i % 3]; l += g(x, y, rnd() * 360, 1, leaf(58 + rnd() * 26, 17, c, d, 1.8)); }
+  for (const [x, y] of [[-270, -590], [-180, -760], [-90, -600], [-20, -820], [70, -640], [150, -780], [230, -620], [300, -720], [-320, -720], [10, -520], [-160, -500]]) f += g(x, y + 40, 0, 1, st.apple(25));
+  return s + l + f;
+}
+
+function hedge(rnd, x0, x1, y, h, step) {
+  let d = `M${x0} ${y}V${y - h}`, l = '';
+  for (let x = x0; x < x1; x += step) d += `Q${x + step / 2} ${n(y - h - 26 - rnd() * 14)} ${x + step} ${y - h}`;
+  for (let i = 0; i < (x1 - x0) * h / 520; i++) l += g(x0 + rnd() * (x1 - x0), y - rnd() * h, rnd() * 360, 1, leaf(24 + rnd() * 12, 8, '#1f332b', '#2d4636', 1.2));
+  return path(d + `V${y}Z`, '#1a2b26', 3) + l;
+}
+
+// Where everything you can open stands: x, y of the foot, scale, and the box
+// the hotspot covers (relative to the foot, before scaling).
+export const PLACES = {
+  bust: { x: 610, y: 1130, k: 1.02, box: [-165, -745, 330, 760] },
+  fountain: { x: 1200, y: 1010, k: 1.06, box: [-335, -555, 670, 600] },
+  wolf: { x: 1800, y: 1120, k: 0.98, box: [-170, -615, 350, 625] },
+  easel: { x: 905, y: 1290, k: 0.86, box: [-140, -465, 280, 480] },
+  samovar: { x: 1500, y: 1262, k: 0.9, box: [-160, -375, 290, 390] },
+  book: { x: 1200, y: 1330, k: 1.02, box: [-132, -46, 264, 96] },
+};
+export const thing = (id, seed = 4) => { const p = PLACES[id]; return g(p.x, p.y, 0, p.k, st[id](rng(seed))); };
+
+export function night() {
+  const W = 2400, H = 1500, hor = 700, rnd = rng(23);
+  let s = sky(rnd, W, hor, 1330, 250, 118);
+  s += cloud(1500, 330, 620, rnd, '#2b343b', '#4f585b') + cloud(640, 200, 700, rnd, '#202a33', '#3e4a52') + cloud(1980, 190, 560, rnd, '#202a33', '#3e4a52') + cloud(860, 470, 560, rnd, '#4e453e', '#76675a');
+  for (let x = -20; x < W + 40; x += 30 + rnd() * 30) { const e = Math.abs((x / W) * 2 - 1); s += fir(x, hor + 60, 150 + rnd() * 120 + 260 * e, rnd() > 0.5 ? '#16211f' : '#121b1d'); }
+  s += `<rect y="${hor}" width="${W}" height="${H - hor}" fill="#1a2b26"/>`;
+  s += hedge(rnd, -20, W + 20, hor + 140, 170, 74);
+  // back border: tall spires against the hedge
+  for (let i = 0; i < 26; i++) { const x = 20 + i * 94 + (rnd() - 0.5) * 40, e = Math.abs((x / W) * 2 - 1); s += put(rnd, ['delphinium', 'hollyhock', 'delphinium', 'sunflower'][i % 4], x, hor + 200, 250 + rnd() * 90 + e * 80, i % 4 === 3 ? 36 : 25, [...COLD, ...WARM][Math.floor(rnd() * 5)], DARK[i % 3].map((c, j) => (j ? '#33493a' : '#22342c'))); }
+  // lawn and paving
+  s += path(`M-10 ${hor + 190}Q600 ${hor + 160} 1200 ${hor + 176}T${W + 10} ${hor + 190}V${H}H-10Z`, '#1d2e28', 2.4);
+  for (let i = 0; i < 420; i++) { const x = rnd() * W, y = hor + 200 + rnd() * 600; s += path(`M${n(x)} ${n(y)}q-3 -12 -8 -18M${n(x)} ${n(y)}q1 -14 4 -22M${n(x)} ${n(y)}q5 -9 11 -13`, 'none', 2, rnd() > 0.5 ? '#2f4838' : '#3d5238'); }
+  s += path(`M1040 ${hor + 200}C1000 ${hor + 420} 860 ${hor + 560} 640 ${H + 10}H1790C1560 ${hor + 560} 1420 ${hor + 420} 1360 ${hor + 200}Z`, '#2b2f30', 3);
+  for (let r = 0; r < 11; r++) { const t = r / 11, t2 = (r + 1) / 11, y = lerp(hor + 208, H + 20, t ** 1.35), y2 = lerp(hor + 208, H + 20, t2 ** 1.35) - 6, e = (v) => [lerp(1050, 660, v ** 1.7), lerp(1350, 1770, v ** 1.7)], [a, b] = e(t), [c, d] = e(t2), k = 5 + (r % 2);
+    for (let i = 0; i < k; i++) { const j = (v) => (v + (r % 2 ? 0 : 0.12)) / (k + 0.12), p = (l, r2, v) => lerp(l, r2, Math.min(1, j(v))), G = 5; s += path(`M${n(p(a, b, i) + G)} ${n(y + rnd() * 5)}L${n(p(a, b, i + 1) - G)} ${n(y + rnd() * 5)}L${n(p(c, d, i + 1) - G)} ${n(y2 - rnd() * 5)}L${n(p(c, d, i) + G)} ${n(y2 - rnd() * 5)}Z`, ['#5a5a54', '#4d504d', '#66635a', '#535148'][Math.floor(rnd() * 4)], 2.4); } }
+  // arch with climbing roses, the fountain inside it
+  s += g(1200, 915, 0, 1, st.arch(880, 830, rng(9)));
+  s += birch(96, -10, H, 84, rnd) + birch(318, -10, 1010, 46, rnd) + g(2190, 1080, 0, 1.12, appleTree(rng(12)));
+  for (const [nm, x, y, h, r, t] of [['hydrangea', 800, 925, 110, 44, 'slate'], ['hydrangea', 1600, 925, 110, 44, 'mauve'], ['iris', 700, 960, 210, 40, 'mauve'], ['hollyhock', 420, 960, 420, 38, 'rose'], ['hollyhock', 345, 990, 360, 36, 'brick'], ['sunflower', 235, 1010, 470, 58, 'ochre'], ['delphinium', 505, 950, 380, 34, 'slate'], ['delphinium', 1950, 960, 330, 34, 'mauve'], ['iris', 1680, 960, 210, 40, 'bone'], ['hollyhock', 2040, 1000, 360, 36, 'bone']]) s += put(rnd, nm, x, y, h, r, t, MID[Math.floor(rnd() * 3)].map((c, j) => (j ? '#45603f' : '#2a4333')));
+  s += thing('fountain') + thing('bust') + thing('wolf');
+  // beds around the plinths
+  for (const [x0, x1, y] of [[20, 500, 1190], [730, 800, 1150], [1610, 1690, 1150], [1950, 2400, 1200]]) for (let x = x0; x < x1; x += 60) s += put(rnd, ['poppy', 'iris', 'poppy', 'hydrangea'][Math.floor(rnd() * 4)], x, y + rnd() * 40, 120 + rnd() * 110, 32, [...WARM, 'mauve', 'slate'][Math.floor(rnd() * 5)], MID[1].map((c, j) => (j ? '#4f6340' : '#2c4433')));
+  s += put(rnd, 'hosta', 500, 1190, 120, 0, 'bone', NEAR[0]) + put(rnd, 'hosta', 1930, 1190, 130, 0, 'bone', NEAR[2]) + put(rnd, 'hosta', 720, 1180, 90, 0, 'bone', NEAR[2]) + put(rnd, 'hosta', 1690, 1180, 90, 0, 'bone', NEAR[0]);
+  // things left lying about
+  s += g(1330, 1190, 0, 0.8, st.lantern()) + g(1640, 1300, 0, 0.9, st.can()) + g(740, 1330, 0, 0.9, st.toadstools());
+  for (const [x, y, r] of [[1990, 1300, 22], [2060, 1330, 24], [1900, 1330, 20], [1400, 1350, 20], [1010, 1370, 18]]) s += g(x, y, 0, 1, st.apple(r));
+  s += thing('easel') + thing('samovar') + thing('book');
+  // foreground, high at the sides and low in the middle
+  const near = [];
+  for (let i = 0; i < 46; i++) { const x = (i / 45) * (W + 80) - 40, e = Math.abs((x / W) * 2 - 1), nm = ['hosta', 'poppy', 'iris', 'hollyhock', 'hydrangea', 'poppy', 'sunflower', 'delphinium'][Math.floor(rnd() * (e > 0.62 ? 8 : e > 0.35 ? 3 : 2))]; near.push([rnd(), nm, x, e]); }
+  s += brush(rnd, W, H - 10, 130, NEAR, 90, 2.1).replace(/<rect[^>]*>/, '');
+  for (const [, nm, x, e] of near.sort((a, b) => a[0] - b[0])) s += put(rnd, nm, x, H + 30, ({ hosta: 120, poppy: 130, iris: 200, hydrangea: 200, hollyhock: 400, sunflower: 400, delphinium: 380 })[nm] * (0.72 + e * 0.65), ({ sunflower: 66, hydrangea: 64 })[nm] || 46, nm === 'delphinium' ? COLD[Math.floor(rnd() * 2)] : [...WARM, 'brick', 'mauve'][Math.floor(rnd() * 5)], NEAR[Math.floor(rnd() * 3)].map((c, j) => (j ? '#5d7048' : '#304a38')));
+  s += rowanBranch([[-30, 40], [260, 20], [600, 170]], 15, rnd, 4);
   return svg(W, H, s);
 }
 

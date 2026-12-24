@@ -9,7 +9,8 @@ bare: true
    split  - picture beside text
    cards  - text with a row of pictures
    say    - one large sentence, picture optional
-   words  - two pictures and a list of words
+   words  - two pictures and a list of what a brand is, and is not
+   lists  - a title over columns of short items
    ending - results #}
 <main id="main" class="deck" data-deck tabindex="0" aria-label="{{ title }} case study, slides">
   <section class="slide slide-cover" data-name="{{ title }}">{% include "stage.njk" %}</section>
@@ -19,8 +20,9 @@ bare: true
     <div class="slide-text">
       {% if s.key %}<span class="slide-key">{% include "art/key-global.svg" %}</span>{% endif %}
       <h2>{{ s.title }}</h2>
-      {% if s.text %}<p>{{ s.text }}</p>{% endif %}
-      {% if s.words %}<ul class="slide-words">{% for w in s.words %}<li>{{ w }}</li>{% endfor %}</ul>{% endif %}
+      {% if s.text %}{% if s.text is string %}<p>{{ s.text }}</p>{% else %}{% for p in s.text %}<p>{{ p }}</p>{% endfor %}{% endif %}{% endif %}
+      {% if s.words %}<ul class="slide-words">{% for w in s.words %}<li><strong>{{ w.is }}</strong> {{ w.not }}</li>{% endfor %}</ul>{% endif %}
+      {% if s.lists %}<div class="slide-columns">{% for l in s.lists %}<div><h3>{{ l.title }}</h3><ul>{% for i in l.items %}<li>{{ i }}</li>{% endfor %}</ul></div>{% endfor %}</div>{% endif %}
       {% if s.results %}<dl class="slide-results">{% for r in s.results %}<div><dt>{{ r.label }}</dt><dd>{{ r.figure }}</dd></div>{% endfor %}</dl>{% endif %}
     </div>
   </section>
@@ -28,7 +30,7 @@ bare: true
   {% set next = collections.cases | nextCase(page.url) %}
   <section class="slide slide-end" data-name="Next project">
     <a class="next project-{{ next.data.id }}" href="{{ next.url }}">
-      <span class="window"><img src="/assets/art/{{ next.data.id }}.svg" alt=""></span>
+      <span class="window"><img src="/assets/photos/object-{{ next.data.id }}.webp" alt=""></span>
       <span class="next-text"><span>Next project</span><strong>{{ next.data.title }}</strong></span>
     </a>
   </section>

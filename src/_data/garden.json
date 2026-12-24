@@ -1,0 +1,57 @@
+[
+  {
+    "id": "fountain",
+    "name": "The frog in the fountain",
+    "title": "The frog in the fountain",
+    "text": [
+      "In the tale, the frog turns out to be a princess."
+    ],
+    "todo": "A side project of Kristina’s: what it is, when it happened and a picture."
+  },
+  {
+    "id": "bust",
+    "name": "Kristina",
+    "title": "Kristina, in stone and in person",
+    "text": [
+      "Brand strategist and creative curator. I transform complex ideas into clear, emotionally compelling brand narratives."
+    ],
+    "image": "/assets/photos/kristina-portrait.webp",
+    "alt": "Portrait of Kristina in a cream cardigan with embroidered flowers, against a pale wall"
+  },
+  {
+    "id": "wolf",
+    "name": "The grey wolf",
+    "title": "The grey wolf knows the way",
+    "text": [
+      "In the tale, Ivan gets lost and the grey wolf carries him to the right place.",
+      "I don’t guess either. I observe, sense, and select the one key that opens the right door, whether it’s a brand’s voice, positioning, or creative concept development."
+    ]
+  },
+  {
+    "id": "samovar",
+    "name": "The samovar",
+    "title": "From Samara to Barcelona",
+    "text": [
+      "I come from Samara, a city on the Volga. Barcelona has been home since 2019.",
+      "Living between cultures is also my work: I help brands find common ground with diverse audiences."
+    ]
+  },
+  {
+    "id": "easel",
+    "name": "The easel",
+    "title": "I paint, too",
+    "text": [
+      "My passion for art is lifelong, and not only for looking at. This is one of my watercolours."
+    ],
+    "image": "/assets/photos/kristina-watercolour.webp",
+    "alt": "Watercolour of cut melons on a violet background"
+  },
+  {
+    "id": "book",
+    "name": "The open book",
+    "title": "A sociologist reads people first",
+    "text": [
+      "My background is in sociology. It’s why I go down to the roots of a problem before I connect the dots."
+    ]
+  }
+]
