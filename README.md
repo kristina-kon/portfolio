@@ -10,11 +10,11 @@ npm run build   # writes _site/
 
 ## The idea
 
-A modern fairy tale, told quietly. White pages, and behind a pair of painted doors a Russian garden at dusk, drawn after Ivan Bilibin's illustrations: flat muted colour inside a wiry black line, a dark forest, a white town far behind, and always an ornamental frame.
+A modern fairy tale, told quietly. White pages, and behind a pair of painted doors a garden by moonlight, drawn after Ivan Bilibin's night forests: one flat, muted colour inside each ink line, foliage tangled out of the dark, light only on a few pale things.
 
-The frame round Kristina's story on the About page continues down round the doors. Her key, with a K in its loop, hangs over the seam. It turns, the doors swing into the garden, and the frame grows until it holds the whole screen. Six rhombuses mark the things that open a page about Kristina.
+The doors stand under Kristina's story on the About page. Her key, with a K in its loop, hangs on a plain plate across the seam. It turns, the doors swing into the garden, and the garden grows to fill the screen. Six small rhombuses mark the things that open a page about Kristina.
 
-Keys come back as solid metal on the home page (`why me`), and there is one more keyhole in the garden, in the old door in the wall.
+Keys come back as solid metal on the home page (`why me`).
 
 The name is set in Yeseva One, titles in Plus Jakarta Sans, text in Epilogue. "Привет!" uses Manrope, because Plus Jakarta Sans has no Russian letters.
 
@@ -23,7 +23,7 @@ The name is set in Yeseva One, titles in Plus Jakarta Sans, text in Epilogue. "�
 | What | File |
 | --- | --- |
 | Email, LinkedIn and Instagram | `src/_data/site.json` |
-| Why me, projects (home and Work page), what I offer | `src/_data/home.json` |
+| Why me, projects (home and Work page), what I offer. `workPageOnly` keeps a project off the home page | `src/_data/home.json` |
 | Case studies | `src/work/*.md` |
 | Work page | `src/work.njk` |
 | About text | `src/about.njk` |
@@ -43,11 +43,10 @@ The name is set in Yeseva One, titles in Plus Jakarta Sans, text in Epilogue. "�
 
 All artwork is original and drawn by code in `scripts/`. `npm run draw` regenerates it into `src/assets/art/`, and writes `src/_data/spots.json`, the place of each clickable thing. Don't edit that file by hand.
 
-- `garden.mjs` is the scene, `forest.mjs` its trees and plants, `statues.mjs` the things standing in it, `door.mjs` the painted doors.
-- `bust.mjs` carves the bust from Kristina's portrait into `scripts/bust.webp`. It reads `../kris-a.png`, which is not in this repository, so it is run on its own and not by `npm run draw`.
+- `garden.mjs` is the scene, `forest.mjs` its trees and plants, `statues.mjs` the things standing in it (the bust follows the proportions of Kristina's portrait), `door.mjs` the painted doors and the plate for the key.
 - `keys.mjs` draws the flat keys. `keys3d.js` builds the solid ones with three.js; the build bundles it into `/js/keys3d.js`, and it loads only when a key comes near the screen. Without WebGL the flat keys stay.
 
-Earlier drawings are kept in `archive/illustrations/`: the project objects now replaced by photos, the first garden with the firebird, the third-round garden with sunflowers (`garden-round3.webp`) and the fourth (`garden-round4.webp`). `archive/ideas/` keeps the keyhole markers and the key cursor.
+Earlier drawings are kept in `archive/illustrations/`: the project objects now replaced by photos, the first garden with the firebird, the third-round garden with sunflowers (`garden-round3.webp`), the fourth (`garden-round4.webp`) and the fifth, at dusk (`garden-round5.webp`). `archive/ideas/` keeps the keyhole markers and the key cursor.
 
 ## Before launch
 

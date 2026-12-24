@@ -111,7 +111,7 @@ function mainKey() {
   // the bit, pierced with a small flower
   const hole = (x, y, r) => Array.from({ length: 40 }, (_, i) => { const a = (i / 40) * TAU, q = r * (0.72 + 0.28 * Math.abs(Math.cos(a * 2))); return [x + Math.cos(a) * q, y + Math.sin(a) * q]; });
   gold.push(cut(poly([[0.05, -4.3], [0.86, -4.3], [0.86, -4.52], [0.72, -4.52], [0.72, -4.6], [0.94, -4.6], [0.94, -4.78], [0.72, -4.78], [0.72, -4.86], [0.86, -4.86], [0.86, -5.0], [0.05, -5.0]], [hole(0.45, -4.65, 0.17), hole(0.2, -4.42, 0.055), hole(0.2, -4.88, 0.055)]), 0.17, 0.032));
-  return [[join(gold), '#d8a441', 0.27], [join(dark), '#9a6a2c', 0.38]];
+  return [[join(gold), '#d6a850', 0.7], [join(dark), '#94692f', 0.78]];
 }
 
 // ---- The four small keys, raised from their flat drawings ----------------
@@ -139,7 +139,7 @@ function smallKey(name, svg) {
   const flip = (g) => { g.applyMatrix4(new Matrix4().makeScale(1, -1, 1)); const p = g.attributes.position, q = g.attributes.normal; for (let i = 0; i < p.count; i += 3) for (const at of [p, q]) { const [x, y, z] = [at.getX(i), at.getY(i), at.getZ(i)]; at.setXYZ(i, at.getX(i + 1), at.getY(i + 1), at.getZ(i + 1)); at.setXYZ(i + 1, x, y, z); } return g.translate(-80, 0, 0); };
   const metal = [flip(join(a)), flip(join(b))];
   const lathe = turned([[0, -172], [8, -174], [9, -178], [15, -181], [17, -185], [14, -189], [10, -190], [18, -193], [20, -197], [17, -201], [10, -203], [13, -206], [12, -210], [7, -214], [6.5, -262], [10, -264], [11, -268], [10, -272], [6.5, -274], [6.5, -349], [10, -351], [10, -356], [6, -361], [0, -363]]);
-  const k = 1 / 50, all = [[metal[0], METALS[name][0], 0.3], [join([metal[1], lathe]), METALS[name][1], 0.32]];
+  const k = 1 / 50, all = [[metal[0], METALS[name][0], 0.66], [join([metal[1], lathe]), METALS[name][1], 0.7]];
   for (const [g] of all) g.scale(k, k, k);
   return all;
 }
@@ -165,7 +165,7 @@ function mount(el) {
   const scene = new Scene(), key = new Group(), canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
   scene.environment = studio.environment;
   const sun = new DirectionalLight('#fff0d5', 1.6); sun.position.set(-3, 5, 6); scene.add(sun);
-  for (const [geo, color, roughness] of main ? mainKey() : smallKey(name, svg.outerHTML)) key.add(new Mesh(geo, new MeshStandardMaterial({ color, metalness: main ? 1 : 0.82, roughness })));
+  for (const [geo, color, roughness] of main ? mainKey() : smallKey(name, svg.outerHTML)) key.add(new Mesh(geo, new MeshStandardMaterial({ color, metalness: main ? 0.6 : 0.3, roughness, envMapIntensity: main ? 0.8 : 0.6 })));
   const pivot = new Group(); pivot.add(key); scene.add(pivot);
   const [top, bottom] = main ? [2.05, -5.6] : [-0.1, -7.35];
   key.position.y = -(top + bottom) / 2;

@@ -54,7 +54,6 @@ slides:
   - layout: split
     name: The value proposition
     flip: true
-    key: true
     images: [{ src: aeneis-azzurro.webp, alt: "Woman with a pale blue scarf tied over her hair", pos: "50% 0%" }]
     title: Confidence in quality and timeless style
     text: Our responsibly produced silk scarves, with a versatile and exclusive design, provide confidence in their quality and timeless styles.

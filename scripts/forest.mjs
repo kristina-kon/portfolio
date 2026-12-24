@@ -59,6 +59,19 @@ export function spruce(rnd, x, y, h, fill, w = 0.25) {
   return mass(list, fill, 1.6);
 }
 
+// A fir far off: one ragged black shape, its tiers uneven and never level.
+export function fir(rnd, x, y, h, fill, w = 0.2) {
+  const k = Math.round(5 + h / 38), side = (m) => {
+    const p = [];
+    for (let i = 1; i <= k; i++) {
+      const t = (i - 0.5 + rnd() * 0.5) / k, W = h * w * t ** 0.85 * (0.7 + rnd() * 0.55), yy = y - h + t * h * 0.95, drop = h / k;
+      p.push([x + m * W * 0.5, yy - drop * 0.28], [x + m * W, yy + drop * (0.05 + rnd() * 0.25)], [x + m * W * 0.74, yy + drop * 0.12], [x + m * W * 0.62, yy + drop * 0.42], [x + m * W * 0.42, yy + drop * 0.2], [x + m * W * (0.2 + rnd() * 0.14), yy + drop * 0.4]);
+    }
+    return p.map((q) => q.map(n).join(' '));
+  };
+  return path(`M${n(x)} ${n(y - h * 1.04)}L${side(1).join('L')}L${n(x + 3)} ${n(y)}H${n(x - 3)}L${side(-1).reverse().join('L')}Z`, fill, 1.3);
+}
+
 // A trunk running out of the top of the picture.
 export function trunk(rnd, x, w, y1, [a, b], { birch = false, y0 = -20, boughs = 0, fill = '#172122', side = 0 } = {}) {
   const c = (rnd() - 0.5) * w * 1.3, m = (y0 + y1) / 2;
@@ -139,4 +152,33 @@ export function roses(rnd, h, r, tones, green) {
   }
   return s + f;
 }
+// A closed line through soft corners.
+export const smooth = (p) => { const m = (a, b) => `${n((a[0] + b[0]) / 2)} ${n((a[1] + b[1]) / 2)}`; return `M${m(p[p.length - 1], p[0])}` + p.map((q, i) => `Q${n(q[0])} ${n(q[1])} ${m(q, p[(i + 1) % p.length])}`).join('') + 'Z'; };
+// A leaf the way Bilibin saw one at night: a lobed blot, never twice the same.
+export function blot(rnd, r, lobes = 4 + Math.floor(rnd() * 3), x = 0, y = 0) {
+  const p = [], o = rnd() * 6.283;
+  for (let i = 0; i < lobes * 2; i++) { const a = o + (i / (lobes * 2)) * 6.283 + (rnd() - 0.5) * 0.3, q = r * (i % 2 ? 0.42 + rnd() * 0.22 : 1.05 + rnd() * 0.4); p.push([x + Math.cos(a) * q, y + Math.sin(a) * q]); }
+  return smooth(p);
+}
+// Tangled growth: many small sprays, each one flat colour inside one line,
+// loose enough for the dark to show between them.
+export function thicket(rnd, count, where, tones, { r = 13, L = 70, ink = 1.5 } = {}) {
+  let s = '';
+  for (let i = 0; i < count; i++) {
+    const [x, y] = where(rnd), a = -1.57 + (rnd() - 0.5) * 2.7, bend = (rnd() - 0.5) * 1.6, len = L * (0.6 + rnd() * 0.7), k = 6 + Math.floor(rnd() * 5), list = []; let stem = `M${n(x)} ${n(y)}`;
+    for (let j = 1; j <= k; j++) {
+      const t = j / k, b = a + bend * t, px = x + Math.cos(b) * len * t, py = y + Math.sin(b) * len * t, m = j % 2 ? 1 : -1, q = r * (1.1 - t * 0.5) * (0.7 + rnd() * 0.5), off = j === k ? 0 : q * (0.9 + rnd() * 0.5);
+      stem += `L${n(px)} ${n(py)}`;
+      list.push(`<path d="${blot(rnd, q, undefined, px + Math.cos(b + m * 1.35) * off, py + Math.sin(b + m * 1.35) * off)}"/>`);
+    }
+    const tone = tones[Math.floor(rnd() * tones.length)];
+    s += (ink ? mass(list, tone, ink) : `<g fill="${tone}">${list.join('')}</g>`) + `<path d="${stem}" fill="none" stroke="${INK}" stroke-width="1.6"/>`;
+  }
+  return s;
+}
+export const toadstool = (h, r, cap) => path(`M${n(-r * 0.2)} 0Q${n(-r * 0.12)} ${n(-h * 0.6)} ${n(-r * 0.16)} ${-h}H${n(r * 0.16)}Q${n(r * 0.14)} ${n(-h * 0.6)} ${n(r * 0.24)} 0Z`, '#e5dabd', 2.8)
+  + path(`M${n(-r * 0.3)} ${n(-h * 0.72)}Q0 ${n(-h * 0.6)} ${n(r * 0.32)} ${n(-h * 0.72)}L${n(r * 0.16)} ${n(-h * 0.84)}H${n(-r * 0.16)}Z`, '#cbbd98', 2.2)
+  + path(`M${-r} ${n(-h + r * 0.1)}C${n(-r * 0.9)} ${n(-h - r * 0.95)} ${n(r * 0.9)} ${n(-h - r * 0.95)} ${r} ${n(-h + r * 0.1)}Q0 ${n(-h + r * 0.38)} ${-r} ${n(-h + r * 0.1)}Z`, cap, 3)
+  + [[-0.6, -0.22, 0.1], [-0.2, -0.5, 0.13], [0.3, -0.36, 0.11], [0.62, -0.1, 0.09], [0, -0.1, 0.12]].map(([x, y, q]) => `<ellipse cx="${n(x * r)}" cy="${n(-h + y * r)}" rx="${n(q * r)}" ry="${n(q * r * 0.72)}" fill="#ece2c6" stroke="${INK}" stroke-width="1.6"/>`).join('');
+
 export { LEAF, at as leafAt };

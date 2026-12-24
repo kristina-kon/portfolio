@@ -40,6 +40,7 @@
       "id": "yuma",
       "name": "Yuma",
       "field": "AI SaaS",
+      "workPageOnly": true,
       "image": "/assets/art/yuma.svg"
     },
     {

@@ -1,16 +1,12 @@
 // The painted doors of the garden: one leaf, drawn once and mirrored for the
 // other side, after the borders Bilibin put round his pictures.
 import { INK, rng, n, path, circ, g } from './lib.mjs';
-import { svg, finer, TONES } from './garden.mjs';
-import { mass, spur, fernery, burdock, roses, tuft, star, LEAF, leafAt } from './forest.mjs';
+import { svg, finer } from './garden.mjs';
+import { mass, spur, fernery, burdock, roses, tuft, star, toadstool, LEAF, leafAt } from './forest.mjs';
 
 export const DOOR = [900, 1300];
+const TONES = { wine: ['#a63a26', '#c65b3e', '#e0b060'], bone: ['#ece2c6', '#d3c6a6', '#c79a45'], rose: ['#d49a84', '#e6bda6', '#a63a26'], mauve: ['#877a90', '#aa9cac', '#ece2c6'], slate: ['#66809f', '#92a8bf', '#ece2c6'] };
 const GROUND = '#1f2f33';
-
-const toadstool = (h, r, cap) => path(`M${n(-r * 0.2)} 0Q${n(-r * 0.12)} ${n(-h * 0.6)} ${n(-r * 0.16)} ${-h}H${n(r * 0.16)}Q${n(r * 0.14)} ${n(-h * 0.6)} ${n(r * 0.24)} 0Z`, '#e5dabd', 2.8)
-  + path(`M${n(-r * 0.3)} ${n(-h * 0.72)}Q0 ${n(-h * 0.6)} ${n(r * 0.32)} ${n(-h * 0.72)}L${n(r * 0.16)} ${n(-h * 0.84)}H${n(-r * 0.16)}Z`, '#cbbd98', 2.2)
-  + path(`M${-r} ${n(-h + r * 0.1)}C${n(-r * 0.9)} ${n(-h - r * 0.95)} ${n(r * 0.9)} ${n(-h - r * 0.95)} ${r} ${n(-h + r * 0.1)}Q0 ${n(-h + r * 0.38)} ${-r} ${n(-h + r * 0.1)}Z`, cap, 3)
-  + [[-0.6, -0.22, 0.1], [-0.2, -0.5, 0.13], [0.3, -0.36, 0.11], [0.62, -0.1, 0.09], [0, -0.1, 0.12]].map(([x, y, q]) => `<ellipse cx="${n(x * r)}" cy="${n(-h + y * r)}" rx="${n(q * r)}" ry="${n(q * r * 0.72)}" fill="#ece2c6" stroke="${INK}" stroke-width="1.6"/>`).join('');
 
 // The firebird, resting. It looks to the right, towards the lock.
 function firebird(rnd) {
@@ -76,3 +72,11 @@ export function rail(ground, a, b) {
 
 // Forged strap hinge, its foot on the left.
 export const hinge = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -8 300 106"><g fill="#19181b" stroke="#4b4a4e" stroke-width="2" stroke-linejoin="round"><path d="M0 26H20V34H176C196 34 204 14 190 6C178 0 168 10 174 18C154 14 156 -8 184 -4C214 0 222 30 226 36C246 34 262 28 296 45C262 62 246 56 226 54C222 60 214 90 184 94C156 98 154 76 174 72C168 80 178 90 190 84C204 76 196 56 176 56H20V64H0Z"/></g><g fill="#6d6b70"><circle cx="44" cy="45" r="5"/><circle cx="96" cy="45" r="5"/><circle cx="148" cy="45" r="5"/><circle cx="222" cy="45" r="5"/></g></svg>`;
+
+// The plain plate the key hangs on, cut like a carved window surround. Each
+// door carries one half of it.
+export function plate() {
+  const shape = (k) => { const X = (x) => Math.round((150 + (x - 150) * (1 - k / 150)) * 10) / 10, Y = (y) => Math.round((250 + (y - 250) * (1 - k / 250)) * 10) / 10, half = (f) => [[[146, 46], [116, 58], [88, 66]], [[40, 80], [12, 112], [12, 164]], [[12, 200], [30, 212], [30, 250]], [[30, 288], [12, 300], [12, 336]], [[12, 388], [40, 420], [88, 434]], [[116, 442], [146, 454], [150, 494]]].map((c) => 'C' + c.map(([x, y]) => `${X(f ? 300 - x : x)} ${Y(f ? 500 - y : y)}`).join(' ')).join(''); return `M${X(150)} ${Y(6)}${half(false)}${half(true)}Z`; };
+  const dots = [[62, 110], [238, 110], [62, 390], [238, 390]].map(([x, y]) => `<path d="M${x} ${y - 9}L${x + 7} ${y}L${x} ${y + 9}L${x - 7} ${y}Z" fill="#d9b56c"/>`).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 500"><path d="${shape(0)}" fill="#a63a26" stroke="#1b181b" stroke-width="4"/><path d="${shape(9)}" fill="#e0b060" stroke="#1b181b" stroke-width="2"/><path d="${shape(14)}" fill="#141e22" stroke="#1b181b" stroke-width="2"/>${dots}</svg>`;
+}

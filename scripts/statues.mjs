@@ -1,9 +1,8 @@
-import fs from 'node:fs';
 import { INK, rng, n, path, circ, g, leaf, flowers } from './lib.mjs';
 
 // Everything that stands in the garden. Each function draws around its own
 // foot: 0,0 is the middle of the base, up is -y.
-const ST = { hi: '#e4d9be', a: '#c6bca5', b: '#a0978a', c: '#76706a', d: '#4d4a4b' };
+const ST = { hi: '#cbc2aa', a: '#a59f8d', b: '#7b7970', c: '#565853', d: '#383c3c' };
 // Shadowed stone is hatched, the way an engraver would do it.
 const flat = (d, f) => path(d, f, 0, 'none') + (f === ST.b ? path(d, 'url(#hatch)', 0, 'none') : '');
 const ink = (d, w = 2, c = INK) => path(d, 'none', w, c);
@@ -14,7 +13,7 @@ export const ivyLeaf = (s, a, b) => path(`M0 0C${-s * 0.5} ${-s * 0.1} ${-s * 0.
   flat(`M0 0C${s * 0.5} ${-s * 0.1} ${s * 0.75} ${-s * 0.5} ${s * 0.55} ${-s * 0.75}C${s * 0.35} ${-s * 0.62} ${s * 0.3} ${-s * 0.7} 0 ${-s * 1.2}Z`, b) + ink(`M0 0V${-s}M0 ${-s * 0.35}L${-s * 0.4} ${-s * 0.6}M0 ${-s * 0.35}L${s * 0.4} ${-s * 0.6}`, 1.1);
 
 // pts: a loose line the stem follows. bloom: [tones, size, every nth leaf]
-export function vine(pts, rnd, { size = 22, gap = 24, greens = [['#46553a', '#5f6d47'], ['#38493a', '#4f6148'], ['#5b5f39', '#79794c']], bloom, w = 5 } = {}) {
+export function vine(pts, rnd, { size = 22, gap = 24, greens = [['#2c4a38', '#456247'], ['#25402f', '#3a553c'], ['#3d4d2b', '#5f6a3c']], bloom, w = 5 } = {}) {
   let d = `M${pts[0]}`;
   for (let i = 1; i < pts.length - 1; i++) { const [a, b] = [pts[i], pts[i + 1]]; d += `Q${a} ${i === pts.length - 2 ? b : [n((a[0] + b[0]) / 2), n((a[1] + b[1]) / 2)]}`; }
   if (pts.length === 2) d += `L${pts[1]}`;
@@ -28,7 +27,7 @@ export function vine(pts, rnd, { size = 22, gap = 24, greens = [['#46553a', '#5f
       if (bloom && ++k % bloom[2] === 0) { const tones = bloom[0][Math.floor(rnd() * bloom[0].length)]; front += g(x + (rnd() - 0.5) * size * 1.6, y + (rnd() - 0.5) * size * 1.6, rnd() * 60 - 30, 1, flowers.rose(bloom[1] * (0.7 + rnd() * 0.5), tones)); }
     }
   }
-  return ink(d, w + 4) + ink(d, w, '#5a4a40') + back + front;
+  return ink(d, w + 4) + ink(d, w, '#3a2d2e') + back + front;
 }
 
 // ---- Stone --------------------------------------------------------------
@@ -40,19 +39,86 @@ function plinth(w, h) {
   return s + ink(`M${-w * 0.5} ${-h * 0.5}l${w * 0.07} 8l-6 14M${w * 0.5} ${-h * 0.3}l${-w * 0.06} -10l5 -16`, 1.6);
 }
 
-// Kristina, carved from her portrait by scripts/bust.mjs.
-const HEAD = fs.readFileSync('scripts/bust.webp');
-export let head = '';
-export const loadHead = async (sharp) => { head = `data:image/png;base64,${(await sharp(HEAD).png().toBuffer()).toString('base64')}`; };
+// Kristina, carved. Drawn in the pixel coordinates of her portrait
+// (kris-a.png), so the proportions are hers, then scaled down.
+export function head() {
+  let s = '';
+  // hair behind the face
+  s += path('M745 108C628 104 560 226 532 356C506 478 490 610 482 758C520 806 652 834 722 800L940 726C985 736 1050 712 1066 640C1074 560 1030 420 996 300C962 176 872 92 745 108Z', ST.c, 7);
+  // neck and chest
+  s += path('M722 660C736 740 738 790 700 830L560 860L700 1090L862 1230L960 1080L1080 780C1000 750 940 742 936 660Z', ST.a, 6);
+  s += flat('M722 668C780 726 846 730 936 662C938 696 936 716 930 732C900 754 868 762 836 758C796 750 752 726 722 694Z', ST.b);
+  s += ink('M700 834C770 872 850 866 890 838M905 842C950 800 1000 786 1040 782', 4) + ink('M735 850Q800 900 892 912Q930 850 950 752', 3.5) + circ(893, 928, 13, ST.hi, 4);
+  // cardigan, cut off the way portrait busts are
+  const cardi = 'M640 820C560 800 500 790 470 800C400 830 366 870 352 930C350 1010 372 1080 410 1130C520 1220 640 1262 700 1300L980 1300C1060 1250 1200 1190 1262 1110C1300 1040 1306 960 1296 900C1280 850 1262 830 1230 812C1160 770 1100 750 1056 742C1030 860 930 1070 860 1176C780 1080 690 960 640 820Z';
+  s += path(cardi, ST.a, 7) + flat('M1056 742C1030 860 930 1070 860 1176L866 1300H980C1060 1250 1200 1190 1262 1110C1300 1040 1306 960 1296 900C1280 850 1262 830 1230 812C1200 900 1130 1010 1100 1130C1080 1010 1130 860 1130 780Z', ST.b);
+  let ribs = '';
+  for (let i = 0; i < 6; i++) ribs += `M${610 - i * 40} ${824 - i * 3}C${640 - i * 36} ${960 + i * 6} ${720 - i * 34} ${1090 + i * 4} ${790 - i * 38} ${1250 - i * 16}`;
+  for (let i = 0; i < 5; i++) ribs += `M${1096 + i * 38} ${766 + i * 14}C${1080 + i * 36} ${900 + i * 10} ${1010 + i * 40} ${1080} ${930 + i * 46} ${1260 - i * 12}`;
+  s += ink(ribs, 3.4) + ink('M600 812C650 960 770 1110 850 1206V1300M1096 760C1066 880 960 1090 866 1206', 5) + circ(858, 1240, 11, ST.hi, 4);
+  for (const [x, y] of [[440, 930], [1190, 960], [560, 1060], [1080, 1120]]) for (let i = 0; i < 5; i++) s += g(x, y, i * 72, 1, path('M0 0C-12 -14 -10 -30 0 -34C10 -30 12 -14 0 0Z', ST.hi, 3));
+  // face: head tilts to her left, as in the photo
+  const M1 = '#b9b19b', M2 = '#928c7d', LT = '#dcd4be';
+  const lines = (list, w, c = INK) => ink(list.join(''), w, c);
+  s += path('M968 340C1000 312 1012 372 1004 424C998 462 978 480 966 462Z', ST.a, 4.5) + ink('M976 352C992 348 996 384 988 412Q982 428 974 432', 3) + circ(1000, 432, 9, LT, 3);
+  const face = 'M742 238C690 254 648 326 636 408C626 470 632 540 654 592C676 640 716 678 762 700C792 714 830 716 856 704C900 684 938 640 958 588C978 536 988 470 980 408C972 340 946 292 900 262C850 236 796 226 742 238Z';
+  s += path(face, ST.hi, 5.5);
+  // planes of shadow: temple and cheek, eye sockets, side of the nose, under lip and jaw
+  s += flat('M742 238C690 254 648 326 636 408C626 470 632 540 654 592C676 640 716 678 762 700C792 714 830 716 856 704C810 700 768 676 736 640C708 606 700 574 690 540C676 520 664 494 668 462C664 430 672 392 690 360C706 316 722 272 742 238Z', M1);
+  s += flat('M742 238C690 254 648 326 636 408C626 470 632 540 654 592C676 640 716 678 762 700C730 674 696 632 680 588C664 544 654 520 652 470C650 400 676 300 742 238Z', M2);
+  s += flat('M672 452C686 430 730 424 772 444C784 452 792 462 790 478C776 470 752 456 716 454C696 452 682 456 672 466Z', M1) + flat('M842 446C852 420 884 408 922 410C930 414 930 424 926 430C900 416 866 426 846 452Z', M1);
+  s += flat('M806 440C798 470 792 500 780 526C768 546 764 566 774 580C786 590 800 586 806 590C796 572 800 552 808 530C814 500 812 470 806 440Z', M1) + flat('M774 580C788 594 806 588 818 594C832 598 842 590 852 576C850 594 836 606 818 604C800 604 782 600 774 580Z', M1);
+  s += flat('M784 660C806 676 850 670 868 640C872 664 846 684 820 682C804 680 792 672 784 660Z', M1) + flat('M900 560C920 548 946 520 958 480C958 540 938 590 906 630C914 606 912 580 900 560Z', M1);
+  s += flat('M762 700C792 714 830 716 856 704C880 694 902 676 920 656C896 700 850 722 812 716C792 714 776 708 762 700Z', M2);
+  // where the moon catches it
+  s += flat('M770 268C820 256 880 276 916 320C930 350 926 372 906 374C870 350 820 340 788 352C764 330 758 294 770 268Z', LT) + flat('M822 446C832 480 842 512 846 536C842 552 830 554 824 544C826 510 822 480 822 446Z', LT) + flat('M872 506C896 492 926 484 940 470C940 500 922 530 896 544C882 540 872 524 872 506Z', LT) + flat('M808 688Q828 696 850 682Q832 704 808 688Z', LT);
+  // engraver's lines that follow the form
+  const cross = []; for (let i = 0; i < 17; i++) { const t = i / 16, y = 330 + t * 300; cross.push(`M${n(700 - Math.sin(t * 3.0) * 58 - 6)} ${n(y)}q${n(16 + t * 4)} ${n(7 + t * 4)} ${n(26 + Math.sin(t * 3.1) * 14)} ${n(18 + t * 9)}`); }
+  s += lines(cross, 1.8, '#77715f') + lines(Array.from({ length: 7 }, (_, i) => `M${n(952 - i * 6)} ${n(530 + i * 13)}q-10 10 -20 13`), 1.6, '#8d8672');
+  // brows, hair by hair
+  const brow = (pts, thick) => { const list = []; for (let i = 0; i < 24; i++) { const t = i / 23, u = 1 - t, [a, b, c] = pts, x = u * u * a[0] + 2 * u * t * b[0] + t * t * c[0], y = u * u * a[1] + 2 * u * t * b[1] + t * t * c[1], h = thick * Math.sin(0.5 + t * 2.4), dx = (c[0] - a[0]) / 16; list.push(`M${n(x)} ${n(y + h * 0.7)}Q${n(x + dx * 0.5)} ${n(y - h * 0.2)} ${n(x + dx * 1.3)} ${n(y - h * 0.6)}`); } return lines(list, 3.6, '#3a3834'); };
+  s += brow([[776, 432], [722, 402], [654, 430]], 9) + brow([[842, 420], [872, 384], [926, 384]], 9);
+  // eyes: lid, iris with its light, lashes, the fold above and below
+  const eye = (x, y, w, r, m) => {
+    const lash = []; for (let i = 0; i < 9; i++) { const t = 0.25 + i * 0.09, q = m > 0 ? t : 1 - t, px = -w + 2 * w * q, py = -16 * Math.sin(q * 3.14) - 1; lash.push(`M${n(px)} ${n(py)}l${n((q - 0.5) * 11)} ${n(-7 + Math.abs(q - 0.5) * 6)}`); }
+    const iris = []; for (let i = 0; i < 14; i++) { const [a, b] = [Math.cos(i * 0.449), Math.sin(i * 0.449)]; iris.push(`M${n(a * 7)} ${n(b * 7 - 2)}L${n(a * 12.4)} ${n(b * 12.4 - 2)}`); }
+    const shape = `M${-w} 5C${n(-w * 0.55)} -14 ${n(w * 0.35)} -26 ${w} -1C${n(w * 0.5)} 17 ${n(-w * 0.45)} 19 ${-w} 5Z`, id = `e${x}`;
+    return g(x, y, r, 1, `<clipPath id="${id}"><path d="${shape}"/></clipPath>` + path(shape, '#e6dfcb', 0, 'none') + `<g clip-path="url(#${id})">` + circ(0, -2, 15.5, '#8d9290', 2.6) + lines(iris, 1, '#5d6463') + circ(0, -2, 6.2, INK, 0) + circ(5, -7, 3.6, '#f1ead6', 0) + flat(`M${-w} 5C${n(-w * 0.55)} -14 ${n(w * 0.35)} -26 ${w} -1L${w} 5C${n(w * 0.4)} -13 ${n(-w * 0.5)} -5 ${-w} 11Z`, '#8d8776') + '</g>'
+      + ink(`M${-w} 5C${n(-w * 0.55)} -14 ${n(w * 0.35)} -26 ${w} -1`, 5.6) + ink(`M${-w} 5C${n(-w * 0.45)} 19 ${n(w * 0.5)} 17 ${w} -1`, 2) + lines(lash, 1.6) + ink(`M${n(-w * 0.95)} -10C${n(-w * 0.5)} -29 ${n(w * 0.4)} -36 ${n(w * 1.02)} -12`, 2.4) + ink(`M${n(-w * 0.7)} 22Q0 34 ${n(w * 0.72)} 17`, 1.6) + ink(`M${n(-w * 0.5)} 29Q0 38 ${n(w * 0.45)} 27`, 1.2));
+  };
+  s += eye(712, 469, 40, 3, -1) + eye(876, 438, 39, -9, 1);
+  // nose
+  s += ink('M768 566C760 580 772 592 784 588M784 588C792 582 802 590 812 598C822 602 832 596 836 586C844 588 854 580 852 568C850 560 846 556 842 552', 3.2) + path('M784 589C790 580 800 584 806 592C798 594 790 594 784 589Z', INK, 0) + path('M834 588C838 578 846 576 850 580C848 588 840 592 834 588Z', INK, 0) + ink('M772 562C774 554 780 550 784 548M812 562Q826 570 838 556', 1.7);
+  // mouth: closed, one corner higher
+  s += path('M766 634C784 624 800 614 814 613C820 613 824 616 829 615C834 610 842 606 850 606C864 606 876 602 888 596C876 616 852 628 828 632C806 636 786 640 766 634Z', '#8b8172', 1.8) + path('M770 635C790 640 812 636 830 632C852 628 872 616 886 600C880 630 858 652 830 656C806 658 784 650 770 635Z', '#aa9f8b', 1.8);
+  s += ink('M762 633C780 640 806 636 829 631C852 627 874 616 891 594', 3.8) + ink('M758 628q0 8 7 11M889 590q6 1 8 7', 2.4) + flat('M812 644Q832 646 852 632Q840 650 818 650Z', LT);
+  s += ink('M800 676q22 6 44 -7', 2) + ink('M902 568Q914 582 909 602', 1.6, '#77715f');
+  // hair: parted in the middle, falling in locks
+  s += path('M744 112C640 106 566 226 536 356C510 478 494 612 486 756C510 778 540 772 556 790C590 786 606 810 640 806C664 816 690 806 716 800C738 744 706 676 668 610C634 540 622 446 640 376C658 304 696 262 746 236C752 190 750 150 744 112Z', ST.b, 5.5);
+  s += path('M744 112C850 84 950 170 990 300C1030 420 1070 540 1064 632C1056 676 1036 696 1012 700C994 716 966 726 942 720C974 668 978 600 972 540C986 470 984 400 972 340C950 286 860 240 746 236C756 190 752 150 744 112Z', ST.b, 5.5);
+  const T3 = (p, t) => { const u = 1 - t; return [0, 1].map((k) => u * u * u * p[0][k] + 3 * u * u * t * p[1][k] + 3 * u * t * t * p[2][k] + t * t * t * p[3][k]); };
+  const LO = [[742, 122], [560, 130], [520, 420], [494, 752]], LI = [[744, 226], [560, 330], [640, 560], [712, 792]], RO = [[748, 116], [960, 90], [1040, 420], [1058, 640]], RI = [[748, 226], [940, 250], [1040, 440], [952, 712]];
+  const lock = (A, B, q0, q1, t0, t1) => { const row = (q) => Array.from({ length: 12 }, (_, i) => { const t = t0 + ((t1 - t0) * i) / 11, a = T3(A, t), b = T3(B, t); return [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q]; }); return [row(q0), row(q1)]; };
+  const str = (r) => 'M' + r.map((p) => p.map(n).join(' ')).join('L');
+  const hr = rng(41);
+  for (const [A, B] of [[LO, LI], [RO, RI]]) {
+    for (let i = 0; i < 9; i++) { const q = 0.06 + i * 0.105, [a, b] = lock(A, B, q, q + 0.035 + hr() * 0.03, 0.12 + hr() * 0.12, 0.86 + hr() * 0.12); s += flat(str([...a, ...b.reverse()]) + 'Z', i % 3 === 1 ? '#a39c8a' : i % 3 ? '#5b5c56' : '#8f8a7c'); }
+    for (let i = 0; i < 25; i++) { const q = 0.02 + i * 0.04; s += ink(str(lock(A, B, q, q, 0.03 + hr() * 0.12, 0.8 + hr() * 0.2)[0]), i % 4 ? 1.8 : 3); }
+    s += ink(str(lock(A, B, 0.34, 0.34, 0.2, 0.55)[0]), 5, LT) + ink(str(lock(A, B, 0.41, 0.41, 0.24, 0.48)[0]), 3.4, LT);
+  }
+  s += ink('M744 114C750 150 752 190 746 234', 4) + ink('M684 640C708 690 724 740 716 796M660 590C640 540 628 470 634 420', 2.2);
+  // Lines here are scaled down with the head; the space keeps finer() off them.
+  return s.replaceAll('url(#hatch)', 'url(#hatch-head)').replace(/stroke-width="([\d.]+)"/g, (_, w) => `stroke-width ="${n(w * 0.72)}"`);
+}
 
 export function bust(rnd) {
-  const w = 336, h = (w * 1195) / 990;
+  const k = 0.31;
   let s = plinth(236, 300);
-  s += path('M-74 -300C-52 -326 -42 -340 -44 -366H44C42 -340 52 -326 74 -300Z', ST.b, 2.8) + flat('M14 -300C18 -330 16 -344 14 -366H43C42 -340 52 -326 72 -301Z', ST.c) + box(-54, -376, 108, 13, ST.hi);
-  s += `<image x="${-w / 2 - 12}" y="${n(-374 - h)}" width="${w}" height="${n(h)}" href="${head}"/>`;
-  s += vine([[-150, 6], [-120, -90], [-134, -190], [-104, -300], [-138, -350]], rnd, { size: 20, gap: 20 });
-  s += vine([[-104, -300], [-20, -286], [60, -304], [128, -270], [120, -180]], rnd, { size: 18, gap: 20 });
-  return s + vine([[140, 4], [118, -80], [70, -130], [104, -190]], rnd, { size: 18, gap: 22, bloom: [[['#ece2c6', '#cfc3a4', '#c79a45']], 15, 4] });
+  s += path('M-66 -300C-50 -330 -46 -342 -52 -364H52C46 -342 50 -330 66 -300Z', ST.b, 2.8) + box(-62, -374, 124, 14, ST.hi);
+  s += `<g transform="translate(${n(-826 * k)} ${n(-370 - 1296 * k)}) scale(${k})">${head()}</g>`;
+  s += vine([[-150, 6], [-120, -90], [-134, -190], [-96, -300], [-130, -380], [-104, -450]], rnd, { size: 20, gap: 20 });
+  s += vine([[-96, -300], [-20, -282], [60, -306], [128, -270], [120, -180]], rnd, { size: 18, gap: 20 });
+  return s + vine([[140, 4], [118, -80], [70, -130], [104, -190]], rnd, { size: 18, gap: 22, bloom: [[['#c4b592', '#9b8965', '#c08a3a']], 15, 4] });
 }
 
 export function wolf(rnd) {
@@ -79,7 +145,7 @@ export function wolf(rnd) {
 }
 
 function frog() {
-  const G = '#4c5a43', L = '#7f8458', Y = '#d79a3c';
+  const G = '#46554c', L = '#64736a', Y = '#8f7a45';
   let s = path('M-46 0C-70 -8 -66 -34 -44 -36C-52 -52 -34 -78 0 -78C34 -78 52 -52 44 -36C66 -34 70 -8 46 0Z', G, 2.6) + path('M-20 -4C-28 -30 -14 -46 0 -46C14 -46 28 -30 20 -4Z', L, 2);
   s += path('M-36 -78C-46 -104 -24 -116 0 -112C24 -116 46 -104 36 -78C20 -62 -20 -62 -36 -78Z', G, 2.6) + circ(-24, -110, 11, L) + circ(24, -110, 11, L) + ink('M-33 -110Q-24 -104 -15 -110M15 -110Q24 -104 33 -110', 3) + ink('M-28 -82Q0 -88 28 -82', 2.6);
   s += ink('M-44 -36C-30 -30 -26 -16 -30 0M44 -36C30 -30 26 -16 30 0M-52 0l-12 5M-44 0l-6 7M52 0l12 5M44 0l6 7', 2.4);
@@ -87,7 +153,7 @@ function frog() {
 }
 
 export function fountain(rnd) {
-  const W1 = '#7793a0', W2 = '#dfe3d6';
+  const W1 = '#6d8790', W2 = '#a9bbb8';
   const bowl = (y, w, h) => {
     let s = path(`M${-w} ${y}C${-w * 0.92} ${y + h * 0.9} ${-w * 0.4} ${y + h} ${-w * 0.16} ${y + h * 1.12}H${w * 0.16}C${w * 0.4} ${y + h} ${w * 0.92} ${y + h * 0.9} ${w} ${y}Z`, ST.a, 3.2) + flat(`M${w * 0.24} ${y + 4}H${w * 0.98}C${w * 0.9} ${y + h * 0.85} ${w * 0.4} ${y + h * 0.96} ${w * 0.16} ${y + h * 1.08}Z`, ST.b);
     let l = ''; for (let i = -4; i <= 4; i++) l += `M${n(i * w * 0.2)} ${y + 12}Q${n(i * w * 0.17)} ${n(y + h * 0.7)} ${n(i * w * 0.05)} ${n(y + h)}`;
@@ -96,7 +162,7 @@ export function fountain(rnd) {
   const fall = (x0, y0, x1, y1, k) => { let s = ''; for (let i = 0; i < k; i++) { const o = i * 9; s += ink(`M${x0 + o * Math.sign(x1)} ${y0 + 2}C${(x0 + x1) / 2 + o} ${y0 - 8} ${x1 + o * Math.sign(x1) * 0.6} ${(y0 + y1) / 2} ${x1 + o * Math.sign(x1) * 0.5} ${y1}`, i % 2 ? 2 : 3.4, i % 2 ? W1 : W2); } return s; };
   let s = '';
   // basin
-  s += `<ellipse cx="0" cy="-62" rx="330" ry="62" fill="${ST.b}" stroke="${INK}" stroke-width="3.4"/><ellipse cx="0" cy="-68" rx="300" ry="48" fill="#4a6a7c" stroke="${INK}" stroke-width="2.4"/>`;
+  s += `<ellipse cx="0" cy="-62" rx="330" ry="62" fill="${ST.b}" stroke="${INK}" stroke-width="3.4"/><ellipse cx="0" cy="-68" rx="300" ry="48" fill="#35505a" stroke="${INK}" stroke-width="2.4"/>`;
   for (const [x, y, w] of [[-190, -72, 90], [120, -52, 120], [-60, -44, 100], [200, -78, 60], [-120, -92, 80]]) s += ink(`M${x - w / 2} ${y}q${w / 4} -7 ${w / 2} 0t${w / 2} 0`, 2, W1);
   // foot, two bowls, the frog princess on top
   s += path('M-44 -56C-30 -90 -24 -130 -34 -168H34C24 -130 30 -90 44 -56Z', ST.a, 3) + flat('M8 -56C14 -90 10 -130 12 -166H32C24 -130 30 -90 42 -58Z', ST.b) + circ(0, -114, 25, ST.hi, 2.8);
@@ -110,13 +176,13 @@ export function fountain(rnd) {
   s += path('M-330 -62C-330 -30 -190 0 0 0C190 0 330 -30 330 -62V-24C330 14 190 42 0 42C-190 42 -330 14 -330 -24Z', ST.a, 3.4) + flat('M110 -4C230 -12 328 -36 329 -60V-24C328 6 230 32 120 38Z', ST.b);
   let r = ''; for (let i = -7; i <= 7; i++) { const x = i * 42, y = 20 - (x * x) / 2900; r += `M${n(x - 16)} ${n(y + 8)}C${n(x - 16)} ${n(y - 16)} ${n(x + 16)} ${n(y - 16)} ${n(x + 16)} ${n(y + 8)}M${n(x)} ${n(y + 8)}v-12`; }
   s += ink(r, 2.2);
-  s += vine([[330, 20], [300, -40], [262, -14], [220, 30], [180, 14]], rnd, { size: 18, gap: 20 }) + vine([[-350, 30], [-318, -30], [-270, 10], [-230, 34]], rnd, { size: 18, gap: 20, bloom: [[['#a63a26', '#c65b3e', '#7a2418']], 14, 4] });
+  s += vine([[330, 20], [300, -40], [262, -14], [220, 30], [180, 14]], rnd, { size: 18, gap: 20 }) + vine([[-350, 30], [-318, -30], [-270, 10], [-230, 34]], rnd, { size: 18, gap: 20, bloom: [[['#8f3022', '#ab4c36', '#c08a3a']], 14, 4] });
   return s;
 }
 
 // ---- Things left on the ground ------------------------------------------
-export function samovar() {
-  const a = '#c08a3a', b = '#80542a', h = '#e6c47c', R = '#6b2620';
+function urn() {
+  const a = '#8d6b35', b = '#5a3f20', h = '#b99b62', R = '#6b2620';
   let s = path('M-92 0C-88 -14 -60 -20 0 -20S88 -14 92 0C70 12 -70 12 -92 0Z', '#4a3b34', 2.6) + path('M-52 -14C-40 -34 -34 -40 -34 -54H34C34 -40 40 -34 52 -14Z', b, 2.6);
   s += path('M-34 -54C-86 -90 -92 -170 -62 -206H62C92 -170 86 -90 34 -54Z', a, 3) + flat('M20 -56C60 -96 64 -160 40 -204H62C90 -170 84 -92 34 -56Z', b) + ink('M-48 -190C-70 -150 -62 -106 -36 -76', 6, h);
   s += box(-70, -222, 140, 17, h) + path('M-52 -222C-46 -248 -28 -254 -26 -272H26C28 -254 46 -248 52 -222Z', a, 2.6) + box(-32, -284, 64, 13, h);
@@ -130,7 +196,7 @@ export function samovar() {
 }
 
 // Her watercolour of melons, on an easel. `fruit` is simplified from the painting.
-export function easel() {
+function painting() {
   const wood = '#6b4a34', w2 = '#8a6446';
   const leg = (d) => ink(d, 13) + ink(d, 8, wood);
   let s = leg('M0 -430L46 0') + leg('M-14 -440L-108 6') + leg('M14 -440L112 6');
@@ -147,7 +213,7 @@ export function easel() {
   return s;
 }
 
-export function book() {
+function tome() {
   let s = path('M-128 8C-90 -10 -40 -8 0 12C40 -8 90 -10 128 8L120 24C80 8 40 12 0 30C-40 12 -80 8 -120 24Z', '#6f2219', 3);
   s += path('M0 8C-30 -26 -80 -36 -116 -26L-124 8C-84 -4 -34 -2 0 16Z', '#dccfae', 2.6) + path('M0 8C30 -26 80 -36 116 -26L124 8C84 -4 34 -2 0 16Z', '#c9ba95', 2.6) + ink('M0 8V16', 3);
   let l = ''; for (let i = 0; i < 4; i++) { const y = -22 + i * 8; l += `M${-58} ${y + 2}Q-34 ${y + 6} -14 ${y + 16}M34 ${y + 8}Q66 ${y - 2} 106 ${y}`; }
@@ -159,25 +225,59 @@ export function lantern() {
   return ink('M-24 -112C-30 -168 30 -168 24 -112', 3.6) + path('M-34 -106L-14 -134H14L34 -106Z', '#3a3d3c', 2.6) + box(-28, -106, 56, 86, '#e9a94e', 3) + path('M0 -34C-16 -44 -8 -64 0 -82C8 -64 16 -44 0 -34Z', '#f3dfa6', 2) + ink('M-10 -106V-20M10 -106V-20', 2) + path('M-38 -20H38L42 0H-42Z', '#3a3d3c', 2.6);
 }
 
-export const apple = (r, f = '#dd9c3a', s2 = '#a4602a') => circ(0, -r, r, f, 2.4) + flat(`M${r * 0.2} ${-r * 1.9}A${r} ${r} 0 0 1 ${r * 0.2} ${-r * 0.1}Q${r * 0.7} ${-r} ${r * 0.2} ${-r * 1.9}Z`, s2) + ink(`M0 ${-r * 1.85}q2 -10 9 -14`, 3) + g(6, -r * 2.1, -20, 1, leaf(r * 1.2, r * 0.35, '#2c4a38', '#456247', 1.6)) + ink(`M${-r * 0.55} ${-r * 1.3}q${r * 0.05} ${-r * 0.3} ${r * 0.3} ${-r * 0.4}`, 3, '#ecd9a4');
+export const apple = (r, f = '#93692f', s2 = '#5f3d20') => circ(0, -r, r, f, 2.4) + flat(`M${r * 0.2} ${-r * 1.9}A${r} ${r} 0 0 1 ${r * 0.2} ${-r * 0.1}Q${r * 0.7} ${-r} ${r * 0.2} ${-r * 1.9}Z`, s2) + ink(`M0 ${-r * 1.85}q2 -10 9 -14`, 3) + g(6, -r * 2.1, -20, 1, leaf(r * 1.2, r * 0.35, '#2c4a38', '#456247', 1.6)) + ink(`M${-r * 0.55} ${-r * 1.3}q${r * 0.05} ${-r * 0.3} ${r * 0.3} ${-r * 0.4}`, 3, '#ecd9a4');
 
 // Carved wooden arch for the roses, posts at +-w/2.
 export function arch(w, h, rnd) {
-  const wood = '#5f4d3e', w2 = '#a08350', x = w / 2;
+  const wood = '#4d3c33', w2 = '#6b5442', x = w / 2;
   let s = '';
   for (const m of [-1, 1]) {
     s += box(m * x - 26, -h * 0.62, 52, h * 0.62, wood, 3) + box(m * x - 34, -h * 0.64, 68, 22, w2, 2.6) + box(m * x - 34, -30, 68, 30, w2, 2.6);
-    for (let i = 0; i < 5; i++) { const y = -h * 0.56 + i * h * 0.105; s += path(`M${m * x} ${y}L${m * x + 14} ${y + 20}L${m * x} ${y + 40}L${m * x - 14} ${y + 20}Z`, i % 2 ? '#8f3022' : '#c79a45', 2); }
+    for (let i = 0; i < 5; i++) { const y = -h * 0.56 + i * h * 0.105; s += path(`M${m * x} ${y}L${m * x + 14} ${y + 20}L${m * x} ${y + 40}L${m * x - 14} ${y + 20}Z`, i % 2 ? '#5e1f26' : '#6b5442', 2); }
   }
   const R = x + 30, r = x - 26, top = -h * 0.64;
   s += path(`M${-R} ${top}C${-R} ${top - h * 0.5} ${R} ${top - h * 0.5} ${R} ${top}H${r}C${r} ${top - h * 0.4} ${-r} ${top - h * 0.4} ${-r} ${top}Z`, wood, 3.4);
   let teeth = '';
   for (let i = 1; i < 14; i++) { const t = i / 14, u = 1 - t, bx = -r * u ** 3 - 3 * r * u * u * t + 3 * r * u * t * t + r * t ** 3, by = top - 3 * (u * u * t + u * t * t) * h * 0.4; teeth += path(`M${n(bx - 20)} ${n(by - 2)}Q${n(bx)} ${n(by + 38)} ${n(bx + 20)} ${n(by - 2)}Z`, w2, 2) + circ(bx, by + 9, 3.4, '#a97a2c', 1.4); }
   s += teeth;
-  const roses = [[['#a63a26', '#c65b3e', '#7a2418'], ['#ece2c6', '#d3c6a6', '#c9b68c'], ['#d49a84', '#e6bda6', '#a85a46']], 30, 4];
+  const roses = [[['#5e1f26', '#7c353a', '#3f151c'], ['#cfc6b2', '#aaa08b', '#8a7a5c'], ['#c2b8a4', '#978d7a', '#7a5a4e']], 27, 3];
   const arc = (m, k) => Array.from({ length: k }, (_, i) => { const t = (i / (k - 1)) * 0.62, u = 1 - t; return [n(m * (R * u ** 3 + 3 * R * u * u * t - 3 * R * u * t * t - R * t ** 3)), n(top - 3 * (u * u * t + u * t * t) * h * 0.46)]; });
   s += vine([[-x - 20, 0], [-x + 16, -h * 0.16], [-x - 18, -h * 0.34], [-x + 12, -h * 0.5], ...arc(-1, 7)], rnd, { size: 27, gap: 21, bloom: roses, w: 8 });
   s += vine([[x + 20, 0], [x - 16, -h * 0.2], [x + 18, -h * 0.4], [x - 4, -h * 0.56], ...arc(1, 5)], rnd, { size: 27, gap: 21, bloom: roses, w: 8 });
   for (const [px, L] of [[-x + 70, 130], [x - 80, 110], [-90, 90]]) s += vine([[px, top - h * (px === -90 ? 0.31 : 0.24)], [px + 10, top - h * 0.2 + L * 0.4], [px - 6, top - h * 0.18 + L]], rnd, { size: 17, gap: 17, w: 3 });
   return s;
+}
+
+// Tea under the apple tree: a round table, a cloth with a red embroidered hem.
+export function samovar(rnd) {
+  const C = '#c4b897', D = '#9b927b', R = '#7a2a2a';
+  let s = '';
+  for (const x of [-112, 112]) s += path(`M${x - 9} -60L${x - 13} 0H${x + 9}L${x + 9} -60Z`, '#4a3b34', 2.6);
+  s += path('M-172 -150C-178 -110 -188 -70 -182 -40C-160 -20 -146 -44 -122 -30C-100 -14 -84 -36 -58 -20C-34 -6 -14 -30 12 -18C38 -4 58 -30 84 -22C112 -12 128 -38 150 -30C166 -24 180 -34 184 -46C186 -80 178 -112 172 -150Z', C, 3)
+    + path('M60 -120C64 -80 52 -50 60 -24C70 -28 76 -24 84 -22C112 -12 128 -38 150 -30C166 -24 180 -34 184 -46C186 -80 178 -112 172 -150Z', D, 0, 'none') + path('M-122 -112C-128 -80 -116 -54 -122 -30M-58 -106C-52 -70 -66 -44 -58 -20M12 -104C6 -66 20 -44 12 -18M84 -108C90 -70 76 -48 84 -22M136 -118C146 -84 142 -54 150 -32', 'none', 2);
+  const hem = (o) => [[-184, -56], [-152, -58], [-122, -48], [-90, -48], [-58, -38], [-22, -42], [12, -36], [48, -44], [84, -40], [118, -50], [150, -48], [185, -62]].map(([x, y]) => [x, y + o]);
+  const line = (p) => { let d = `M${p[0]}`; for (let i = 1; i < p.length; i++) d += `L${p[i]}`; return d; };
+  s += path(line(hem(-22)), 'none', 4.5, R) + path(line(hem(10)), 'none', 4.5, R);
+  hem(-6).forEach(([x, y], i, all) => { if (!i) return; const [a, b] = all[i - 1], mx = (a + x) / 2, my = (b + y) / 2; s += path(`M${mx - 9} ${my}L${mx} ${my - 8}L${mx + 9} ${my}L${mx} ${my + 8}Z`, R, 0, 'none') + path(`M${x - 5} ${y - 7}q5 5 0 13m5 -13q-5 5 0 13`, 'none', 2, R); });
+  s += `<ellipse cx="0" cy="-150" rx="174" ry="42" fill="${C}" stroke="${INK}" stroke-width="3"/><ellipse cx="0" cy="-150" rx="156" ry="35" fill="none" stroke="${R}" stroke-width="2.6"/>`;
+  s += g(26, -146, 0, 0.8, urn());
+  s += path('M-150 -148C-146 -130 -128 -124 -110 -124S-74 -130 -70 -148Z', '#6f8a93', 2.6) + `<ellipse cx="-110" cy="-148" rx="40" ry="9" fill="#4a6079" stroke="${INK}" stroke-width="2.2"/>`;
+  for (const [x, y] of [[-128, -146], [-94, -146], [-111, -142], [-110, -166]]) s += g(x, y, 0, 1, apple(13));
+  return s;
+}
+
+// The book was left open on an old stump.
+export function book(rnd) {
+  let s = path('M-92 -78C-88 -40 -104 -16 -166 4C-120 14 -96 2 -70 6C-46 22 -20 8 4 14C36 24 54 4 82 10C112 18 140 8 170 8C120 -14 96 -40 96 -80Z', '#5f5558', 3.2) + path('M30 -70C36 -30 24 -6 34 14C54 8 66 6 82 10C112 18 140 8 170 8C120 -14 96 -40 96 -80Z', '#423b43', 0, 'none');
+  let b = ''; for (let i = 0; i < 26; i++) { const x = -84 + i * 7, o = (x / 90) * 22; b += `M${n(x)} ${n(-66 + rnd() * 8)}q${n(o * 0.2 + 3)} ${n(24 + rnd() * 10)} ${n(o)} ${n(46 + rnd() * 22)}`; }
+  s += path(b, 'none', 1.5) + `<ellipse cx="2" cy="-80" rx="95" ry="25" fill="#8a7d6c" stroke="${INK}" stroke-width="3"/>`;
+  for (const k of [0.78, 0.58, 0.4, 0.22]) s += `<ellipse cx="${n(-6 * k)}" cy="-80" rx="${n(95 * k)}" ry="${n(25 * k)}" fill="none" stroke="#5f5558" stroke-width="1.8"/>`;
+  return s + g(2, -90, -3, 0.72, tome()) + vine([[-120, 6], [-98, -30], [-104, -70]], rnd, { size: 15, gap: 14, w: 3 });
+}
+
+// Someone was painting here and will be back: easel, stool, a jar of water.
+export function easel() {
+  let s = painting();
+  s += path('M-196 -70L-176 6M-128 -70L-146 6M-186 -40H-138', 'none', 10) + path('M-196 -70L-176 6M-128 -70L-146 6M-186 -40H-138', 'none', 5.6, '#6b4a34') + path('M-206 -80Q-162 -92 -118 -80L-122 -66Q-162 -76 -202 -66Z', '#8f3022', 2.6);
+  return s + path('M-180 -112L-176 -84Q-164 -80 -152 -84L-148 -112Z', '#6f8a93', 2) + path('M-172 -110L-184 -140M-164 -110L-162 -146M-157 -110L-144 -138', 'none', 3.4, '#c4b592');
 }

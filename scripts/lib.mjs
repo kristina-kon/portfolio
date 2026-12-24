@@ -1,7 +1,7 @@
 // Small drawing kit: flat colour + ink contour, after the way Russian
 // fairy-tale books were printed around 1900. Everything returns SVG strings.
 
-export const INK = '#1b181b';
+export const INK = '#15151f';
 
 export const rng = (seed) => () => {
   seed = (seed + 0x6d2b79f5) | 0;

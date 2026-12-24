@@ -133,12 +133,12 @@ if (floats) {
   }
 }
 
-// ---- About: painted doors in the frame of the page ----------------------
+// ---- About: painted doors, and the garden behind them --------------------
 const gate = $('[data-gate]');
 if (gate) {
   const slot = gate.parentElement, root = document.documentElement;
   const garden = $('[data-garden]'), scene = $('[data-scene]'), unlock = $('[data-unlock]'), lock = $('[data-lock]');
-  const page = document.querySelectorAll('.nav, .skip, .story, .footer');
+  const page = document.querySelectorAll('.nav, .story, .footer');
   const wait = (ms) => new Promise((ok) => setTimeout(ok, still.matches ? 0 : ms));
   let busy = false, open = false;
   // Where the doorway stands in the page, as distances from the edges of the screen.
@@ -278,10 +278,22 @@ if (deck) {
   const slides = [...deck.children], prev = $('[data-prev]'), next = $('[data-next]'), tick = $('[data-tick]');
   // Where the browser can tie the pictures to the scroll itself, leave it to it.
   const native = CSS.supports('animation-timeline: view()');
-  let now = -1, turning = 0;
+  let now = -1, turning = 0, before = 0;
+  // Everything that slides in, in reading order. Full-bleed pictures stay put.
+  for (const s of slides) {
+    s.querySelectorAll('.slide-text > :not(ul, dl, .slide-columns), .slide-cards figure, .slide-say figure, .slide-ending figure, .slide-columns > div > *, .slide-words > li, .slide-results > div, .next > *').forEach((el, i) => { el.dataset.in = ''; el.style.setProperty('--i', i); });
+    s.querySelectorAll('.slide-columns > div').forEach((col, c) => [...col.children].forEach((el, r) => el.style.setProperty('--i', 1 + c * 1.6 + r)));
+  }
+  deck.classList.add('is-live');
   const update = () => {
     const at = deck.scrollLeft / deck.clientWidth;
     if (!native && !still.matches) slides.forEach((s, i) => { if (Math.abs(i - at) < 1.2) s.style.setProperty('--p', (i - at).toFixed(4)); });
+    slides.forEach((s, i) => {
+      const off = Math.abs(i - at), here = s.classList.contains('is-here');
+      if (!here && off < 0.62) { s.style.setProperty('--from', at > before ? '48px' : '-48px'); s.offsetWidth; s.classList.add('is-here'); }
+      else if (here && off > 0.98) s.classList.remove('is-here');
+    });
+    before = at;
     tick.style.transform = `scaleX(${(at + 1) / slides.length})`;
     const i = Math.round(at);
     if (i === now) return;
@@ -297,6 +309,8 @@ if (deck) {
   // The page turn is drawn here, so that pictures, words and page move in the
   // same frame. The browser's own smooth scroll runs ahead of the script.
   let goal = 0;
+  // Quick to answer, long to settle: cubic-bezier(0.5, 0, 0.1, 1), solved for time.
+  const glide = (s) => { let a = 0, b = 1; for (let i = 0; i < 22; i++) { const m = (a + b) / 2, x = 1.5 * m * (1 - m) ** 2 + 0.3 * m * m * (1 - m) + m ** 3; if (x < s) a = m; else b = m; } return 3 * a * a * (1 - a) + a ** 3; };
   const stop = () => { cancelAnimationFrame(turning); turning = 0; deck.style.scrollSnapType = ''; };
   const go = (i) => {
     goal = Math.max(0, Math.min(slides.length - 1, i));
@@ -308,7 +322,7 @@ if (deck) {
     let start;
     const step = (t) => {
       start ??= t;
-      const s = Math.min(1, (t - start) / 900), ease = s < 0.5 ? 8 * s ** 4 : 1 - (-2 * s + 2) ** 4 / 2;
+      const s = Math.min(1, (t - start) / 1050), ease = glide(s);
       deck.scrollLeft = from + by * ease;
       update();
       if (s < 1) turning = requestAnimationFrame(step); else stop();

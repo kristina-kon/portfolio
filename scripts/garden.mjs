@@ -1,15 +1,18 @@
 import { INK, rng, n, path, circ, flowers, leaf, g, pol } from './lib.mjs';
-import { lerp, pick, mass, bush, spruce, trunk, patch, tuft, fernery, star, spur, burdock, roses, LEAF, leafAt } from './forest.mjs';
+import { lerp, pick, mass, fir, trunk, patch, tuft, fernery, star, spur, burdock, roses, toadstool, thicket, blot, smooth, LEAF, leafAt } from './forest.mjs';
 import * as st from './statues.mjs';
 
+// A garden seen by the moon: whites, wine and dusk, and very little else.
 export const TONES = {
-  wine: ['#a63a26', '#c65b3e', '#e0b060'],
-  bone: ['#ece2c6', '#d3c6a6', '#c79a45'],
-  rose: ['#d49a84', '#e6bda6', '#a63a26'],
-  mauve: ['#877a90', '#aa9cac', '#ece2c6'],
-  slate: ['#66809f', '#92a8bf', '#ece2c6'],
+  wine: ['#7a2a2a', '#99433a', '#c79a45'],
+  bone: ['#d3c9b0', '#aba48f', '#a98a4a'],
+  rose: ['#97706a', '#b2928a', '#6b3a3c'],
+  mauve: ['#62587a', '#837a98', '#c9bfa8'],
+  slate: ['#4a6079', '#6f869c', '#d3c9b0'],
+  gold: ['#b98a3c', '#a07432', '#5a3f20'],
 };
-const OLIVE = ['#4f5b38', '#707848'], MOSS = ['#3d4d38', '#566548'], TEAL = ['#304a47', '#4a675d'], STRAW = ['#6b6a40', '#8f8a56'];
+const OLIVE = ['#38432b', '#55603a'], MOSS = ['#2b3d2f', '#425640'], TEAL = ['#213735', '#36524c'], STRAW = ['#4c4a2e', '#6b663e'];
+const LEAVES = { back: ['#15211f', '#1a2926', '#1f2f29'], mid: ['#22332b', '#2b3e31', '#374a35'], near: ['#33462f', '#47573a', '#5d6641'] };
 
 // ---- Garden plants with a shape of their own; foot at 0,0 ------------
 const stalk = (h, bend, green, w = 7) => path(`M0 0Q${n(bend * 0.2)} ${n(-h * 0.5)} ${n(bend)} ${n(-h)}`, 'none', w + 4) + path(`M0 0Q${n(bend * 0.2)} ${n(-h * 0.5)} ${n(bend)} ${n(-h)}`, 'none', w, green);
@@ -40,163 +43,183 @@ const PLANTS = {
     return s + stalk(h, bend, G[1], 5) + g(bend, -h, 0, 1, pet(-22, r * 1.2, T[1]) + pet(22, r * 1.2, T[1]) + pet(0, r * 1.25, T[0]) + pet(-112, r * 1.2, T[0]) + pet(112, r * 1.2, T[0]) + pet(180, r * 1.15, T[1]) + path(`M0 ${n(r * 0.1)}V${n(r * 0.62)}`, 'none', 6, T[2]));
   },
 };
+
 const put = (rnd, name, x, y, h, r, tone, green, k = 1) => g(x, y, 0, k, PLANTS[name](h, r, TONES[tone], green, rnd));
 
-// Dusk in bands, as he printed it: slate, mauve, then a last warm strip.
-function sky(rnd, W, hor) {
-  let s = `<rect width="${W}" height="${hor + 80}" fill="#2b3a50"/>`;
-  for (const [c, t] of [['#384a62', 0.2], ['#4d5a74', 0.38], ['#6c6880', 0.54], ['#8e7a86', 0.67], ['#b48f84', 0.78], ['#d0a67c', 0.88], ['#e0bd86', 0.96]]) {
-    let d = `M-10 ${hor + 80}V${n(hor * t)}`;
-    for (let x = 0; x < W; x += W / 7) d += `q${n(W / 28)} ${n(-12 - rnd() * 16)} ${n(W / 14)} 0t${n(W / 14)} 0`;
-    s += path(d + `V${hor + 80}Z`, c, 1);
+// Night in bands, with long torn clouds.
+function sky(rnd, W, hor, [mx, my, mr]) {
+  let s = `<rect width="${W}" height="${hor + 160}" fill="#101722"/>`;
+  for (const [c, t] of [['#15202c', 0.2], ['#1c2a37', 0.38], ['#263642', 0.55], ['#33434b', 0.7], ['#444f52', 0.83], ['#5a5b55', 0.94]]) {
+    let d = `M-10 ${hor + 160}V${n(hor * t)}`;
+    for (let x = 0; x <= W; x += W / 6) d += `q${n(W / 24)} ${n(-10 - rnd() * 22)} ${n(W / 12)} 0t${n(W / 12)} 0`;
+    s += path(d + `V${hor + 160}Z`, c, 1);
   }
-  for (let i = 0; i < 22; i++) s += `<path d="${pol(1, 0) && 'M0 -5L1.2 -1.2L5 0L1.2 1.2L0 5L-1.2 1.2L-5 0L-1.2 -1.2Z'}" transform="translate(${n(rnd() * W)} ${n(rnd() * hor * 0.3)}) scale(${n(0.6 + rnd() * 0.7)})" fill="#e8dcb8"/>`;
+  for (let i = 0; i < 30; i++) s += `<circle cx="${n(rnd() * W)}" cy="${n(rnd() * hor * 0.5)}" r="${n(1 + rnd() * 1.7)}" fill="#b9ab8a"/>`;
+  s += circ(mx, my, mr * 1.7, '#1f2e3a', 0, 'none') + circ(mx, my, mr * 1.32, '#2b3c47', 0, 'none') + circ(mx, my, mr, '#d9cda9', 1.6) + path(`M${mx - mr * 0.5} ${my - mr * 0.3}q${mr * 0.3} ${-mr * 0.35} ${mr * 0.55} ${-mr * 0.05}t${mr * 0.5} ${mr * 0.35}q${-mr * 0.3} ${mr * 0.3} ${-mr * 0.6} ${mr * 0.1}t${-mr * 0.45} ${-mr * 0.4}Z`, '#c2b48e', 0, 'none');
+  for (const [x, y, w, f, l] of [[700, 210, 640, '#202e3a', '#4d5c62'], [1290, 372, 620, '#33434c', '#66706e'], [820, 470, 520, '#3d4a4f', '#6f746c'], [1700, 170, 560, '#1d2a36', '#45545c']]) {
+    const list = []; let hi = '';
+    for (let i = 0; i < 9; i++) { const L = w * (0.35 + rnd() * 0.6), a = x + (w - L) * rnd(), b = y + (i - 4) * 12, h = 8 + rnd() * 9, m = 0.3 + rnd() * 0.4; list.push(`<path d="M${n(a)} ${n(b)}Q${n(a + L * m * 0.6)} ${n(b - h * 1.7)} ${n(a + L * m)} ${n(b - h)}T${n(a + L)} ${n(b - 2)}Q${n(a + L * 0.7)} ${n(b + h)} ${n(a + L * 0.5)} ${n(b + h * 0.8)}T${n(a)} ${n(b)}Z"/>`); hi += `M${n(a + L * 0.2)} ${n(b)}Q${n(a + L * 0.45)} ${n(b - h * 0.5)} ${n(a + L * 0.75)} ${n(b)}`; }
+    s += mass(list, f, 1.1) + path(hi, 'none', 1.2, l);
+  }
   return s;
 }
-// Clouds as long tapering streaks lying on each other.
-function cloudBank(rnd, x, y, w, fill, light) {
-  const list = []; let hi = '';
-  for (let i = 0; i < 7; i++) {
-    const L = w * (0.45 + rnd() * 0.6) * (1 - Math.abs(i - 3) * 0.1), a = x + (w - L) * rnd(), b = y + (i - 3) * 13, h = 9 + rnd() * 8, m = 0.3 + rnd() * 0.4;
-    list.push(`<path d="M${n(a)} ${n(b)}Q${n(a + L * m * 0.6)} ${n(b - h * 1.7)} ${n(a + L * m)} ${n(b - h)}T${n(a + L)} ${n(b - 2)}Q${n(a + L * 0.7)} ${n(b + h)} ${n(a + L * 0.5)} ${n(b + h * 0.8)}T${n(a)} ${n(b)}Z"/>`);
-    hi += `M${n(a + L * 0.2)} ${n(b)}Q${n(a + L * 0.45)} ${n(b - h * 0.5)} ${n(a + L * 0.75)} ${n(b)}`;
-  }
-  return mass(list, fill, 1.3) + path(hi, 'none', 1.4, light);
-}
 
-// A white town on the hill, its windows lit.
-function town(rnd) {
-  const wall = '#c9a894', shade = '#9a7f86', roof = '#5f4c5c', red = '#a63a26', lit = '#f0a04a';
-  const tower = (x, y, w, h, kind) => {
-    let t = path(`M${x - w / 2} ${y}V${y - h}H${x + w / 2}V${y}Z`, wall, 2.4) + path(`M${x + w * 0.16} ${y}V${y - h}H${x + w / 2}V${y}Z`, shade, 0, 'none') + path(`M${x - w * 0.58} ${y - h}h${w * 1.16}v${-w * 0.16}h${-w * 1.16}Z`, red, 2) + path(`M${x - w * 0.5} ${n(y - h * 0.55)}h${w}`, 'none', 2);
-    const top = y - h - w * 0.16;
-    if (kind) t += path(`M${x - w * 0.58} ${top}L${x} ${top - w * 1.7}L${x + w * 0.58} ${top}Z`, kind === 2 ? '#c79a45' : roof, 2.4) + path(`M${x} ${top - w * 1.7}v-14M${x} ${top - w * 1.7 - 14}l14 4l-14 4`, 'none', 2) + path(`M${x - w * 0.2} ${top}L${x} ${top - w * 1.6}L${x + w * 0.2} ${top}`, 'none', 1.3);
-    else t += path(`M${x - w * 0.3} ${top}v${-w * 0.4}h${w * 0.6}v${w * 0.4}Z`, wall, 2) + path(`M${x - w * 0.3} ${top - w * 0.4}C${x - w * 0.75} ${top - w * 0.95} ${x - w * 0.1} ${top - w * 1.25} ${x} ${top - w * 1.75}C${x + w * 0.1} ${top - w * 1.25} ${x + w * 0.75} ${top - w * 0.95} ${x + w * 0.3} ${top - w * 0.4}Z`, '#c79a45', 2.4) + path(`M${x} ${top - w * 1.75}v-20m-6 7h12`, 'none', 2.4);
-    for (const q of [0.76, 0.32]) t += path(`M${x - w * 0.18} ${n(y - h * q + 12)}v-13q${n(w * 0.09)} -8 ${n(w * 0.18)} 0v13Z`, lit, 1.6);
-    return t;
-  };
-  let s = path('M640 740C760 640 900 628 1010 634C1100 610 1300 606 1390 630C1500 624 1660 650 1780 740Z', '#6d6c4a', 2.6) + path('M1010 640C1100 612 1300 608 1390 634C1340 650 1300 690 1330 740H1040C1080 690 1070 660 1010 640Z', '#a08c56', 1.6);
-  let cren = 'M850 650V596'; for (let x = 850; x < 1560; x += 20) cren += `h7v-9h6v9h7`; s += path(cren + 'V650Z', wall, 2.2) + path('M850 622H1570', 'none', 1.4);
-  for (const x of [900, 960, 1490, 1540]) s += path(`M${x} 648v-14q6 -8 12 0v14Z`, roof, 1.4);
-  return s + tower(870, 652, 50, 88, 1) + tower(955, 644, 44, 120, 0) + tower(1010, 642, 62, 146, 0) + tower(1420, 642, 60, 132, 2) + tower(1486, 646, 42, 96, 0) + tower(1562, 654, 50, 92, 1);
-}
-
-// The garden wall runs to the same point on the horizon as the path does.
-const VP = [1200, 660], wallAt = (z, v) => [1200 - 1200 / z, 660 + (-590 + v * 1250) / z];
+// The garden wall runs to a point behind the fountain, as the ground does.
+const VP = [1290, 640], wallAt = (z, v) => [VP[0] - 1330 / z, VP[1] + (-560 + v * 1250) / z];
 function gardenWall(rnd) {
-  const Q = (z0, v0, z1, v1) => `M${wallAt(z0, v0).map(n)}L${wallAt(z1, v0).map(n)}L${wallAt(z1, v1).map(n)}L${wallAt(z0, v1).map(n)}Z`, Z0 = 0.94, Z1 = 2.42;
-  let s = path(Q(Z0, 0, Z1, 1), '#3b363a', 3);
-  const rows = 15, dz = 0.092;
-  for (let r = 0; r < rows; r++) for (let z = Z0 - (r % 2) * dz * 0.5; z < Z1; z += dz) {
-    const a = Math.max(Z0, z) + 0.004 * z, b = Math.min(Z1, z + dz) - 0.004 * z; if (b - a < 0.02) continue;
-    s += path(Q(a, (r + 0.06 + rnd() * 0.05) / rows, b, (r + 0.95 - rnd() * 0.05) / rows), pick(rnd, ['#7a7074', '#867a7a', '#6c636a', '#8d8079', '#766b69']), 1.7);
+  const Q = (z0, v0, z1, v1) => `M${wallAt(z0, v0).map(n)}L${wallAt(z1, v0).map(n)}L${wallAt(z1, v1).map(n)}L${wallAt(z0, v1).map(n)}Z`, Z0 = 0.96, Z1 = 2.3;
+  let s = path(Q(Z0, 0, Z1, 1), '#23272b', 3);
+  const rows = 17, dz = 0.085;
+  for (let r = 0; r < rows; r++) for (let z = Z0 - (r % 2) * dz * 0.5; z < Z1;) {
+    const L = dz * (0.75 + rnd() * 0.6), a = Math.max(Z0, z) + 0.004 * z, b = Math.min(Z1, z + L) - 0.004 * z, j = () => (rnd() - 0.5) * 0.012; z += L; if (b - a < 0.02) continue;
+    const c = [[a, r + 0.07], [b, r + 0.07], [b, r + 0.93], [a, r + 0.93]].map(([p, q]) => wallAt(p + j(), q / rows + j() * 0.7).map(n));
+    s += path(`M${c.join('L')}Z`, pick(rnd, ['#454a4b', '#4d504e', '#3e4447', '#565650', '#4a4a4c']), 1.5) + (rnd() > 0.72 ? path(`M${c.join('L')}Z`, 'url(#hatch)', 0, 'none') : '');
   }
-  // plaster still clinging on in places
-  for (const [z, v, k] of [[1.06, 0.3, 1.2], [1.62, 0.55, 1], [2.02, 0.35, 1.1], [1.5, 0.86, 0.8]]) { let d = ''; for (let i = 0; i < 15; i++) { const a = (i / 15) * 6.283, q = (0.7 + rnd() * 0.5) * k, p = wallAt(z + Math.cos(a) * 0.11 * q * z * 0.8, v + Math.sin(a) * 0.12 * q); d += (i ? 'L' : 'M') + p.map(n); } s += path(d + 'Z', '#a8979a', 1.8); }
-  // coping, and piers that keep the rhythm of the perspective
-  s += path(Q(Z0, -0.075, Z1, 0), '#a8979a', 3) + path(Q(Z0, -0.02, Z1, 0), '#6f6675', 1.4);
-  // a small door nobody has opened for years
-  const D = (u, v) => wallAt(lerp(1.2, 1.46, u), v), arc = Array.from({ length: 13 }, (_, i) => { const a = Math.PI * (1 - i / 12); return D(0.5 + Math.cos(a) * 0.5, 0.6 - Math.sin(a) * 0.13).map(n).join(' '); }), big = Array.from({ length: 13 }, (_, i) => { const a = Math.PI * (1 - i / 12); return D(0.5 + Math.cos(a) * 0.64, 0.6 - Math.sin(a) * 0.175).map(n).join(' '); });
-  s += path(`M${D(-0.14, 1).map(n)}L${big.join('L')}L${D(1.14, 1).map(n)}Z`, '#b9a79f', 2.8) + path(`M${D(0, 1).map(n)}L${arc.join('L')}L${D(1, 1).map(n)}Z`, '#5a4334', 2.8);
-  for (let i = 1; i < 6; i++) s += path(`M${D(i / 6, 1).map(n)}L${D(i / 6, 0.6 - Math.sin(Math.acos((i / 6 - 0.5) * 2)) * 0.13).map(n)}`, 'none', 1.8);
-  for (const v of [0.62, 0.86]) s += path(`M${D(0.02, v).map(n)}L${D(0.62, v).map(n)}L${D(0.74, v - 0.018).map(n)}L${D(0.7, v + 0.012).map(n)}L${D(0.74, v + 0.042).map(n)}L${D(0.62, v + 0.024).map(n)}L${D(0.02, v + 0.024).map(n)}Z`, '#2a282c', 1.4);
-  { const [x, y] = D(0.86, 0.75); s += path(`M${n(x - 11)} ${n(y - 18)}h22v36h-22Z`, '#c79a45', 2) + `<path d="M${n(x)} ${n(y - 9)}a5 5 0 0 1 3 9l3 11h-12l3 -11a5 5 0 0 1 3 -9Z" fill="${INK}"/>`; }
-  // the far pier, with its stone ball
-  const [px, pf] = wallAt(Z1 - 0.02, 1), pt = wallAt(Z1, 0)[1] - 44;
-  s += path(`M${n(px - 34)} ${n(pf + 6)}V${n(pt)}H${n(px + 34)}V${n(pf + 6)}Z`, '#a8979a', 3) + path(`M${n(px + 8)} ${n(pf + 6)}V${n(pt)}H${n(px + 34)}V${n(pf + 6)}Z`, '#7b7180', 0, 'none') + path(`M${n(px - 46)} ${n(pt)}h92v-18h-92Z`, '#b9a79f', 2.8) + circ(px, pt - 46, 28, '#b9a79f', 3) + path(`M${n(px + 6)} ${n(pt - 73)}A28 28 0 0 1 ${n(px + 6)} ${n(pt - 19)}Q${n(px + 22)} ${n(pt - 46)} ${n(px + 6)} ${n(pt - 73)}Z`, '#7b7180', 0, 'none');
-  // ivy: thick on the coping, falling in tongues, smaller as it goes away
-  const ivy = (count, tone, ink, reach, seedy) => {
-    const list = [];
-    for (let i = 0; i < count; i++) {
-      const u = rnd(), z = lerp(0.95, 2.45, u ** 0.8), door = Math.exp(-(((z - 1.33) / 0.13) ** 2)), tongue = 0.24 + 0.24 * Math.sin(z * 15 + 1) + 0.18 * Math.sin(z * 37) + (z > 2.1 ? 0.3 : 0) + (z < 1.08 ? 0.5 : 0), v = -0.13 + rnd() ** (seedy ? 1.6 : 1.1) * Math.max(0.16, tongue * reach * (1 - door * 0.55)), [x, y] = wallAt(z, v);
-      list.push(leafAt(LEAF.ivy, x + (rnd() - 0.5) * 22 / z, y, 180 + (rnd() - 0.5) * 80, (1.35 / z) * (0.75 + rnd() * 0.5)));
-    }
-    return mass(list, tone, ink);
-  };
-  return s + ivy(620, '#2b3a31', 2.8, 1.25) + ivy(330, '#435540', 1.5, 1.15) + ivy(210, '#5f6d47', 1.2, 0.95, true) + ivy(70, '#8a8650', 1.1, 0.7, true);
+  s += path(Q(Z0, -0.075, Z1, 0), '#6a6b65', 2.6) + path(Q(Z0, -0.02, Z1, 0), '#3f4344', 1.2);
+  const [px, pf] = wallAt(Z1 - 0.02, 1), pt = wallAt(Z1, 0)[1] - 40;
+  s += path(`M${n(px - 32)} ${n(pf + 6)}V${n(pt)}H${n(px + 32)}V${n(pf + 6)}Z`, '#5f615c', 2.8) + path(`M${n(px + 6)} ${n(pf + 6)}V${n(pt)}H${n(px + 32)}V${n(pf + 6)}Z`, '#3f4344', 0, 'none') + path(`M${n(px - 44)} ${n(pt)}h88v-17h-88Z`, '#77776e', 2.6) + circ(px, pt - 42, 25, '#77776e', 2.8) + path(`M${n(px + 5)} ${n(pt - 66)}A25 25 0 0 1 ${n(px + 5)} ${n(pt - 18)}Q${n(px + 20)} ${n(pt - 42)} ${n(px + 5)} ${n(pt - 66)}Z`, '#4b4f4e', 0, 'none');
+  // ivy lies on the coping in a thick fringe and lets down long ragged tongues
+  const fall = (z) => 0.13 + 0.2 * Math.max(0, Math.sin(z * 13 + 0.6)) + 0.26 * Math.max(0, Math.sin(z * 5.3 + 1.2)) ** 2 + (z > 2.05 ? 0.4 : 0) + (z < 1.1 ? 0.45 : 0);
+  for (const [count, tones, reach, ink] of [[420, LEAVES.back, 1.12, 0], [420, LEAVES.mid, 1, 1.5], [230, [...LEAVES.near, '#4b5637'], 0.8, 1.2]]) for (let i = 0; i < count; i++) {
+    const z = lerp(0.96, 2.36, rnd() ** 0.85), v = -0.12 + rnd() ** 1.2 * fall(z) * reach * 1.25, [x, y] = wallAt(z, v), list = [];
+    for (let k = 0; k < 4; k++) list.push(leafAt(LEAF.ivy, x + (rnd() - 0.5) * 34 / z, y + k * 13 / z, 180 + (rnd() - 0.5) * 110, (0.72 / z) * (0.7 + rnd() * 0.6)));
+    s += mass(list, pick(rnd, tones), ink);
+  }
+  return s;
 }
 
 // Old apple tree: its fruit is gold, and it is counted every night.
 function appleTree(rnd) {
-  let s = path('M-92 6C-58 -10 -52 -60 -44 -120C-38 -200 -66 -260 -40 -340C-24 -400 -60 -470 -150 -540L-128 -566C-70 -536 -20 -480 4 -446C14 -510 60 -560 132 -606L152 -578C100 -540 58 -470 52 -390C40 -290 70 -220 62 -130C62 -60 84 -20 130 4C90 10 70 -4 50 -2C30 0 10 14 -14 4C-40 -4 -60 12 -92 6Z', '#7b6d70', 4)
-    + path('M20 0C40 -60 28 -130 30 -200C30 -280 20 -330 30 -400C40 -480 80 -540 142 -592L152 -578C100 -540 58 -470 52 -390C40 -290 70 -220 62 -130C62 -60 84 -20 130 4C90 10 70 -4 50 -2Z', '#54494f', 0, 'none');
-  let bark = ''; for (let i = 0; i < 70; i++) { const y = -20 - rnd() * 400, x = -34 + rnd() * 78; bark += `M${n(x)} ${n(y)}q${n((rnd() - 0.5) * 14)} ${n(-16)} ${n((rnd() - 0.5) * 10)} ${n(-26 - rnd() * 34)}`; }
-  s += path(bark, 'none', 1.8) + path('M-14 -214C-32 -226 -30 -262 -8 -266C14 -262 16 -228 -14 -214Z', '#2a2226', 2.6) + path('M-24 -206C-44 -224 -40 -274 -8 -278C24 -274 26 -222 -8 -204', 'none', 2);
-  s += st.vine([[-70, 0], [-40, -110], [-56, -220], [-10, -330]], rnd, { size: 22, gap: 18 });
-  const tones = ['#2f3d2e', '#4c5b3a', '#727a48'];
-  for (const [x, y, rx, ry] of [[-250, -600, 170, 100], [230, -620, 200, 120], [-60, -760, 260, 130], [120, -860, 230, 120], [-230, -820, 170, 95], [20, -590, 130, 66]]) s += bush(rnd, x, y, rx, ry, { size: 1.25, tones, kind: 'round' });
-  for (const [x, y] of [[-300, -560], [-170, -690], [-60, -556], [70, -650], [200, -560], [-330, -740], [-20, -790], [300, -690], [150, -780]]) s += path(`M${x} ${y - 30}v-20`, 'none', 2.6) + g(x, y, 0, 1, st.apple(23));
+  let s = path('M-128 10C-88 -4 -66 -40 -52 -110C-40 -190 -70 -250 -44 -330C-26 -396 -70 -470 -170 -530L-150 -560C-80 -536 -20 -480 4 -446C10 -510 50 -570 132 -620L154 -590C100 -546 58 -470 52 -390C40 -290 74 -220 64 -130C62 -66 96 -24 168 6C120 14 88 0 56 2C30 6 10 18 -20 8C-50 0 -86 18 -128 10Z', '#4a3f40', 3.4)
+    + path('M24 4C44 -60 28 -130 32 -200C34 -280 20 -330 32 -400C44 -480 84 -546 142 -604L154 -590C100 -546 58 -470 52 -390C40 -290 74 -220 64 -130C62 -66 96 -24 168 6C120 14 88 0 56 2Z', '#2c2830', 0, 'none');
+  let bark = ''; for (let i = 0; i < 90; i++) { const y = -10 - rnd() * 410, x = -36 + rnd() * 82; bark += `M${n(x)} ${n(y)}q${n((rnd() - 0.5) * 16)} ${n(-16)} ${n((rnd() - 0.5) * 12)} ${n(-24 - rnd() * 40)}`; }
+  s += path(bark, 'none', 1.5) + path('M-14 -214C-32 -226 -30 -262 -8 -266C14 -262 16 -228 -14 -214Z', INK, 2) + path('M-26 -204C-46 -224 -42 -276 -8 -280C26 -276 28 -222 -8 -202', 'none', 1.6);
+  for (const d of ['M-150 -545Q-250 -600 -330 -560', 'M-90 -520Q-180 -640 -270 -700', 'M132 -600Q240 -620 300 -560', 'M60 -520Q80 -690 180 -780', 'M0 -450Q-40 -640 -90 -790']) s += path(d, 'none', 17) + path(d, 'none', 11, '#4a3f40');
+  s += thicket(rnd, 170, (r) => { const a = r() * 6.283, q = Math.sqrt(r()); return [Math.cos(a) * q * 440, -720 + Math.sin(a) * q * 250]; }, LEAVES.back, { r: 15, L: 90, ink: 0 });
+  s += thicket(rnd, 150, (r) => { const a = r() * 6.283, q = Math.sqrt(r()); return [Math.cos(a) * q * 440, -725 + Math.sin(a) * q * 245]; }, LEAVES.mid, { r: 14, L: 84, ink: 1.5 });
+  s += thicket(rnd, 60, (r) => { const a = r() * 6.283, q = Math.sqrt(r()); return [-90 + Math.cos(a) * q * 330, -760 + Math.sin(a) * q * 200]; }, LEAVES.near.slice(0, 2), { r: 13, L: 76, ink: 1.4 });
+  for (const [x, y] of [[-350, -590], [-226, -520], [-120, -640], [-300, -740], [20, -560], [70, -700], [210, -540], [-60, -820], [180, -800]]) s += path(`M${x} ${y - 32}q3 -14 -2 -26`, 'none', 2.4) + g(x, y, 0, 1, st.apple(18));
+  return s;
+}
+
+// Flagstones bending away towards the fountain, half gone under the moss.
+const wayX = (z) => 1040 + 255 * Math.min(1, (z - 0.95) / 1.05) ** 0.75, wayY = (z) => VP[1] + 850 / z;
+function mossyPath(rnd) {
+  const P = (u, z) => [wayX(z) + (u * 330) / z, wayY(z)];
+  const edge = (m) => Array.from({ length: 16 }, (_, i) => { const z = lerp(0.95, 2.15, i / 15); return P(m * (1.06 + rnd() * 0.1), z).map(n).join(' '); });
+  let s = path(`M${edge(-1).join('L')}L${edge(1).reverse().join('L')}Z`, '#28352a', 2.4);
+  for (let r = 0, z = 0.95; z < 2.1; r++) {
+    const deep = 0.085 + rnd() * 0.05, k = 3 + (r % 2); let u = -1 + rnd() * 0.12;
+    for (let i = 0; i < k && u < 0.94; i++) {
+      const w = (2 / k) * (0.72 + rnd() * 0.5), u1 = Math.min(1, u + w), J = () => (rnd() - 0.5) * 0.09, a = [[u + 0.05, z + 0.008], [(u + u1) / 2, z - 0.004], [u1 - 0.05, z + 0.01], [u1 - 0.03, z + deep * 0.5], [u1 - 0.07, z + deep], [(u + u1) / 2, z + deep * 1.05], [u + 0.07, z + deep * 0.98], [u + 0.03, z + deep * 0.5]].map(([p, q]) => P(p + J() * 0.6, q + J() * 0.1));
+      if (rnd() > 0.1) s += path(smooth(a), pick(rnd, ['#4d5251', '#565650', '#454b4d', '#5f5c54', '#4a4c49']), 2) + (rnd() > 0.55 ? path(smooth(a), 'url(#hatch)', 0, 'none') : '');
+      u = u1;
+    }
+    z += deep + 0.022;
+  }
+  // moss creeps in from the edges and lies in cushions on the stones
+  for (const [count, tones, k] of [[240, ['#25362a', '#2d4130', '#354a34'], 1], [130, ['#3c5036', '#485a3a', '#56643e'], 0.62]]) for (let i = 0; i < count; i++) {
+    const z = 0.95 + rnd() ** 1.2 * 1.2, side = rnd(), u = side > 0.42 ? (rnd() > 0.5 ? 1 : -1) * (0.72 + rnd() * 0.42) : (rnd() - 0.5) * 1.7, [x, y] = P(u, z), R = ((side > 0.42 ? 34 : 19) * k * (0.6 + rnd() * 0.9)) / z ** 0.7;
+    s += `<g transform="translate(${n(x)} ${n(y)}) scale(1 .42)">${path(blot(rnd, R * 1.5, 6), pick(rnd, tones), 1.4)}</g>`;
+    if (rnd() > 0.6) s += tuft(rnd, x, y + 3, (20 + rnd() * 16) / z, tones, 5);
+  }
+  return s;
+}
+
+// Low growth: short curved blades in tufts, as he drew every forest floor.
+function turf(rnd, W, y0, y1, count, skip) {
+  let s = '';
+  const at = Array.from({ length: count }, () => [rnd() * (W + 80) - 40, lerp(y0, y1, rnd())]).sort((a, b) => a[1] - b[1]);
+  for (const [x, y] of at) { const t = (y - y0) / (y1 - y0); if (skip(x, y)) continue; s += rnd() > 0.62 ? patch(rnd, x, y, (90 + rnd() * 170) * (0.6 + t), 14 + t * 22, pick(rnd, ['#263529', '#2d3e2d', '#354630', '#3f4c31', '#22302a']), 0.7 + t * 0.6) : tuft(rnd, x, y, 16 + t * 30 + rnd() * 12, pick(rnd, [['#33462f', '#425338'], ['#28392e', '#3a4c36'], ['#47502f', '#5c6240']]), 6); }
+  return s;
+}
+
+// Wisteria: hanging racemes, wide at the top and thinning to a point.
+function raceme(L, rnd, [a, b]) {
+  let s = path(`M0 0Q6 ${n(L * 0.5)} 0 ${n(L)}`, 'none', 2);
+  for (let i = 0; i < 92; i++) {
+    const t = (i / 92) ** 0.85, w = L * 0.15 * (1 - t) ** 0.7 + 3, x = (rnd() - 0.5) * 2 * w, r = 12.5 * (1 - t * 0.6);
+    s = `${s}${g(x, L * t, x * 2, 1, path(`M0 ${n(-r * 0.3)}C${n(-r)} ${n(-r * 0.7)} ${n(-r)} ${n(r * 0.6)} 0 ${n(r * 0.8)}C${n(r)} ${n(r * 0.6)} ${n(r)} ${n(-r * 0.7)} 0 ${n(-r * 0.3)}Z`, rnd() > t * 0.7 + 0.15 ? a : b, 1.7))}`;
+  }
+  return s;
+}
+export function wisteria(pts, rnd, k, len = 170) {
+  let s = st.vine(pts, rnd, { size: 19, gap: 11, w: 10 });
+  for (let i = 0; i < k; i++) {
+    const t = ((i + 0.5) / k) * (pts.length - 1), j = Math.min(pts.length - 2, Math.floor(t)), f = t - j;
+    s += g(lerp(pts[j][0], pts[j + 1][0], f), lerp(pts[j][1], pts[j + 1][1], f) + 10, (rnd() - 0.5) * 8, 1, raceme(len * (0.7 + rnd() * 0.6), rnd, i % 3 ? TONES.mauve : ['#9a94a6', '#c2bbc4']));
+  }
   return s;
 }
 
 // Where everything you can open stands: x, y of the foot, scale, and the box
 // the hotspot covers (relative to the foot, before scaling).
 export const PLACES = {
-  bust: { x: 610, y: 1130, k: 1.02, box: [-184, -786, 344, 800] },
-  fountain: { x: 1200, y: 1010, k: 1.06, box: [-335, -555, 670, 600] },
-  wolf: { x: 1800, y: 1120, k: 0.98, box: [-178, -622, 366, 632] },
-  easel: { x: 905, y: 1290, k: 0.86, box: [-140, -465, 280, 480] },
-  samovar: { x: 1500, y: 1262, k: 0.9, box: [-160, -375, 290, 390] },
-  book: { x: 1200, y: 1330, k: 1.02, box: [-132, -46, 264, 96] },
+  bust: { x: 520, y: 1150, k: 0.98, box: [-184, -790, 372, 800] },
+  fountain: { x: 1290, y: 1046, k: 0.98, box: [-335, -575, 670, 620] },
+  wolf: { x: 2010, y: 1130, k: 0.9, box: [-178, -622, 366, 632] },
+  easel: { x: 850, y: 1290, k: 0.8, box: [-200, -475, 360, 500] },
+  samovar: { x: 1700, y: 1316, k: 0.92, box: [-190, -500, 380, 520] },
+  book: { x: 1450, y: 1384, k: 0.92, box: [-170, -140, 340, 160] },
 };
 export const thing = (id, seed = 4) => { const p = PLACES[id]; return g(p.x, p.y, 0, p.k, st[id](rng(seed))); };
 
 export function night() {
   const W = 2400, H = 1500, hor = 660, rnd = rng(23);
-  const TREE = [['#3a4048', '#282d36'], ['#4a4650', '#34323d'], ['#554b4e', '#3d363d']];
-  let s = sky(rnd, W, hor);
-  s += cloudBank(rnd, 700, 236, 520, '#59607a', '#8d8aa0') + cloudBank(rnd, 1390, 330, 470, '#77708a', '#b3a0ac') + cloudBank(rnd, 850, 424, 330, '#8b7b8c', '#c4aeb0');
-  s += circ(1330, 230, 104, '#5d6880', 0, 'none') + circ(1330, 230, 80, '#f0e3bd', 2.6) + path('M1296 196q26 -18 44 2t30 34q-40 14 -52 -10t-22 -26Z', '#dccb9c', 0, 'none');
-  s += cloudBank(rnd, 1230, 292, 300, '#666a84', '#a59cb0') + town(rnd);
-  // the forest closes in from both sides, darker as it comes nearer
-  for (let x = 560; x < 1900; x += 34 + rnd() * 26) { const e = Math.abs(x - 1200) / 640; if (e > 0.3) s += spruce(rnd, x, 790, 110 + e * 190 + rnd() * 70, '#26352f', 0.2); }
-  s += `<rect x="-10" y="180" width="650" height="800" fill="#1b2526"/><rect x="1790" y="120" width="620" height="860" fill="#1b2526"/>`;
-  for (let i = 0; i < 13; i++) { const L = i % 2, x = L ? 1690 + rnd() * 700 : 20 + rnd() * 690; s += trunk(rnd, x, 26 + rnd() * 26, 900, pick(rnd, TREE), { boughs: 5 }); }
-  for (const x of [600, 690, 1720, 1800]) s += spruce(rnd, x, 900, 380 + rnd() * 120, '#1f2c29', 0.22);
-  for (const [x, w] of [[655, 34], [1750, 36], [1880, 30], [2330, 44]]) s += trunk(rnd, x, w, 930, ['#93a0a6', '#6d7a86'], { birch: true });
-  s += `<rect y="${hor + 90}" width="${W}" height="${H}" fill="#2c3a30"/>`;
-  for (let i = 0; i < 15; i++) s += bush(rnd, 20 + i * 170, 800 + rnd() * 30, 120, 62 + rnd() * 26, { size: 0.8, tones: [['#27352f', '#3d4d3c', '#566548'], ['#2a3b38', '#3f5650', '#5c7566'], ['#39402c', '#585c38', '#7b7848']][i % 3], kind: i % 2 ? 'oak' : 'round', k: 0.8 });
-  // back border, pale against the hedge
-  for (let i = 0; i < 17; i++) { const x = 740 + i * 100 + (rnd() - 0.5) * 50; if (x > 960 && x < 1440 && i % 2) continue; s += g(x, 890, 0, 1, spur(rnd, 170 + rnd() * 90, 17, TONES[pick(rnd, ['slate', 'mauve', 'bone', 'rose'])], TEAL)); }
+  let s = sky(rnd, W, hor, [1392, 268, 88]);
+  // forest behind the garden: flat, black, uneven
+  for (let x = -20; x < W + 40; x += 26 + rnd() * 34) { const e = Math.min(1, Math.abs(x - 1290) / 900); s += fir(rnd, x, hor + 130, 190 + rnd() * 150 + 330 * e, rnd() > 0.5 ? '#16252a' : '#101a1d', 0.24); }
+  s += `<rect y="${hor + 90}" width="${W}" height="${H}" fill="#131d1c"/>`;
+  for (const [x, w, y] of [[610, 26, 900], [690, 17, 880], [1862, 24, 900], [1800, 15, 880], [2392, 34, 1000]]) s += trunk(rnd, x, w, y, ['#6f7a7b', '#454f56'], { birch: true });
+  // the hedge at the end of the lawn, and what flowers against it
+  const line = (y0, y1) => (r) => { const x = 500 + r() * 1950; return [x, lerp(y0, y1, r())]; };
+  s += thicket(rnd, 330, line(680, 900), LEAVES.back, { r: 13, L: 74, ink: 0 }) + thicket(rnd, 230, line(700, 900), LEAVES.mid.slice(0, 2), { r: 12, L: 66, ink: 1.3 });
+  for (let i = 0; i < 17; i++) { const x = 660 + i * 76 + (rnd() - 0.5) * 60; if (x > 1090 && x < 1500) continue; s += i % 3 ? g(x, 905, 0, 1, spur(rnd, 150 + rnd() * 110, 12, TONES[pick(rnd, ['slate', 'mauve', 'bone'])], TEAL)) : put(rnd, 'foxglove', x, 905, 190 + rnd() * 90, 17, pick(rnd, ['rose', 'mauve', 'bone']), TEAL); }
+  s += `<rect width="${W}" height="${hor + 290}" fill="url(#air)"/>`;
   s += gardenWall(rng(31));
-  // lawn in ragged islands
-  s += path(`M-10 1330L716 930L1000 880H1400L2410 920V${H}H-10Z`, '#3f4a30', 2);
-  for (let i = 0; i < 74; i++) { const t = i / 74, y = lerp(905, 1510, t) , w = lerp(120, 460, t) * (0.7 + rnd() * 0.6), L = rnd() > 0.5, edge = 190 + ((y - 900) / 600) * 400, x = L ? lerp(-120, 1200 - edge - w * 0.5, rnd()) : lerp(1200 + edge - w * 0.4, 2420, rnd()); if (!L || y - 26 > 660 + (1200 - x) * 0.55) s += patch(rnd, x, y, w, 26 + t * 34, pick(rnd, ['#56623a', '#657042', '#465336', '#3d4b36', '#77794a']), 0.8 + t * 0.7); }
-  // paving: every joint runs to the vanishing point or lies flat
-  const px = (u, z) => VP[0] + (u * 590) / z, py = (z) => VP[1] + 850 / z;
-  s += path(`M${px(-1.03, 0.98)} ${n(py(0.98))}L${n(px(-1.03, 3.7))} ${n(py(3.7))}H${n(px(1.03, 3.7))}L${px(1.03, 0.98)} ${n(py(0.98))}Z`, '#2c2a2c', 3);
-  for (let r = 0, z = 0.99; z < 3.6; r++, z += 0.19) { const k = 5, o = (r % 2) * 0.5; for (let i = -1; i < k; i++) { const a = Math.max(-1, ((i + o) / k) * 2 - 1), b = Math.min(1, ((i + 1 + o) / k) * 2 - 1); if (b - a < 0.08) continue; const G = 0.013 * z, z1 = z + 0.012 * z, z2 = z + 0.19 - 0.004 * z, j = () => (rnd() - 0.5) * 5 / z; s += path(`M${n(px(a + G, z1) + j())} ${n(py(z1) + j())}L${n(px(b - G, z1) + j())} ${n(py(z1) + j())}L${n(px(b - G, z2) + j())} ${n(py(z2) + j())}L${n(px(a + G, z2) + j())} ${n(py(z2) + j())}Z`, pick(rnd, ['#8a7f74', '#978a7a', '#7b7169', '#a39480', '#837771']), 2.2); } }
-  for (let i = 0; i < 40; i++) { const z = 1 + rnd() * 2.2, m = rnd() > 0.5 ? 1 : -1; s += tuft(rnd, px(m * (1 + rnd() * 0.05), z), py(z) + 6, 46 / z, ['#465336', '#657042', '#77794a'], 6); }
-
-  s += g(1200, 915, 0, 1, st.arch(880, 830, rng(9)));
-  s += g(2180, 1090, 0, 1.12, appleTree(rng(12)));
-  for (const [x, y, rx, ry, i] of [[800, 910, 92, 58, 0], [1610, 915, 96, 60, 1], [2000, 1010, 130, 74, 0], [300, 1240, 130, 56, 1], [2370, 1050, 120, 90, 1]]) s += bush(rnd, x, y, rx, ry, { size: 0.95, tones: i ? ['#33453f', '#4a675d', '#75876a'] : ['#3d4730', '#5d683e', '#868651'] });
-  for (const [x, y, h, r, t] of [[716, 960, 300, 26, 'slate'], [770, 985, 230, 24, 'bone'], [1662, 960, 290, 26, 'mauve'], [1612, 990, 220, 22, 'bone'], [1990, 1050, 330, 28, 'slate'], [2052, 1070, 270, 26, 'bone']]) s += g(x, y, 0, 1, spur(rnd, h, r, TONES[t], MOSS));
-  s += put(rnd, 'foxglove', 402, 1150, 360, 34, 'rose', OLIVE) + put(rnd, 'foxglove', 448, 1130, 280, 30, 'bone', MOSS);
-  // small stars scattered in the grass
-  for (let i = 0; i < 120; i++) { const t = rnd(), y = lerp(1000, 1440, t), edge = 230 + ((y - 900) / 600) * 400, x = rnd() > 0.5 ? rnd() * (1200 - edge) : 1200 + edge + rnd() * (1200 - edge); if (y - 20 > 660 + (1200 - x) * 0.55 || x > 1200) s += g(x, y, 0, 1, path('M0 0v12', 'none', 1.6) + star(rnd, 7 + t * 8, TONES[pick(rnd, ['bone', 'bone', 'slate', 'wine'])])); }
-  s += thing('fountain') + thing('bust') + thing('wolf');
-  // ferns and burdock round the plinths
-  for (const [x, y, L, t] of [[430, 1190, 170, MOSS], [780, 1160, 130, OLIVE], [1640, 1165, 130, TEAL], [1960, 1190, 170, OLIVE], [2230, 1200, 180, MOSS]]) s += fernery(rnd, x, y, L, t, 6);
-  for (const [x, y, r, t] of [[505, 1200, 116, OLIVE], [712, 1190, 92, MOSS], [1905, 1195, 112, STRAW], [1700, 1185, 84, OLIVE], [2110, 1180, 100, MOSS]]) s += g(x, y, 0, 1, burdock(rnd, r, t));
-  for (const [x, y, h, r, t] of [[360, 1230, 150, 27, 'bone'], [2060, 1240, 170, 28, 'wine'], [2300, 1250, 160, 28, 'bone']]) s += g(x, y, 0, 1, roses(rnd, h, r, TONES[t], MOSS));
-  // things left lying about
-  s += g(1340, 1190, 0, 0.8, st.lantern());
-  for (const [x, y, r] of [[1985, 1306, 19], [2058, 1332, 20], [1408, 1350, 17]]) s += g(x, y, 0, 1, st.apple(r));
+  // lawn
+  s += path(`M-10 1290Q340 1080 712 915Q980 880 1290 885T2410 915V${H}H-10Z`, '#1f2d26', 1.6);
+  const overWall = (x, y) => y - 40 < VP[1] + (VP[0] - x) * 0.52;
+  s += turf(rnd, W, 905, 1130, 260, overWall);
+  s += mossyPath(rng(8));
+  s += g(1290, 925, 0, 1, st.arch(760, 800, rng(9)));
+  s += g(2235, 1080, 0, 1.08, appleTree(rng(12)));
+  // shrubs that things stand in, behind them
+  const clump = (x, y, rx, ry, k, tones, o = {}) => thicket(rnd, k, (r) => { const a = r() * 6.283, q = Math.sqrt(r()); return [x + Math.cos(a) * q * rx, y - ry * 0.4 + Math.sin(a) * q * ry]; }, tones, { r: 13, L: 66, ink: 1.4, ...o });
+  s += clump(470, 960, 250, 150, 80, LEAVES.back, { ink: 0 }) + clump(480, 990, 230, 120, 60, LEAVES.mid) + clump(860, 960, 130, 80, 46, LEAVES.mid) + clump(1700, 960, 150, 90, 50, LEAVES.mid) + clump(2010, 985, 260, 110, 80, LEAVES.mid);
+  for (const [x, y, h, r, t] of [[330, 1130, 330, 27, 'rose'], [386, 1110, 280, 24, 'bone'], [704, 1040, 290, 24, 'mauve'], [2120, 1070, 330, 26, 'bone'], [2180, 1090, 270, 24, 'mauve'], [1770, 1000, 260, 22, 'rose']]) s += put(rnd, 'foxglove', x, y, h, r, t, OLIVE);
+  for (const [x, y, h, r, t] of [[742, 1060, 250, 17, 'slate'], [790, 1050, 200, 15, 'bone'], [1650, 1010, 240, 17, 'slate'], [1712, 1020, 200, 15, 'bone'], [1838, 1040, 270, 18, 'slate']]) s += g(x, y, 0, 1, spur(rnd, h, r, TONES[t], MOSS));
+  s += thing('fountain');
+  s += thing('bust') + thing('wolf');
+  s += turf(rnd, W, 1080, 1330, 300, (x, y) => overWall(x, y - 60) || Math.abs(x - wayX((850 / (y - VP[1])))) < 330 / (850 / (y - VP[1])) + 20 || (Math.abs(x - 1290) < 370 && y < 1100));
+  // undergrowth closes over the feet of the plinths and the basin
+  for (const [x, y, L, t] of [[372, 1190, 130, MOSS], [650, 1165, 120, OLIVE], [930, 1090, 90, TEAL], [1640, 1090, 96, MOSS], [1880, 1165, 120, OLIVE], [2150, 1180, 140, TEAL], [2330, 1170, 150, MOSS]]) s += fernery(rnd, x, y, L, t, 6);
+  s += clump(420, 1185, 80, 34, 14, LEAVES.near) + clump(610, 1175, 70, 30, 12, LEAVES.mid) + clump(955, 1070, 60, 34, 12, LEAVES.near) + clump(1610, 1076, 56, 32, 12, LEAVES.near) + clump(1905, 1150, 70, 30, 12, LEAVES.near) + clump(2120, 1160, 80, 34, 16, LEAVES.mid);
+  for (const [x, y, r, t] of [[540, 1200, 74, OLIVE], [2040, 1190, 78, STRAW], [1690, 1130, 60, MOSS]]) s += g(x, y, 0, 1, burdock(rnd, r, t));
+  for (const [x, y, h, r, t] of [[300, 1230, 130, 20, 'bone'], [676, 1185, 110, 18, 'wine'], [2240, 1210, 130, 19, 'wine'], [1960, 1200, 90, 16, 'bone']]) s += g(x, y, 0, 1, roses(rnd, h, r, TONES[t], MOSS));
   s += thing('easel') + thing('samovar') + thing('book');
-  for (const [x, y, rx, ry] of [[60, 1470, 260, 170], [420, 1520, 230, 110], [2340, 1470, 260, 180], [1980, 1520, 230, 110]]) s += bush(rnd, x, y, rx, ry, { size: 1.1, tones: ['#1c2724', '#28352d', '#3b4834'], kind: 'round', k: 0.8 });
-  // foreground: high at the sides, low in the middle, darkest at the very front
-  for (let i = 0; i < 24; i++) { const x = (i / 23) * (W + 60) - 30, e = Math.abs((x / W) * 2 - 1); if (e < 0.34) continue; const h = 210 + e * 170; s += g(x, H - 10 - e * 60 + rnd() * 40, 0, 1, i % 3 === 0 ? spur(rnd, h * 1.1, 32, TONES[pick(rnd, ['bone', 'slate', 'mauve', 'bone'])], MOSS) : i % 3 === 1 ? roses(rnd, h * 0.66, 36, TONES[pick(rnd, ['wine', 'bone', 'rose', 'wine'])], OLIVE) : PLANTS[pick(rnd, ['iris', 'lily', 'foxglove'])](h * 0.9, 38, TONES[pick(rnd, ['bone', 'mauve', 'rose'])], MOSS, rnd)); }
-  for (let i = 0; i < 15; i++) { const x = (i / 14) * W, e = Math.abs((x / W) * 2 - 1); s += i % 2 ? g(x, H + 30, 0, 1, burdock(rnd, 90 + e * 110, pick(rnd, [OLIVE, MOSS, STRAW]))) : fernery(rnd, x, H + 30, 100 + e * 190, pick(rnd, [MOSS, TEAL, OLIVE]), 7); }
-  for (let i = 0; i < 90; i++) { const x = rnd() * W, e = Math.abs((x / W) * 2 - 1); s += tuft(rnd, x, H + 14, 60 + e * 70, ['#1d2824', '#26342b', '#313f2f'], 6); }
-  // dark boughs hang into the corners and close the picture
-  s += trunk(rng(3), 18, 74, 1500, ['#5d5054', '#3b343b'], { boughs: 6, side: 1, fill: '#18211f' }) + trunk(rng(5), 2392, 70, 1500, ['#4d454b', '#332e36'], { boughs: 6, side: -1, fill: '#18211f' });
-  return finer(svg(W, H, `<rect width="100%" height="100%" fill="#1d2422"/><g filter="url(#hand)">${s}</g>`), 0.8);
+  // a few apples have come down; a lantern was left by the path
+  for (const [x, y, r] of [[2216, 1262, 15], [2290, 1290, 16], [2130, 1296, 15], [1900, 1330, 15]]) s += g(x, y, 0, 1, st.apple(r)) + tuft(rnd, x + 10, y + 6, 22, MOSS, 5);
+  s += g(990, 1270, 0, 0.78, st.lantern()) + tuft(rnd, 958, 1276, 26, OLIVE, 6) + tuft(rnd, 1026, 1278, 22, MOSS, 6);
+  for (const [x, y, k] of [[1530, 1290, 1], [1566, 1304, 0.7], [1500, 1308, 0.6], [640, 1300, 0.9], [606, 1312, 0.6]]) s += g(x, y, 0, k, toadstool(46, 24, '#9a3d2a')) + tuft(rnd, x - 12, y + 4, 18, MOSS, 4);
+  const taken = (x, y) => Object.values(PLACES).some(({ x: a, y: b, k, box: [l, t, w, h] }) => x > a + l * k - 20 && x < a + (l + w) * k + 20 && y > b + t * k && y < b + (t + h) * k);
+  for (let i = 0; i < 190; i++) { const y = lerp(1000, 1440, rnd()), x = rnd() * W; if (overWall(x, y - 70) || taken(x, y)) continue; const z = 850 / (y - VP[1]); if (Math.abs(x - wayX(z)) < 340 / z) continue; s += g(x, y, 0, 1, star(rnd, 4 + ((y - 1000) / 440) * 6, TONES[pick(rnd, ['bone', 'bone', 'bone', 'gold', 'slate'])])); }
+  for (const [x, y] of [[752, 1290], [800, 1308], [905, 1300], [950, 1290], [1600, 1322], [1660, 1332], [1740, 1334], [1800, 1326], [1372, 1386], [1420, 1396], [1480, 1392], [1530, 1384]]) s += tuft(rnd, x, y, 34 + rnd() * 16, pick(rnd, [OLIVE, MOSS, STRAW]), 7);
+  // foreground: nearly black, taller at the sides, flowers standing out of it
+  const rise = (x) => Math.max(0, Math.abs((x - 1130) / 1200) - 0.18);
+  s += thicket(rnd, 260, (r) => { const x = r() * W, e = rise(x); return [x, H + 10 - r() * (30 + e * 230)]; }, LEAVES.back, { r: 17, L: 96, ink: 0 });
+  for (let i = 0; i < 24; i++) { const x = (i / 23) * W, e = rise(x); if (e < 0.12) continue; s += fernery(rnd, x + rnd() * 40, H + 20 - e * 60, 110 + e * 170, pick(rnd, [MOSS, TEAL, ['#22332b', '#33473a']]), 6); }
+  for (let i = 0; i < 30; i++) { const x = (i / 29) * W + (rnd() - 0.5) * 50, e = rise(x); if (e < 0.2 || (x > 1540 && x < 1890)) continue; const h = 190 + e * 260 + rnd() * 60, y = H + 10 - rnd() * 40; s += i % 4 === 0 ? put(rnd, 'foxglove', x, y, h * 1.05, 26, pick(rnd, ['wine', 'bone', 'mauve', 'rose']), OLIVE) : i % 4 === 1 ? g(x, y, 0, 1, spur(rnd, h, 19, TONES[pick(rnd, ['slate', 'bone', 'mauve'])], MOSS)) : i % 4 === 2 ? g(x, y, 0, 1, roses(rnd, h * 0.7, 24, TONES[pick(rnd, ['wine', 'bone', 'wine', 'rose'])], OLIVE)) : put(rnd, pick(rnd, ['lily', 'iris']), x, y, h * 0.85, 30, pick(rnd, ['bone', 'mauve']), OLIVE); }
+  s += thicket(rnd, 120, (r) => { const x = r() * W, e = rise(x); return [x, H + 20 - r() * (16 + e * 130)]; }, LEAVES.mid, { r: 15, L: 84, ink: 1.4 });
+  for (let i = 0; i < 100; i++) { const x = rnd() * W; s += tuft(rnd, x, H + 12, 44 + rise(x) * 80, ['#141f1c', '#1c2923', '#25342a'], 6); }
+  // wisteria over the wall, and a little from the tree's side
+  s += wisteria([[-40, 40], [120, 8], [300, 50], [470, 18], [640, 66]], rng(8), 9, 200) + wisteria([[2440, 30], [2300, 4], [2170, 36]], rng(15), 3, 140);
+  return finer(svg(W, H, `<rect width="100%" height="100%" fill="#101722"/><g filter="url(#hand)">${s}</g>`), 0.8);
 }
 
 // Night light and paper grain, laid over the flat colour.
 export async function print(sharp, svgText, W, H, light) {
-  const shade = svg(W, H, `<defs><radialGradient id="r" cx=".46" cy=".46" r=".78"><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#8d88a0"/></radialGradient></defs><rect width="100%" height="100%" fill="url(#r)"/>`);
+  const shade = svg(W, H, `<defs><radialGradient id="r" cx=".46" cy=".46" r=".78"><stop offset=".3" stop-color="#fff"/><stop offset="1" stop-color="#6b6d84"/></radialGradient></defs><rect width="100%" height="100%" fill="url(#r)"/>`);
   const glow = svg(W, H, `<defs>${light.map(([x, y, r, c, o], i) => `<radialGradient id="g${i}" gradientUnits="userSpaceOnUse" cx="${x}" cy="${y}" r="${r}"><stop offset="0" stop-color="${c}" stop-opacity="${o}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('')}</defs>${light.map((_, i) => `<rect width="100%" height="100%" fill="url(#g${i})"/>`).join('')}`);
   const rnd = rng(5), px = Buffer.alloc(W * H * 4);
   for (let i = 0; i < px.length; i += 4) { const v = 128 + (rnd() + rnd() - 1) * 74; px[i] = px[i + 1] = px[i + 2] = v; px[i + 3] = 255; }
@@ -204,7 +227,7 @@ export async function print(sharp, svgText, W, H, light) {
   // Watercolour never dries flat.
   const wash = svg(W, H, `<filter id="v" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".007" numOctaves="4" seed="8"/><feColorMatrix values=".62 0 0 0 .2  .62 0 0 0 .2  .62 0 0 0 .2  0 0 0 0 1"/></filter><rect width="100%" height="100%" filter="url(#v)"/>`);
   return sharp(await sharp(Buffer.from(svgText)).resize(W, H).modulate({ saturation: 0.86 }).png().toBuffer()).composite([
-    { input: Buffer.from(svg(W, H, '<rect width="100%" height="100%" fill="#e9dabb"/>')), blend: 'multiply' }, { input: Buffer.from(shade), blend: 'multiply' }, { input: Buffer.from(glow), blend: 'screen' }, { input: Buffer.from(wash), blend: 'soft-light' }, { input: grain, blend: 'soft-light' }]);
+    { input: Buffer.from(svg(W, H, '<rect width="100%" height="100%" fill="#efe6cf"/>')), blend: 'multiply' }, { input: Buffer.from(shade), blend: 'multiply' }, { input: Buffer.from(glow), blend: 'screen' }, { input: Buffer.from(wash), blend: 'soft-light' }, { input: grain, blend: 'soft-light' }]);
 }
 
 // Thin ink: closer to an engraving than to a colouring book.

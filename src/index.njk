@@ -18,7 +18,7 @@ section: home
       <div>
         <h2><span lang="ru">Привет!</span> I’m Kristina</h2>
         <p>I transform complex ideas into emotionally compelling brand narratives that serve design and business strategy</p>
-        <a class="more" href="/about/#garden">Visit my secret garden</a>
+        <a class="more" href="/about/">More about me</a>
       </div>
     </div>
   </section>
@@ -38,13 +38,13 @@ section: home
   <section class="block work" id="work">
     <h2 class="big">featured projects</h2>
     <div class="work-grid">
-      {% for p in home.projects %}
+      {% for p in home.projects %}{% if not p.workPageOnly %}
       <article class="project project-{{ p.id }}">
         <header><h3>{{ p.name }}</h3> <p class="project-field">{{ p.field }}</p></header>
         <div class="window"><img src="{{ p.image }}" alt="" loading="lazy"></div>
-        {% if p.url %}<a class="project-link" href="{{ p.url }}">Read the case study</a>{% else %}<p class="project-link">Case study coming soon</p>{% endif %}
+        <a class="project-link" href="{{ p.url }}">Read the case study</a>
       </article>
-      {% endfor %}
+      {% endif %}{% endfor %}
     </div>
   </section>
 
