@@ -26,7 +26,7 @@ permalink: /about/
   <section class="gate" data-gate data-key-area aria-label="The secret garden">
     <div class="gate-garden" data-garden inert>
       <div class="scene" data-scene>
-        <img src="/assets/art/garden.webp" width="2400" height="1500" alt="A garden by moonlight in the manner of an old Russian fairy-tale book: a rose arch over a fountain with a crowned frog, a mossy path, an ivy-covered wall, a bust of Kristina, a stone wolf, an easel, a samovar on a table and a book left open on a tree stump">
+        <img src="/assets/art/garden.webp" width="2400" height="1500" alt="A garden by moonlight in the manner of an old Russian fairy-tale book: a rose arch over a fountain with a crowned frog, a mossy path, bougainvillea falling over a stone wall, a bust of Kristina, a stone wolf, an easel, a samovar on a table and a book left open on a tree stump">
         {% for t in garden %}{% set s = spots[t.id] %}
         <button class="spot spot-{{ t.id }}" type="button" data-open="tale-{{ t.id }}" style="--sx:{{ s.x }}%;--sy:{{ s.y }}%;--sw:{{ s.w }}%;--sh:{{ s.h }}%;--bx:{{ s.bx }}%;--by:{{ s.by }}%;--bs:{{ 10000 / s.w }}%;--mask:url(/assets/art/spot-{{ t.id }}.webp)"><span>{{ t.name }}</span></button>
         {% endfor %}

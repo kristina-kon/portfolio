@@ -4,15 +4,15 @@ id: tajmi
 order: 2
 pageClass: case case-tajmi
 navLight: true
-heroPos: 50% 55%
+heroPos: 50% 50%
 description: Brand and content strategy for Tajmi, an e-commerce platform for artistic home decor objects.
 hero: /assets/photos/tajmi-hero.webp
-heroAlt: Ceramic and glass vessels on draped linen
+heroAlt: A green glass goblet and two pears on stacked terracotta bricks
 role: Brand Strategist
 category: Interior design and lifestyle
 tasks: Brand strategy, Content strategy
 results: +50% DTC sales, participation in Barcelona Design Week, mentions in AD Spain magazine and expanded representation of European artists.
-after: <figure class="wide trio trio-tight"><div><img src="/assets/photos/tajmi-pack-1.webp" alt="Two stacked cardboard boxes sealed with Tajmi tape" loading="lazy"><img src="/assets/photos/tajmi-pack-2.webp" alt="Tajmi product label over printed tape" loading="lazy"><img src="/assets/photos/tajmi-pack-3.webp" alt="Open Tajmi box with printed cards inside" loading="lazy"></div><figcaption>Packaging by Frutero Studio</figcaption></figure>
+after: <figure class="wide trio"><div><img src="/assets/photos/tajmi-shop-1.webp" alt="A ceramic cup on a wine-red background" loading="lazy"><img src="/assets/photos/tajmi-shop-2.webp" alt="A pleated globe lamp glowing on a stack of magazines" loading="lazy"><img src="/assets/photos/tajmi-shop-3.webp" alt="Green blown-glass goblets and dark cherries on a mirrored tray" loading="lazy"></div></figure>
 ---
 
 ## introduction
@@ -35,7 +35,7 @@ Tajmi needs to stand out among common and popular brands in home decoration mark
 
 The main goal was to create a Brand storytelling which can cover design identity and communication strategy for the audience on social media.
 
-{% wide "tajmi-table.webp", "A long table draped in linen, set with bread, eggs, cheese and white ceramics" %}
+{% wide "tajmi-table.webp", "White ceramics with eggs, bread and cheese on creased linen" %}
 
 ## the proposal
 
@@ -61,7 +61,7 @@ Attentive & Inspirational
 
 <p class="small">*to nature, heritage, people around, others stories, efforts, time, talent, views, opinion, self</p>
 
-{% trio [["tajmi-mood-1.webp", "Green glass goblets and a pear on a small wooden table"], ["tajmi-mood-2.webp", "Clear blown-glass bottles on crumpled cloth"], ["tajmi-mood-3.webp", "Gilded spoons and ladles laid out on white paper"]] %}
+{% trio [["tajmi-mood-1.webp", "Two glass goblets in candlelight, a draped table behind them"], ["tajmi-mood-2.webp", "A white ceramic dish with figs and a gilded spoon on a wooden table"], ["tajmi-mood-3.webp", "Stacked ceramic cups and a jug against dark draped cloth"]] %}
 
 ### Brand vision
 

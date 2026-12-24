@@ -42,7 +42,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .nav.is-boxed { background: #fff; border-color: #aaa5b5; color: var(--ink); }
 .nav a { padding: 0 14px; line-height: 37px; text-decoration: none; }
 .nav a:hover { color: var(--brick); }
-.nav.is-light:not(.is-boxed) a:hover { color: inherit; text-decoration: underline; }
+.nav.is-light:not(.is-boxed) a:hover { color: inherit; opacity: 0.72; }
 .nav a:focus-visible { outline-offset: -5px; }
 /* On the home page the way back only appears when there is one. */
 .js .nav [data-home] { max-width: 0; padding-inline: 0; overflow: hidden; visibility: hidden; opacity: 0; transition: max-width 0.4s, padding 0.4s, opacity 0.3s, visibility 0.4s; }
@@ -87,7 +87,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 /* ---- Projects ---- */
 .work { padding-top: 150px; scroll-margin-top: -50px; }
 .work-grid { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--rule); }
-.project { position: relative; padding: 44px clamp(22px, 2.8vw, 36px) 44px; }
+.project { position: relative; padding: 80px clamp(22px, 2.8vw, 36px) 44px; }
 .project + .project { border-left: 1px solid var(--rule); }
 /* Name and field stand on one line. */
 .project header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
@@ -121,7 +121,11 @@ a.project-link::after { content: ''; position: absolute; inset: 0; }
 /* ---- Offer ---- */
 .offer { padding-block: 160px 140px; }
 .offer-grid { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--rule); }
-.offer-grid > div { padding: 52px clamp(20px, 4vw, 52px); }
+.offer-grid > div { display: flex; flex-direction: column; padding: 52px clamp(20px, 4vw, 52px) 0; }
+/* Two things from the garden stand on the bottom line. */
+.offer-grid img { height: clamp(200px, 22vw, 300px); width: auto; margin: auto 0 0 auto; padding-top: 40px; box-sizing: content-box; transform-origin: 50% 100%; transition: transform 0.7s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.offer-grid .offer-book img { height: clamp(120px, 13vw, 180px); }
+.offer-grid > div:hover img { transform: rotate(-2.5deg) scale(1.04); }
 .offer-grid > div + div { border-left: 1px solid var(--rule); }
 .offer h3 { font-size: 1.4rem; margin-bottom: 0.6em; }
 .run { margin-top: 28px; font-size: clamp(1.1rem, 1.55vw, 1.3rem); font-weight: 300; line-height: 1.8; }
@@ -374,7 +378,7 @@ section.slide-words h2 { font-size: clamp(2rem, 3.6vw, 3.4rem); }
   .why-item { min-height: 190px; padding-block: 24px; }
   .why-item:nth-child(even) { border-left: 0; }
   .why-item + .why-item { border-top: 1px solid var(--rule); }
-  .project { padding: 40px 18px 34px; }
+  .project { padding: 80px 18px 34px; }
   .project header { flex-direction: column; }
 }
 /* Upright screens get their own arrangement of the hero. */
@@ -389,7 +393,7 @@ section.slide-words h2 { font-size: clamp(2rem, 3.6vw, 3.4rem); }
   .intro h2 { font-size: 1.1rem; }
   .intro p { --s: calc((100vw - 2 * var(--gutter)) / 16.2); }
   .work-grid { grid-template-columns: 1fr; }
-  .project { padding: 40px 20px 34px; }
+  .project { padding: 80px 20px 34px; }
   .project header { flex-direction: row; }
   .project + .project { border-left: 0; border-top: 1px solid var(--rule); }
   .project .window { aspect-ratio: 5 / 4; }
@@ -400,7 +404,7 @@ section.slide-words h2 { font-size: clamp(2rem, 3.6vw, 3.4rem); }
   .why-item { gap: 18px; justify-content: start; }
   .why-key { width: 68px; height: 136px; }
   .offer-grid { grid-template-columns: 1fr; }
-  .offer-grid > div { padding: 36px 20px; }
+  .offer-grid > div { padding: 36px 20px 0; }
   .offer-grid > div + div { border-left: 0; border-top: 1px solid var(--rule); }
   .footer-row { grid-template-columns: 1fr auto; align-content: center; gap: 8px 24px; }
   .footer-row > p:first-child { grid-column: 1 / -1; }
