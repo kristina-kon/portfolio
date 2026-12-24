@@ -1,5 +1,0 @@
-{% macro nav(current) %}<nav class="nav" aria-label="Main">
-  {% if current != 'home' %}<a class="nav-home" href="/">kristina kon</a>{% endif %}
-  <a href="/#work"{% if current == 'work' %} aria-current="true"{% endif %}>Work</a>
-  <a href="/about/"{% if current == 'about' %} aria-current="page"{% endif %}>About</a>
-</nav>{% endmacro %}

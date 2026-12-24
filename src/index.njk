@@ -1,31 +1,33 @@
 ---
 layout: base.njk
 pageClass: home
+section: home
 ---
-{% from "nav.njk" import nav %}
-{# The hero copy is set twice: cream on the garden, ink on the wall. The wall
-   is cut open tile by tile, so the lettering changes colour at each opening. #}
-{% macro hero(name, real) %}
-  {{ nav('home') }}
-  <{{ 'h1' if real else 'p' }} class="hero-name">{{ name }}</{{ 'h1' if real else 'p' }}>
-  <p class="hero-role">Brand strategist &<br>Creative curator</p>
-  <button class="hero-key" type="button"{% if real %} data-key aria-pressed="false"{% endif %}>
-    <span class="hero-key-art">{% include "art/key-global.svg" %}</span>
-    <span data-key-label>Open the garden</span>
-  </button>
-{% endmacro %}
-<header class="hero" data-wall="windows">
-  <div class="hero-garden" data-garden><img src="/assets/art/garden.webp" alt="" fetchpriority="high"></div>
-  <div class="hero-layer">{{ hero(site.name, true) }}</div>
-  <div class="hero-layer wall" aria-hidden="true" inert>{{ hero(site.name, false) }}</div>
+{# The hero copy is set twice, ink below the images and cream above them.
+   The cream layer is clipped to the images, so the letters turn light
+   exactly where a picture floats behind them. #}
+<header class="hero" data-floats>
+  <div class="hero-copy">
+    <h1 class="hero-name">{{ site.name }}</h1>
+    <p class="hero-role">Brand strategist &<br>Creative curator</p>
+  </div>
+  {% for f in floats.items %}
+  <div class="float" data-depth="{{ f.depth }}" style="--x:{{ f.x }}%;--y:{{ f.y }}%;--w:{{ f.w }}%;--mx:{{ f.mx }}%;--my:{{ f.my }}%;--mw:{{ f.mw }}%;aspect-ratio:{{ f.r }}"><img src="{{ f.src }}" alt=""{% if f.pos %} style="object-position:{{ f.pos }};transform:scale({{ f.size }});transform-origin:{{ f.pos }}"{% endif %}></div>
+  {% endfor %}
+  <div class="hero-copy hero-light" aria-hidden="true">
+    <p class="hero-name">{{ site.name }}</p>
+    <p class="hero-role">Brand strategist &<br>Creative curator</p>
+  </div>
 </header>
 
 <main id="main">
   <section class="intro">
-    <div class="framed"><img src="/assets/photos/kristina-home.webp" width="380" height="380" alt="Portrait of Kristina, with long auburn hair, smiling slightly"></div>
-    <div>
-      <h2><span lang="ru">Привет!</span> I’m Kristina</h2>
-      <p>I transform complex ideas into emotionally compelling brand narratives that serve design and business strategy</p>
+    <div class="intro-in">
+      <img src="/assets/photos/kristina-home.webp" width="380" height="380" alt="Portrait of Kristina, with long auburn hair, smiling slightly">
+      <div>
+        <h2><span lang="ru">Привет!</span> I’m Kristina</h2>
+        <p>I transform complex ideas into emotionally compelling brand narratives that serve design and business strategy</p>
+      </div>
     </div>
   </section>
 
@@ -54,18 +56,16 @@ pageClass: home
     </div>
   </section>
 
-  <section class="offer">
-    <div class="block">
-      <h2 class="big">what I offer</h2>
-      <div class="offer-grid">
-        {% for o in home.offer %}
-        <div>
-          <h3>{{ o.title }}</h3>
-          <p>{{ o.text }}</p>
-          <ul class="run">{% for i in o.items %}<li>{{ i }}</li>{% if not loop.last %} {% endif %}{% endfor %}</ul>
-        </div>
-        {% endfor %}
+  <section class="block offer">
+    <h2 class="big">what I offer</h2>
+    <div class="offer-grid">
+      {% for o in home.offer %}
+      <div>
+        <h3>{{ o.title }}</h3>
+        <p>{{ o.text }}</p>
+        <ul class="run">{% for i in o.items %}<li>{{ i }}</li>{% if not loop.last %} {% endif %}{% endfor %}</ul>
       </div>
+      {% endfor %}
     </div>
   </section>
 </main>

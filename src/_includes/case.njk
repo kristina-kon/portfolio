@@ -1,20 +1,8 @@
 ---
 layout: base.njk
+section: work
 ---
-{% from "nav.njk" import nav %}
-<header class="case-hero" data-wall="all">
-  <img src="{{ hero }}" alt="{{ heroAlt }}" width="1440" height="800">
-  <div class="wall" aria-hidden="true"></div>
-  {{ nav('work') }}
-</header>
-<div class="case-meta">
-  <h1>{{ title }}</h1>
-  <dl>
-    <div><dt>Role</dt><dd>{{ role }}</dd></div>
-    <div><dt>Client category</dt><dd>{{ category }}</dd></div>
-    <div><dt>Project tasks</dt><dd>{{ tasks }}</dd></div>
-  </dl>
-</div>
+{% include "stage.njk" %}
 <main id="main" class="case-body">
 {{ content | safe }}
 {% if results %}

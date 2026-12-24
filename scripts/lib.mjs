@@ -127,6 +127,71 @@ export const flowers = {
   },
 };
 
+// rowan cluster, hanging or upright
+flowers.rowan = (r, [a, b]) => {
+  let stems = '', s = '';
+  for (let i = 0; i < 13; i++) {
+    const t = (i * 2.4) % TAU, k = 0.25 + 0.75 * Math.sqrt((i + 1) / 13), x = Math.cos(t) * r * k * 0.8, y = Math.sin(t) * r * k * 0.55 - r * 0.2;
+    stems += `M0 ${n(r * 0.8)}Q${n(x * 0.2)} ${n(r * 0.2)} ${n(x)} ${n(y)}`;
+    s += circ(x, y, r * 0.17, i % 4 ? a : b, 1.7) + `<path d="M${n(x - r * 0.07)} ${n(y - r * 0.05)}q${n(r * 0.04)} ${n(-r * 0.07)} ${n(r * 0.1)} ${n(-r * 0.05)}" stroke="#e2b184" stroke-width="1.6" fill="none"/>`;
+  }
+  for (const [x, y] of [[-0.2, -0.3], [0.2, -0.28], [0, -0.06]]) s += circ(x * r, y * r, r * 0.18, a, 1.7);
+  return path(stems, 'none', 1.8) + s;
+};
+
+// fern frond lying along +x, curling at the tip
+export function fern(L, a, b) {
+  let s = '';
+  const at = (t) => [L * t, -L * 0.22 * t * t];
+  for (let t = 0.96; t > 0.08; t -= 0.062) {
+    const [x, y] = at(t), k = L * 0.3 * Math.sin(Math.min(1, (1 - t) * 1.5 + 0.12) * 1.5), rot = -25 * t;
+    for (const m of [1, -1]) s += `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(rot + m * 58)})">${path(`M0 0Q${n(k * 0.5)} ${n(-k * 0.16)} ${n(k)} 0Q${n(k * 0.5)} ${n(k * 0.16)} 0 0Z`, m > 0 ? a : b, 1.3)}</g>`;
+  }
+  const [ex, ey] = at(1);
+  return s + path(`M0 0Q${n(L * 0.5)} 0 ${n(ex)} ${n(ey)}`, 'none', 3) + path(`M0 0Q${n(L * 0.5)} 0 ${n(ex)} ${n(ey)}`, 'none', 1.4, b);
+}
+
+// ---- Wooden architecture ----------------------------------------------
+const onion = (x, y, w, fill, line) =>
+  path(`M${n(x - w * 0.42)} ${n(y + w * 0.9)}V${n(y)}H${n(x + w * 0.42)}V${n(y + w * 0.9)}Z`, '#4a3b34', 1.8) +
+  path(`M${n(x - w * 0.5)} ${n(y)}C${n(x - w * 1.15)} ${n(y - w * 0.62)} ${n(x - w * 0.42)} ${n(y - w * 1.05)} ${n(x)} ${n(y - w * 1.85)}C${n(x + w * 0.42)} ${n(y - w * 1.05)} ${n(x + w * 1.15)} ${n(y - w * 0.62)} ${n(x + w * 0.5)} ${n(y)}Z`, fill, 2) +
+  path(`M${n(x - w * 0.6)} ${n(y - w * 0.4)}q${n(w * 0.6)} ${n(w * 0.3)} ${n(w * 1.2)} 0M${n(x - w * 0.42)} ${n(y - w * 0.8)}q${n(w * 0.42)} ${n(w * 0.22)} ${n(w * 0.84)} 0`, 'none', 1.2, line) +
+  path(`M${n(x)} ${n(y - w * 1.85)}V${n(y - w * 2.75)}M${n(x - w * 0.24)} ${n(y - w * 2.42)}H${n(x + w * 0.24)}M${n(x - w * 0.15)} ${n(y - w * 2.12)}L${n(x + w * 0.15)} ${n(y - w * 2.02)}`, 'none', 2.2, INK);
+
+const logs = (x, y, w, h, fill) => {
+  let d = '';
+  for (let yy = y - h + 9; yy < y; yy += 9) d += `M${n(x - w / 2)} ${n(yy)}H${n(x + w / 2)}`;
+  return `<rect x="${n(x - w / 2)}" y="${n(y - h)}" width="${n(w)}" height="${n(h)}" fill="${fill}" stroke="${INK}" stroke-width="2.4"/>` + path(d, 'none', 1.2);
+};
+const tent = (x, y, w, h, fill) => {
+  let d = '';
+  for (let t = 0.16; t < 1; t += 0.12) for (let q = -t; q < t - 0.02; q += 0.16) d += `M${n(x + q * w / 2)} ${n(y - h + h * t)}q${n(w * 0.04)} 8 ${n(w * 0.08)} 0`;
+  return path(`M${n(x)} ${n(y - h)}L${n(x + w / 2)} ${n(y)}H${n(x - w / 2)}Z`, fill, 2.4) + path(d, 'none', 1);
+};
+const lit = (x, y, w, h) =>
+  `<rect x="${n(x - w / 2 - 4)}" y="${n(y - h - 4)}" width="${n(w + 8)}" height="${n(h + 8)}" fill="#8a7a62" stroke="${INK}" stroke-width="1.6"/>` +
+  path(`M${n(x - w / 2 - 5)} ${n(y - h - 4)}L${n(x)} ${n(y - h - 15)}L${n(x + w / 2 + 5)} ${n(y - h - 4)}Z`, '#8a7a62', 1.6) +
+  `<rect x="${n(x - w / 2)}" y="${n(y - h)}" width="${n(w)}" height="${n(h)}" fill="#e9a94e" stroke="${INK}" stroke-width="1.6"/>` + path(`M${n(x)} ${n(y)}V${n(y - h)}M${n(x - w / 2)} ${n(y - h * 0.55)}H${n(x + w / 2)}`, 'none', 1.4);
+
+export function church(x, y, s) {
+  const wood = '#4d3c33', wood2 = '#5b473a', roof = '#38332f', dome = '#57636a', gold = '#a97d33';
+  let b = '';
+  // side chapels, stepped gables, then the tent tower
+  for (const m of [-1, 1]) {
+    b += logs(m * 118, 0, 92, 78, wood) + path(`M${m * 118 - 56} -78Q${m * 118 - 40} -118 ${m * 118} -142Q${m * 118 + 40} -118 ${m * 118 + 56} -78Z`, roof, 2.4) + onion(m * 118, -152, 26, dome, '#8b979a') + lit(m * 118, -20, 16, 26);
+  }
+  b += logs(0, 0, 150, 128, wood2) + path('M-88 -128Q-62 -176 0 -206Q62 -176 88 -128Z', roof, 2.6);
+  for (const m of [-1, 1]) b += onion(m * 56, -186, 21, dome, '#8b979a');
+  b += logs(0, -188, 76, 62, wood) + tent(0, -246, 104, 170, roof) + onion(0, -424, 30, gold, '#d9b56b') + lit(0, -30, 24, 40) + lit(-46, -44, 14, 24) + lit(46, -44, 14, 24) + lit(0, -206, 13, 22);
+  return g(x, y, 0, s, b);
+}
+
+export function izba(x, y, s) {
+  const b = logs(0, 0, 120, 62, '#46372f') + path('M-78 -56L0 -124L78 -56L70 -52L0 -110L-70 -52Z', '#6b5a48', 2.2) + path('M-62 -60L0 -110L62 -60Z', '#38302b', 2) +
+    path('M0 -124V-142M-8 -136L0 -146L8 -136', 'none', 3) + lit(-32, -16, 18, 24) + lit(6, -16, 18, 24) + lit(40, -16, 14, 24);
+  return g(x, y, 0, s, b);
+}
+
 export function plant({ x, y, h, lean = 0, type, r, tones, green, rnd, sw = 6, leafy = 1 }) {
   const hx = x + lean, hy = y - h;
   const cx = x + lean * 0.15 + (rnd() - 0.5) * h * 0.12, cy = y - h * 0.55;
@@ -179,7 +244,7 @@ export function fir(x, y, h, fill) {
 }
 
 export function firebird() {
-  const gold = '#eba936', red = '#d4452c', pink = '#f0b3a4', blue = '#2f4f9c', cream = '#f6e4c0';
+  const gold = '#c48a35', red = '#97301f', pink = '#b0694b', blue = '#33425c', cream = '#d9c193';
   let s = '';
   const tail = [];
   for (let i = 0; i < 11; i++) tail.push(i);
@@ -205,11 +270,11 @@ export function firebird() {
   s += path('M-104 -82C-96 -70 -82 -66 -70 -74', 'none', 2) + circ(-98, -66, 4, gold, 1.4) + circ(-86, -62, 4, gold, 1.4) + circ(-75, -65, 4, gold, 1.4);
   // wing: three rows of feathers
   const row = (k, x0, y0, len, w, f, a0, da) => { let o = ''; for (let i = k - 1; i >= 0; i--) o += g(x0 + i * 5, y0 + i * 5, a0 + i * da, 1, path(`M0 ${-w}C${n(len * 0.6)} ${-w * 1.2} ${len} ${-w * 0.5} ${len + 8} 0C${len} ${w * 0.6} ${n(len * 0.6)} ${w} 0 ${w}Z`, f[i % f.length], 2) + path(`M10 0H${n(len * 0.8)}`, 'none', 1.2)); return o; };
-  s += row(7, -46, -34, 150, 11, [blue, '#5673b8'], -26, 9) + row(6, -48, -34, 98, 11, [gold, '#ffd27a'], -22, 10) + row(5, -50, -34, 56, 10, [pink, cream], -16, 12);
+  s += row(7, -46, -34, 150, 11, [blue, '#52637c'], -26, 9) + row(6, -48, -34, 98, 11, [gold, '#dcae62'], -22, 10) + row(5, -50, -34, 56, 10, [pink, cream], -16, 12);
   s += path('M-66 -44C-52 -62 -28 -54 -24 -36C-22 -14 -40 4 -54 0C-68 -8 -74 -30 -66 -44Z', red, 2.4) + circ(-46, -28, 10, gold, 1.8);
   // head
   for (const [a, l, f] of [[-62, 46, gold], [-86, 54, blue], [-110, 46, gold]])
     s += g(-92, -126, a, 1, path(`M0 0H${l - 10}`, 'none', 2.4) + path(`M${l - 14} 0q12 -11 24 0q-12 11 -24 0Z`, f, 2));
-  s += path('M-114 -112L-146 -98L-112 -94Z', gold, 2.4) + path('M-140 -100L-112 -102', 'none', 1.4) + circ(-96, -110, 8, cream, 2) + `<circle cx="-98" cy="-110" r="3.6" fill="${INK}"/>`;
+  s += path('M-114 -112L-146 -98L-112 -94Z', gold, 2.4) + path('M-140 -100L-112 -102', 'none', 1.4) + path('M-108 -110Q-98 -119 -86 -109Q-97 -104 -108 -110Z', cream, 1.6) + `<circle cx="-98" cy="-110.500" r="3.4" fill="${INK}"/>`;
   return s;
 }

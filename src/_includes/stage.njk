@@ -1,0 +1,12 @@
+{# Hero and facts, together exactly one screen tall. #}
+<header class="stage">
+  <div class="stage-hero" data-squares><img src="{{ hero }}" alt="{{ heroAlt }}"{% if heroPos %} style="object-position:{{ heroPos }}"{% endif %}></div>
+  <div class="stage-facts">
+    <h1>{{ title }}</h1>
+    <dl>
+      <div><dt>Role</dt><dd>{{ role }}</dd></div>
+      <div><dt>Client category</dt><dd>{{ category }}</dd></div>
+      <div><dt>Project tasks</dt><dd>{{ tasks }}</dd></div>
+    </dl>
+  </div>
+</header>

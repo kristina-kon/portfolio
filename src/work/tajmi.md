@@ -3,6 +3,7 @@ title: Tajmi
 id: tajmi
 order: 2
 pageClass: case case-tajmi
+heroPos: 50% 55%
 description: Brand and content strategy for Tajmi, an e-commerce platform for artistic home decor objects.
 hero: /assets/photos/tajmi-hero.webp
 heroAlt: Ceramic and glass vessels on draped linen

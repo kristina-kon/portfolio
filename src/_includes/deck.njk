@@ -1,0 +1,42 @@
+---
+layout: base.njk
+section: work
+bare: true
+---
+{# The alternative case study: a story told in full-screen slides.
+   Each slide in the front matter names its layout:
+   scene  - full-bleed picture, one line of text
+   split  - picture beside text
+   cards  - text with a row of pictures
+   say    - one large sentence, picture optional
+   words  - two pictures and a list of words
+   ending - results #}
+<main id="main" class="deck" data-deck tabindex="0" aria-label="{{ title }} case study, slides">
+  <section class="slide slide-cover" data-name="{{ title }}">{% include "stage.njk" %}</section>
+  {% for s in slides %}
+  <section class="slide slide-{{ s.layout }}{% if s.dark %} is-dark{% endif %}{% if s.flip %} is-flip{% endif %}" data-name="{{ s.name }}">
+    {% if s.images %}<div class="slide-pics">{% for i in s.images %}<figure><img src="/assets/photos/{{ i.src }}" alt="{{ i.alt }}"{% if i.pos %} style="object-position:{{ i.pos }}"{% endif %}></figure>{% endfor %}</div>{% endif %}
+    <div class="slide-text">
+      {% if s.key %}<span class="slide-key">{% include "art/key-global.svg" %}</span>{% endif %}
+      <h2>{{ s.title }}</h2>
+      {% if s.text %}<p>{{ s.text }}</p>{% endif %}
+      {% if s.words %}<ul class="slide-words">{% for w in s.words %}<li>{{ w }}</li>{% endfor %}</ul>{% endif %}
+      {% if s.results %}<dl class="slide-results">{% for r in s.results %}<div><dt>{{ r.label }}</dt><dd>{{ r.figure }}</dd></div>{% endfor %}</dl>{% endif %}
+    </div>
+  </section>
+  {% endfor %}
+  {% set next = collections.cases | nextCase(page.url) %}
+  <section class="slide slide-end" data-name="Next project">
+    <a class="next project-{{ next.data.id }}" href="{{ next.url }}">
+      <span class="window"><img src="/assets/art/{{ next.data.id }}.svg" alt=""></span>
+      <span class="next-text"><span>Next project</span><strong>{{ next.data.title }}</strong></span>
+    </a>
+  </section>
+</main>
+<div class="deck-bar">
+  <button type="button" data-prev aria-label="Previous slide"><svg viewBox="0 0 32 16" aria-hidden="true"><path d="M31 8H2M9 1L2 8l7 7"/></svg></button>
+  <p><span data-count>1 / {{ slides.length + 2 }}</span> <span data-title aria-live="polite">{{ title }}</span></p>
+  {% if draft %}<p class="deck-draft">Placeholder<span> text</span></p>{% endif %}
+  <div class="deck-ticks" aria-hidden="true"><i data-tick></i></div>
+  <button type="button" data-next aria-label="Next slide"><svg viewBox="0 0 32 16" aria-hidden="true"><path d="M1 8h29M23 1l7 7-7 7"/></svg></button>
+</div>
