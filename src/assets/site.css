@@ -65,11 +65,13 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .into { position: fixed; z-index: 100; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
 
 /* ---- Subhero ---- */
-.intro { background: #5c468a0b; }
-.intro-in { display: flex; justify-content: center; align-items: center; gap: 40px; padding: 110px var(--gutter); }
-.intro img { width: min(380px, 30vw); height: auto; flex: none; }
-.intro h2 { font-weight: 300; font-size: clamp(1rem, 1.7vw, 1.5rem); text-transform: uppercase; margin-bottom: 0.7em; }
-.intro p { --s: min(2.45rem, 2.72vw); width: calc(var(--s) * 16.2); font-size: var(--s); font-weight: 200; line-height: 1.24; letter-spacing: -0.02em; text-wrap: wrap; }
+/* The ground is the portrait's own, so the photo has no edges. */
+.intro { background: #242424; color: #fff; }
+.intro-in { display: flex; justify-content: center; align-items: center; padding: 28px var(--gutter) 0; }
+.intro img { align-self: flex-end; width: min(560px, 38vw); height: auto; flex: none; margin-right: max(-46px, -3.2vw); }
+.intro .more:hover { color: inherit; text-decoration-thickness: 2px; }
+.intro h2 { font-weight: 600; font-size: clamp(1rem, 1.7vw, 1.5rem); text-transform: uppercase; margin-bottom: 0.7em; }
+.intro p { --s: min(2.45rem, 2.72vw); width: calc(var(--s) * 16.2); font-size: var(--s); font-weight: 300; line-height: 1.24; letter-spacing: -0.02em; text-wrap: wrap; }
 
 .more { display: inline-block; margin-top: 1.4em; padding: 4px 0; }
 .more:hover { color: var(--brick); }
@@ -443,8 +445,8 @@ section.slide-words h2 { font-size: clamp(2rem, 3.6vw, 3.4rem); }
 }
 @media (min-width: 701px) and (max-width: 1100px) and (orientation: portrait) { .float { width: calc(var(--mw) * 0.62); } }
 @media (max-width: 700px) {
-  .intro-in { flex-direction: column; align-items: flex-start; gap: 28px; padding-block: 64px; }
-  .intro img { width: 62vw; }
+  .intro-in { flex-direction: column-reverse; align-items: flex-start; padding-top: 64px; }
+  .intro img { align-self: center; width: min(100vw, 480px); margin: 8px 0 0; }
   .intro h2 { font-size: 1.1rem; }
   .intro p { --s: calc((100vw - 2 * var(--gutter)) / 16.2); }
   .work-grid { grid-template-columns: 1fr; }
