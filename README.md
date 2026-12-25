@@ -16,7 +16,7 @@ The doors stand under Kristina's story on the About page. Her key, with a K in i
 
 Keys come back on the home page, solid, each painted in one worn colour (`why me`).
 
-The name is set in Yeseva One, titles in Plus Jakarta Sans, text in Epilogue. "Привет!" uses Manrope, because Plus Jakarta Sans has no Russian letters.
+The name is set in Fraunces, titles in Plus Jakarta Sans, text in Epilogue. "Привет!" uses Manrope, because Plus Jakarta Sans has no Russian letters.
 
 ## Where to edit
 
@@ -46,18 +46,18 @@ The garden comes from the drawings Ramiro supplied, kept in `drawings/garden/`: 
 
 - `garden.mjs` prepares the scene. By comparing the two pictures it cuts out each object exactly as it stands, behind the ivy and flowers in front of it, so it can light up on its own. It also writes `src/_data/spots.json`, the place of each clickable thing; don't edit that file by hand. To replace a drawing, keep its file name; if an object moves, change its place in `PLACES`.
 - `door.mjs` draws the painted doors (an orange tree by moonlight, the moon shared by both leaves), the hinges and the plate for the key, in the manner of the garden drawings; `print.mjs` gives them night light and grain. The doors use the same `frame.svg` as the story above them. The earlier doors, with the firebird, are in `archive/ideas/door-firebird.mjs`.
-- `roundels.mjs` draws the four round ornaments of "why me" in pen and flat colour, after the watercolours Ramiro supplied: clover (global adapter), two lilies (bridge), maple seeds (creator), irises (hybrid). Each is half a drawing plus the same half turned round, so on hover it can turn half way and look the same. The maple seeds also stand beside a case's results.
+- `roundels.mjs` cuts the four watercolour roundels Ramiro supplied (`drawings/roundels.webp`) off their paper for "why me": clover (global adapter), two lilies (bridge), yellow pods (creator), the blue and orange flower (hybrid). The yellow one also stands beside a case's results. A redrawn set in pen and flat colour is in `archive/ideas/roundels-ink.mjs`.
 - `keys.mjs` draws the key to the garden, and `monogram.mjs` its scrollwork, enamel and K. `keys3d.js` casts it in worn gold with three.js; the build bundles it into `/js/keys3d.js`, and it loads only when the key comes near the screen. Without WebGL the flat key stays. The shapes of the four small keys once used in "why me" are still in `keys.mjs`.
 
 Earlier drawings are kept in `archive/illustrations/`: the project objects now replaced by photos, the first garden with the firebird, the third-round garden with sunflowers (`garden-round3.webp`), the fourth (`garden-round4.webp`), the fifth, at dusk (`garden-round5.webp`), the sixth (`garden-round6.webp`), the seventh, with the portrait bust (`garden-round7.webp`), and the eighth, the last one drawn by code (`garden-round8.webp`). `archive/photos/` keeps the first Tajmi pictures; the current ones come from tajmi.com. `archive/illustrations/cambrian-hero.webp` is the first Cambrian picture. `mockups/` holds ideas shown but not built. `archive/ideas/` keeps the keyhole markers and the key cursor.
 
 ## Before launch
 
-- Cambrian: replace the pictures with originals (they are cut from the 1920px slides), and check the rights to the research images.
+- Cambrian: the large pictures of the glass discs (`cambrian-spine`, `cambrian-discs`) are still cut from the 1920px slides; replace them with originals. Check the rights to the research images and to the roundels.
 - Write the fountain's side project in `src/_data/garden.json` (remove `todo`), and confirm the other five texts.
 - Add a photo for Yuma, and larger originals of the three object photos (they are 400px).
 - Review the two short intros under "what I offer". They replaced lorem ipsum and are drafts.
 - Replace the photos with originals. The portraits and Tajmi photos were cropped from the sketches at 1x. The Tajmi hero is already the good one.
 - Confirm usage rights for the Tajmi photos and for the Aeneis photos, which come from aeneis-paris.com.
 
-Fonts: Yeseva One, Plus Jakarta Sans, Epilogue and Manrope, all under the SIL Open Font License.
+Fonts: Fraunces, Plus Jakarta Sans, Epilogue and Manrope, all under the SIL Open Font License.

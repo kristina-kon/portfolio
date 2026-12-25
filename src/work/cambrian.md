@@ -13,7 +13,7 @@ sheets:
       - { src: cambrian-spine.webp, alt: "A spine of stacked glass discs in violet, blue, green and yellow on black", w: 769, h: 1080 }
     side:
       text: "Storytelling & concept: Kristina Kondrasheva. Graphic design: Embacy."
-      picture: { src: cambrian-agate.webp, alt: "A cut agate with rainbow layers", w: 196, h: 289 }
+      picture: { src: cambrian-agate.webp, alt: "A cut agate with rainbow layers", w: 392, h: 580 }
     close: "New forms of business opportunities, as it happened in the Cambrian era on Earth"
     notes:
       - label: Client & product
@@ -34,8 +34,8 @@ sheets:
     shape: pair
     say: ["Organisms learnt how to", "build a strong backbone"]
     pictures:
-      - { src: cambrian-mood-1.webp, alt: "Research board: organic patterns, an ammonite, pebbles, coral, a rainbow agate and a spiral chart", w: 838, h: 442 }
-      - { src: cambrian-mood-2.webp, alt: "Research board: beams of light, tree rings, spirals, mineral shapes and collaged stones", w: 843, h: 440 }
+      - { src: cambrian-mood-1.webp, alt: "Research board: organic patterns, an ammonite, pebbles, coral, a rainbow agate and a spiral chart", w: 1672, h: 880 }
+      - { src: cambrian-mood-2.webp, alt: "Research board: beams of light, tree rings, spirals, mineral shapes and collaged stones", w: 1682, h: 880 }
     notes:
       - label: The story
         text:
@@ -50,10 +50,10 @@ sheets:
     shape: four
     say: ["Evolve", "by layering"]
     pictures:
-      - { src: cambrian-logo.webp, alt: "The word cambrian in white over violet and green glass discs", w: 477, h: 269 }
-      - { src: cambrian-instagram.webp, alt: "Cambrian’s Instagram profile on a phone, lying on coloured glass", w: 477, h: 269 }
-      - { src: cambrian-posts.webp, alt: "Two Cambrian social media posts on a green ground", w: 477, h: 264 }
-      - { src: cambrian-phone.webp, alt: "Cambrian’s website on a phone: Modular Security Layer for Solana Ecosystem", w: 477, h: 268 }
+      - { src: cambrian-logo.webp, alt: "The word cambrian in white over violet and green glass discs", w: 952, h: 535 }
+      - { src: cambrian-instagram.webp, alt: "Cambrian’s Instagram profile on a phone, lying on coloured glass", w: 952, h: 536 }
+      - { src: cambrian-posts.webp, alt: "Two Cambrian social media posts on a green ground", w: 952, h: 530 }
+      - { src: cambrian-phone.webp, alt: "Cambrian’s website on a phone: Modular Security Layer for Solana Ecosystem", w: 952, h: 538 }
     notes:
       - label: The promise
         text:
@@ -67,9 +67,9 @@ sheets:
     shape: three
     say: ["The time of", "evolution is now"]
     pictures:
-      - { src: cambrian-web-1.webp, alt: "Cambrian’s website: The time of evolution is now, over an arc of coloured glass discs", w: 890, h: 551 }
-      - { src: cambrian-web-2.webp, alt: "How it works, in four steps", w: 495, h: 276 }
-      - { src: cambrian-web-3.webp, alt: "Get started, inside a ring of coloured glass discs", w: 633, h: 333 }
+      - { src: cambrian-web-1.webp, alt: "Cambrian’s website: The time of evolution is now, over an arc of coloured glass discs", w: 1784, h: 1106 }
+      - { src: cambrian-web-2.webp, alt: "How it works, in four steps", w: 994, h: 556 }
+      - { src: cambrian-web-3.webp, alt: "Get started, inside a ring of coloured glass discs", w: 1270, h: 670 }
     notes:
       - label: The website
         text:

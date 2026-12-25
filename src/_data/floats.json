@@ -11,6 +11,6 @@
     {"case": "aeneis", "src": "/assets/photos/aeneis-wall.webp", "x": 36.8, "y": 78, "w": 15.7, "r": "7/5", "depth": 0.6, "mx": -4, "my": 85, "mw": 36, "pos": "50% 45%", "alt": "Woman in black crouching against a pale wall, a silk scarf round her neck"},
     {"case": "tajmi", "src": "/assets/photos/tajmi-table.webp", "x": 25, "y": 52, "w": 13.4, "r": "8/5", "depth": 0.95, "mx": 38, "my": 59, "mw": 36, "pos": "50% 40%", "alt": "A laid table: eggs in a white bowl, blue cheese and bread on linen"},
     {"case": "cambrian", "src": "/assets/photos/float-cambrian-web.webp", "x": 86, "y": 45, "w": 11.5, "r": "8/5", "depth": 0.75, "mx": 62, "my": 59, "mw": 34, "pos": "50% 60%", "alt": "Cambrian’s website: The time of evolution is now, over an arc of coloured glass discs", "light": true},
-    {"case": "tajmi", "src": "/assets/photos/tajmi-mood-3.webp", "x": 62, "y": 50, "w": 8.4, "r": "3/4", "depth": 0.45, "mx": 36, "my": 28, "mw": 20, "pos": "50% 30%", "alt": "White ceramic cups and a jug in low light", "light": true}
+    {"case": "tajmi", "src": "/assets/photos/tajmi-mood-3.webp", "x": 39.5, "y": 14.5, "w": 8.4, "r": "3/4", "depth": 0.45, "mx": 36, "my": 28, "mw": 20, "pos": "50% 30%", "alt": "White ceramic cups and a jug in low light", "light": true}
   ]
 }

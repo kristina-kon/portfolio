@@ -17,7 +17,7 @@ if (want('door')) await (await print(sharp, door(), ...DOOR, [[900, 196, 620, '#
 if (want('rest')) {
 // Yuma still uses its drawing; the others were replaced by photos and are kept in archive/.
 fs.writeFileSync(OUT + 'yuma.svg', objects.yuma());
-for (const k of Object.keys(roundels)) await sharp(Buffer.from(roundel(k)), { density: 80 }).resize(560).webp({ quality: 86, alphaQuality: 90 }).toFile(OUT + `roundel-${k}.webp`);
+for (const k of roundels) await (await roundel(sharp, k)).webp({ quality: 90, alphaQuality: 95 }).toFile(OUT + `roundel-${k}.webp`);
 // The key, flat. site.js puts the solid one (scripts/keys3d.js) in its place.
 fs.writeFileSync(INC + 'key-main.svg', mainSvg());
 fs.writeFileSync(INC + 'key-close.svg', mainSvg(true));

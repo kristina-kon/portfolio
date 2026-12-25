@@ -12,9 +12,9 @@
   "devDependencies": {
     "@11ty/eleventy": "^3.2.0",
     "@fontsource-variable/epilogue": "^5.3.1",
+    "@fontsource-variable/fraunces": "^6.0.0",
     "@fontsource-variable/manrope": "^5.3.2",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
-    "@fontsource/yeseva-one": "^5.3.1",
     "esbuild": "^0.28.2",
     "sharp": "^0.35.6",
     "three": "^0.188.0"
