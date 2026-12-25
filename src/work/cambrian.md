@@ -8,9 +8,10 @@ pageClass: folio-page case-cambrian
 # picture, a second one over its foot, then notes and lists in small type.
 sheets:
   - kicker: Web3
+    cutout: true
     say: ["Cambrian,", "creative concept & storytelling", "for brand identity"]
     pictures:
-      - { src: cambrian-spine.webp, alt: "A spine of stacked glass discs in violet, blue, green and yellow on black", w: 769, h: 1080 }
+      - { src: cambrian-ring.webp, alt: "A ring of glass discs in blue, violet, green and yellow", w: 1415, h: 1544 }
     side:
       text: "Storytelling & concept: Kristina Kondrasheva. Graphic design: Embacy."
       picture: { src: cambrian-agate.webp, alt: "A cut agate with rainbow layers", w: 392, h: 580 }
@@ -67,9 +68,9 @@ sheets:
     shape: three
     say: ["The time of", "evolution is now"]
     pictures:
-      - { src: cambrian-web-1.webp, alt: "Cambrian’s website: The time of evolution is now, over an arc of coloured glass discs", w: 1784, h: 1106 }
-      - { src: cambrian-web-2.webp, alt: "How it works, in four steps", w: 994, h: 556 }
-      - { src: cambrian-web-3.webp, alt: "Get started, inside a ring of coloured glass discs", w: 1270, h: 670 }
+      - { src: cambrian-web-1.webp, alt: "Cambrian’s website: The time of evolution is now, over an arc of coloured glass discs", w: 1780, h: 1106 }
+      - { src: cambrian-web-2.webp, alt: "How it works, in four steps", w: 994, h: 644 }
+      - { src: cambrian-web-3.webp, alt: "Get started, inside a ring of coloured glass discs", w: 1358, h: 670 }
     notes:
       - label: The website
         text:

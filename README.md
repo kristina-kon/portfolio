@@ -38,7 +38,7 @@ The name is set in Fraunces, titles in Plus Jakarta Sans, text in Epilogue. "ÐŸÑ
 
 - `case.njk`, the default: one column of text. Used by Tajmi.
 - `deck.njk`: a story in full-screen slides. Used by Aeneis. Set `layout: deck.njk` and list the `slides` in the front matter; each has a `layout` of `scene`, `split`, `cards`, `say`, `words`, `lists` or `ending`. `draft: true` shows the "Placeholder text" label. Remove it when the copy is final.
-- `folio.njk`: a printed page, with big lines laid over the pictures (white where they cross one) and small notes in a narrow column. Used by Cambrian. Everything is in the front matter: a list of `sheets`, each with `say`, `pictures`, and if you like `side`, `close`, `notes`, `lists`, `traits` or `colours`. `shape` arranges the pictures: `tall` (default), `pair`, `three` or `four`.
+- `folio.njk`: a printed page, with big lines laid over the pictures (white where they cross one) and small notes in a narrow column. Used by Cambrian. Everything is in the front matter: a list of `sheets`, each with `say`, `pictures`, and if you like `side`, `close`, `notes`, `lists`, `traits` or `colours`. `cutout: true` is for a main picture without a background: it stands on the white page and the lines keep clear of it. `shape` arranges the pictures: `tall` (default), `pair`, `three` or `four`.
 
 ## Illustrations
 
@@ -53,7 +53,7 @@ Earlier drawings are kept in `archive/illustrations/`: the project objects now r
 
 ## Before launch
 
-- Cambrian: the large pictures of the glass discs (`cambrian-spine`, `cambrian-discs`) are still cut from the 1920px slides; replace them with originals. Check the rights to the research images and to the roundels.
+- Cambrian: two home hero pictures of the glass discs (`cambrian-spine`, `cambrian-discs`) are still cut from the 1920px slides; replace them with originals. Check the rights to the research images and to the roundels.
 - Write the fountain's side project in `src/_data/garden.json` (remove `todo`), and confirm the other five texts.
 - Add a photo for Yuma, and larger originals of the three object photos (they are 400px).
 - Review the two short intros under "what I offer". They replaced lorem ipsum and are drafts.

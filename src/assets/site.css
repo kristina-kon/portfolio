@@ -80,9 +80,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .why-item { display: grid; grid-template-columns: auto minmax(0, 400px); gap: clamp(20px, 2.4vw, 34px); align-items: center; justify-content: center; padding: 0 clamp(16px, 2vw, 30px); }
 .why-item:nth-child(even) { border-left: 1px solid var(--rule); }
 .why-item:nth-child(n + 3) { border-top: 1px solid var(--rule); }
-.why-art { width: clamp(136px, 12.4vw, 178px); height: auto; transition: rotate 1.4s cubic-bezier(0.3, 1.2, 0.5, 1); }
-/* The two halves answer each other: after half a turn it is nearly the same picture. */
-.why-item:hover .why-art { rotate: 180deg; }
+.why-art { width: 120px; height: 120px; }
 [data-key3d] svg, [data-key3d] canvas { display: block; width: 100%; height: 100%; }
 .why-item h3 { font-size: 1.25rem; margin-bottom: 0.5em; }
 .why-item p { font-size: 1.0625rem; line-height: 1.55; text-wrap: wrap; }
@@ -90,10 +88,11 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 /* ---- Projects ---- */
 .work { padding-top: 150px; scroll-margin-top: -50px; }
 .work-grid { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--rule); }
-.project { position: relative; padding: 80px clamp(22px, 2.8vw, 36px) 44px; }
+.project { position: relative; padding: 80px clamp(22px, 2.8vw, 36px); text-align: center; }
 .project + .project { border-left: 1px solid var(--rule); }
 /* Name and field stand on one line. */
-.project header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
+.project header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 12px; }
+.project .project-field { font-size: 1.4rem; letter-spacing: normal; }
 .project h3 { font-size: clamp(1.5rem, 2.1vw, 1.9rem); line-height: 1.25; letter-spacing: -0.02em; }
 .project .window { margin-top: 18px; aspect-ratio: 1; }
 .project .window img { width: 82%; }
@@ -127,9 +126,8 @@ a.project-link::after { content: ''; position: absolute; inset: 0; }
 .offer-grid > div { padding: 52px clamp(20px, 4vw, 52px); }
 .offer-grid > div + div { border-left: 1px solid var(--rule); }
 .offer h3 { font-size: 1.4rem; margin-bottom: 0.6em; }
-.run { margin-top: 28px; font-size: clamp(1.1rem, 1.55vw, 1.3rem); font-weight: 300; line-height: 1.8; }
-.run li { display: inline; }
-.run li:not(:last-child) { padding-right: 1.4em; background: url(art/diamond.svg) right 0.45em top 52% / 0.45em 0.45em no-repeat; }
+.run { display: grid; gap: 0.5em; margin-top: 32px; font-size: clamp(1.25rem, 1.9vw, 1.65rem); font-weight: 300; line-height: 1.35; }
+.run li { padding-left: 1.15em; background: url(art/diamond.svg) 0 0.46em / 0.42em 0.42em no-repeat; }
 
 /* ---- Footer ---- */
 .footer { position: relative; height: 172px; overflow: hidden; border-top: 1px solid var(--rule); }
@@ -301,6 +299,11 @@ figcaption { margin-top: 12px; text-align: center; font-size: 0.95rem; }
 .sheet-pics img { width: 100%; height: auto; }
 .sheet-tall figure { width: var(--col); margin: 0 auto; }
 .sheet-pics.is-wide { --col: 62%; margin-top: clamp(18px, 2vw, 30px); } /* this one carries words of its own */
+/* A picture without a ground stands on the paper, and the lines keep clear of it. */
+.sheet-tall:has(.is-cutout) { --col: 54%; }
+.sheet:has(.is-cutout) .sheet-say { color: inherit; mix-blend-mode: normal; }
+.sheet-pics.is-cutout { margin-top: clamp(20px, 2.6vw, 40px); }
+.sheet:has(.is-cutout) .sheet-close { margin-top: 0.7em; }
 .sheet-side { position: absolute; left: calc(50% + var(--col) / 2 + 20px); top: clamp(5rem, 8vw, 8rem); width: 196px; max-width: calc(50% - var(--col) / 2 - 20px); font-size: 0.9375rem; line-height: 1.45; }
 .sheet-side img { width: 130px; margin-top: 18px; }
 .sheet-close { width: 86%; margin: -2.05em 0 0 5%; font-size: clamp(1.8rem, 4.7vw, 4.4rem); text-align: left; }
@@ -321,7 +324,6 @@ figcaption { margin-top: 12px; text-align: center; font-size: 0.95rem; }
 .sheet-pair .sheet-pics, .sheet-three .sheet-pics, .sheet-four .sheet-pics { display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; }
 .sheet-pair figure:nth-child(1) { grid-column: 1 / 9; }
 .sheet-pair figure:nth-child(2) { grid-column: 6 / 13; }
-.sheet-three figure { overflow: hidden; border-radius: 26px; }
 .sheet-three figure:nth-child(1) { grid-column: 2 / 11; }
 .sheet-three figure:nth-child(2) { grid-column: 1 / 6; }
 .sheet-three figure:nth-child(3) { grid-column: 6 / 12; }
@@ -430,8 +432,8 @@ section.slide-words h2 { font-size: clamp(2rem, 3.6vw, 3.4rem); }
   .why-item { min-height: 0; padding-block: 24px; }
   .why-item:nth-child(even) { border-left: 0; }
   .why-item + .why-item { border-top: 1px solid var(--rule); }
-  .project { padding: 80px 18px 34px; }
-  .project header { flex-direction: column; }
+  .project { padding: 80px 18px; }
+  .project header { flex-direction: column; align-items: center; }
 }
 /* Upright screens get their own arrangement of the hero. */
 @media (max-width: 700px), (max-width: 1100px) and (orientation: portrait) {
@@ -446,8 +448,8 @@ section.slide-words h2 { font-size: clamp(2rem, 3.6vw, 3.4rem); }
   .intro h2 { font-size: 1.1rem; }
   .intro p { --s: calc((100vw - 2 * var(--gutter)) / 16.2); }
   .work-grid { grid-template-columns: 1fr; }
-  .project { padding: 80px 20px 34px; }
-  .project header { flex-direction: row; }
+  .project { padding: 80px 20px; }
+  .project header { flex-direction: row; align-items: baseline; }
   .project + .project { border-left: 0; border-top: 1px solid var(--rule); }
   .project .window { aspect-ratio: 5 / 4; }
   .project .window img { width: 66%; }
@@ -455,7 +457,7 @@ section.slide-words h2 { font-size: clamp(2rem, 3.6vw, 3.4rem); }
   .work { scroll-margin-top: -10px; }
   .offer { padding-block: 100px 80px; }
   .why-item { gap: 18px; justify-content: start; }
-  .why-art { width: 104px; }
+  .why-art { width: 96px; height: 96px; }
   .offer-grid { grid-template-columns: 1fr; }
   .offer-grid > div { padding: 36px 20px; }
   .offer-grid > div + div { border-left: 0; border-top: 1px solid var(--rule); }
@@ -483,7 +485,8 @@ section.slide-words h2 { font-size: clamp(2rem, 3.6vw, 3.4rem); }
 
   .folio { --col: 74%; }
   .sheet-say { font-size: 9.4vw; }
-  .sheet-tall .sheet-pics:not(.is-wide), .sheet-four .sheet-pics { margin-top: -9.2vw; }
+  .sheet-tall .sheet-pics:not(.is-wide, .is-cutout) { margin-top: -9.2vw; }
+  .sheet-four .sheet-pics { margin-top: 18px; }
   .sheet-side { position: static; display: flex; align-items: flex-end; gap: 16px; width: auto; max-width: none; margin-top: 18px; }
   .sheet-side img { width: 84px; order: -1; margin: 0; }
   .sheet-close { width: 100%; margin: 48px 0 0; font-size: 8.4vw; }

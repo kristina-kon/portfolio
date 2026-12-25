@@ -11,7 +11,7 @@ section: work
     <p class="sheet-kicker">{{ s.kicker }}</p>
     {% set tag = 'h1' if loop.first else 'h2' %}
     <{{ tag }} class="sheet-say">{% for l in s.say %}<span>{{ l }}</span> {% endfor %}</{{ tag }}>
-    <div class="sheet-pics">
+    <div class="sheet-pics{% if s.cutout %} is-cutout{% endif %}">
       {% set first = loop.first %}
       {% for p in s.pictures %}<figure>{{ picture(p, first) }}</figure>{% endfor %}
       {% if s.side %}<div class="sheet-side"><p>{{ s.side.text }}</p>{{ picture(s.side.picture, first) }}</div>{% endif %}

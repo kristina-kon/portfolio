@@ -181,9 +181,10 @@ addEventListener('pageshow', (e) => {
       const full = { left: 0, top: 0, width: innerWidth, height: innerHeight }, place = goal.getBoundingClientRect();
       const move = { duration: 1000, easing: SWIFT, fill: 'both' };
       veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, delay: 700, fill: 'both' });
-      await big.animate([box(full), box(place)], move).finished;
+      const limit = (ms) => new Promise((ok) => setTimeout(ok, ms));
+      await Promise.race([big.animate([box(full), box(place)], move).finished, limit(1700)]);
       // Landed: the page's own picture is underneath, with whatever stands on it.
-      await big.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, fill: 'both' }).finished;
+      await Promise.race([big.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, fill: 'both' }).finished, limit(700)]);
       big.remove(); veil.remove();
     });
   }
@@ -426,6 +427,7 @@ if (deck) {
 // the words, cut to the picture's edges.
 for (const say of document.querySelectorAll('.sheet-tall .sheet-say, .sheet-four .sheet-say')) {
   const pic = say.parentElement.querySelector('figure');
+  if (pic.closest('.is-cutout')) continue;
   const light = document.createElement('span');
   light.className = 'say-light';
   light.ariaHidden = 'true';
