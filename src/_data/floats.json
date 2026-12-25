@@ -1,16 +1,16 @@
 {
-  "about": "Floating images in the home hero, in % of the hero; m* values are for phones. depth 0 is far, 1 is near: it sets the orbit on arrival and how far an image drifts afterwards. Keep dark images clear of the name, which is dark too.",
+  "about": "Floating images in the home hero. Every one comes from a case and opens it; case is the id of that case. Positions in % of the hero; m* values are for phones. depth 0 is far, 1 is near: it sets the orbit on arrival and how far an image drifts afterwards. Keep dark images clear of the name, which is dark too.",
   "items": [
-    {"src": "/assets/photos/float-mimosa-black.webp", "x": 19.4, "y": -3, "w": 13, "r": "3/4", "depth": 0.7, "mx": 2, "my": -2, "mw": 30},
-    {"src": "/assets/photos/aeneis-como.webp", "x": 70.1, "y": -2, "w": 5.2, "r": "5/6", "depth": 0.4, "mx": 80, "my": 12, "mw": 14},
-    {"src": "/assets/photos/tajmi-mood-2.webp", "x": 55.5, "y": 9, "w": 7.9, "r": "3/4", "depth": 1, "mx": 40, "my": 9, "mw": 20},
-    {"src": "/assets/photos/aeneis-front.webp", "x": 76.5, "y": 5, "w": 14.6, "r": "3/4", "depth": 0.55, "mx": 64, "my": 21, "mw": 34},
-    {"src": "/assets/photos/tajmi-mood-1.webp", "x": 7, "y": 63, "w": 9.4, "r": "3/4", "depth": 0.9, "mx": 5, "my": 61, "mw": 24},
-    {"src": "/assets/photos/aeneis-sepia.webp", "x": 19.4, "y": 79, "w": 5.2, "r": "3/4", "depth": 0.5, "mx": 33, "my": 72, "mw": 14},
-    {"src": "/assets/art/garden.webp", "x": 4.5, "y": 15, "w": 9.6, "r": "3/4", "depth": 0.8, "mx": 5, "my": 22, "mw": 24, "pos": "50% 34%", "size": 2.3},
-    {"src": "/assets/photos/aeneis-wall.webp", "x": 36.8, "y": 78, "w": 15.7, "r": "7/5", "depth": 0.6, "mx": -4, "my": 85, "mw": 36},
-    {"src": "/assets/photos/tajmi-table.webp", "x": 25, "y": 52, "w": 13.4, "r": "8/5", "depth": 0.95, "mx": 38, "my": 57, "mw": 36},
-    {"src": "/assets/photos/aeneis-azzurro.webp", "x": 87, "y": 49, "w": 8.4, "r": "3/4", "depth": 0.75, "mx": 68, "my": 57, "mw": 26},
-    {"src": "/assets/photos/tajmi-mood-3.webp", "x": 62, "y": 50, "w": 8.4, "r": "3/4", "depth": 0.45, "mx": 36, "my": 28, "mw": 20}
+    {"case": "aeneis", "src": "/assets/photos/float-mimosa-black.webp", "x": 19.4, "y": -3, "w": 13, "r": "3/4", "depth": 0.7, "mx": 2, "my": -2, "mw": 30},
+    {"case": "aeneis", "src": "/assets/photos/aeneis-como.webp", "x": 70.1, "y": -2, "w": 5.2, "r": "5/6", "depth": 0.4, "mx": 80, "my": 12, "mw": 14},
+    {"case": "tajmi", "src": "/assets/photos/tajmi-mood-2.webp", "x": 55.5, "y": 9, "w": 7.9, "r": "3/4", "depth": 1, "mx": 40, "my": 9, "mw": 20},
+    {"case": "aeneis", "src": "/assets/photos/aeneis-front.webp", "x": 76.5, "y": 5, "w": 14.6, "r": "3/4", "depth": 0.55, "mx": 64, "my": 21, "mw": 34},
+    {"case": "tajmi", "src": "/assets/photos/tajmi-mood-1.webp", "x": 7, "y": 63, "w": 9.4, "r": "3/4", "depth": 0.9, "mx": 5, "my": 61, "mw": 24},
+    {"case": "cambrian", "src": "/assets/photos/cambrian-agate.webp", "x": 19.4, "y": 79, "w": 5.2, "r": "3/4", "depth": 0.5, "mx": 33, "my": 72, "mw": 14},
+    {"case": "cambrian", "src": "/assets/photos/cambrian-spine.webp", "x": 4.5, "y": 9, "w": 9.6, "r": "3/4", "depth": 0.8, "mx": 5, "my": 20, "mw": 24},
+    {"case": "aeneis", "src": "/assets/photos/aeneis-wall.webp", "x": 36.8, "y": 78, "w": 15.7, "r": "7/5", "depth": 0.6, "mx": -4, "my": 85, "mw": 36},
+    {"case": "tajmi", "src": "/assets/photos/tajmi-table.webp", "x": 25, "y": 52, "w": 13.4, "r": "8/5", "depth": 0.95, "mx": 38, "my": 59, "mw": 36},
+    {"case": "cambrian", "src": "/assets/photos/float-cambrian-web.webp", "x": 86, "y": 45, "w": 11.5, "r": "8/5", "depth": 0.75, "mx": 62, "my": 59, "mw": 34},
+    {"case": "tajmi", "src": "/assets/photos/tajmi-mood-3.webp", "x": 62, "y": 50, "w": 8.4, "r": "3/4", "depth": 0.45, "mx": 36, "my": 28, "mw": 20}
   ]
 }

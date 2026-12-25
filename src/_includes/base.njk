@@ -10,6 +10,12 @@
 <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
 <script>document.documentElement.classList.add('js')</script>
+{% if section == 'work' %}<script>
+// Arriving from an image that has just grown to the whole screen: put it back
+// up before the first paint. site.js then turns it into the page.
+{ const from = sessionStorage.getItem('into'); sessionStorage.removeItem('into');
+  if (from && from.split(' ')[0] === location.pathname) { const i = new Image(); i.className = 'into'; i.decoding = 'sync'; i.alt = ''; i.src = from.split(' ')[1]; document.documentElement.append(i); } }
+</script>{% endif %}
 </head>
 <body class="{{ pageClass }}">
 <nav class="nav{% if navLight %} is-light{% endif %}" aria-label="Main" data-nav>

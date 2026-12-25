@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import sharp from 'sharp';
 import { print } from './print.mjs';
-import { door, DOOR, rail, hinge, plate } from './door.mjs';
+import { door, DOOR, hinge, plate } from './door.mjs';
 import { heads, keySvg, mainSvg } from './keys.mjs';
 import { objects, frame, initial } from './objects.mjs';
 
@@ -12,7 +12,7 @@ fs.mkdirSync(INC, { recursive: true });
 
 // The garden has its own script, garden.mjs. Two separate parts, so they can be drawn at the same time.
 const part = process.argv[2] || 'all', want = (p) => part === 'all' || part === p;
-if (want('door')) await (await print(sharp, door(), ...DOOR, [[450, 480, 520, '#e8c890', 0.16]])).webp({ quality: 78 }).toFile(OUT + 'door.webp');
+if (want('door')) await (await print(sharp, door(), ...DOOR, [[900, 196, 620, '#e8d8a0', 0.2]])).webp({ quality: 78 }).toFile(OUT + 'door.webp');
 if (want('rest')) {
 // Yuma still uses its drawing; the others were replaced by photos and are kept in archive/.
 fs.writeFileSync(OUT + 'yuma.svg', objects.yuma());
@@ -20,7 +20,6 @@ fs.writeFileSync(OUT + 'yuma.svg', objects.yuma());
 for (const k of Object.keys(heads)) fs.writeFileSync(INC + 'key-' + k + '.svg', keySvg(k));
 fs.writeFileSync(INC + 'key-main.svg', mainSvg());
 fs.writeFileSync(INC + 'key-close.svg', mainSvg(true));
-fs.writeFileSync(OUT + 'rail.svg', rail('#a63a26', '#e0b060', '#26363a'));
 fs.writeFileSync(OUT + 'hinge.svg', hinge());
 fs.writeFileSync(OUT + 'plate.svg', plate());
 fs.writeFileSync(OUT + 'frame.svg', frame('#6f2219', '#e9dfc9', '#b98a3c'));

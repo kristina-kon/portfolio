@@ -133,6 +133,64 @@ if (floats) {
   }
 }
 
+// ---- From an image into its case -----------------------------------------
+// The clicked image grows until it is the screen; the case opens with the same
+// image already up (see base.njk), which then settles into the case's own.
+const SWIFT = 'cubic-bezier(0.7, 0, 0.15, 1)';
+const box = (r) => ({ left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+for (const link of document.querySelectorAll('[data-into]')) {
+  // Fetch the case while the pointer is still on its way.
+  link.addEventListener('pointerenter', () => {
+    if ($(`link[rel=prefetch][href="${link.pathname}"]`)) return;
+    document.head.append(Object.assign(document.createElement('link'), { rel: 'prefetch', href: link.pathname }));
+  });
+  link.addEventListener('click', async (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || still.matches) return;
+    e.preventDefault();
+    if ($('.into')) return;
+    const img = $('img', link), big = img.cloneNode();
+    big.className = 'into';
+    big.removeAttribute('style');
+    document.body.append(big);
+    link.closest('.hero')?.classList.add('is-leaving');
+    await big.animate([box(link.getBoundingClientRect()), box({ left: 0, top: 0, width: innerWidth, height: innerHeight })], { duration: 850, easing: SWIFT, fill: 'both' }).finished;
+    try { sessionStorage.setItem('into', `${link.pathname} ${img.getAttribute('src')}`); } catch { /* the case simply opens */ }
+    location.href = link.href;
+  });
+}
+// Coming back with the back button finds the page as it was left: tidy it.
+addEventListener('pageshow', (e) => {
+  if (!e.persisted) return;
+  $('.into')?.remove();
+  $('.is-leaving')?.classList.remove('is-leaving');
+});
+{
+  const big = $('html > .into'), goal = $('.stage-hero > img, .sheet-pics img');
+  if (big && (!goal || still.matches)) big.remove();
+  else if (big) {
+    const paper = getComputedStyle(document.body).backgroundColor;
+    // Everything but the picture waits behind plain paper.
+    const veil = document.createElement('div');
+    veil.className = 'into';
+    veil.style.cssText = `z-index:99;background:${paper === 'rgba(0, 0, 0, 0)' ? '#fff' : paper}`;
+    document.documentElement.append(veil);
+    const ready = Promise.race([Promise.all([goal.decode(), document.fonts.ready]), new Promise((ok) => setTimeout(ok, 1500))]).catch(() => {});
+    ready.then(async () => {
+      const same = goal.getAttribute('src') === big.getAttribute('src');
+      const full = { left: 0, top: 0, width: innerWidth, height: innerHeight }, place = goal.getBoundingClientRect();
+      const move = { duration: 1000, easing: SWIFT, fill: 'both' };
+      // If the case opens with another picture, that one comes through on the way.
+      const next = same ? null : Object.assign(goal.cloneNode(), { className: 'into', alt: '' });
+      if (next) { next.style.objectPosition = getComputedStyle(goal).objectPosition; next.style.zIndex = 101; document.documentElement.append(next); next.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: 120, easing: 'ease-in-out', fill: 'both' }); next.animate([box(full), box(place)], move); }
+      veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, delay: 700, fill: 'both' });
+      await big.animate([box(full), box(place)], move).finished;
+      // Landed: the page's own picture is underneath, with whatever stands on it.
+      await Promise.all([big, next].map((el) => el?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, fill: 'both' }).finished));
+      for (const el of [big, veil, next]) el?.remove();
+    });
+  }
+}
+
 // ---- About: painted doors, and the garden behind them --------------------
 const gate = $('[data-gate]');
 if (gate) {

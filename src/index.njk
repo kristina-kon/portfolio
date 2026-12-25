@@ -4,8 +4,11 @@ pageClass: home
 section: home
 ---
 <header class="hero" id="top" data-floats>
-  {% for f in floats.items %}
-  <div class="float" data-depth="{{ f.depth }}" style="--x:{{ f.x }}%;--y:{{ f.y }}%;--w:{{ f.w }}%;--mx:{{ f.mx }}%;--my:{{ f.my }}%;--mw:{{ f.mw }}%;aspect-ratio:{{ f.r }}"><img src="{{ f.src }}" alt=""{% if f.pos %} style="object-position:{{ f.pos }};transform:scale({{ f.size }});transform-origin:{{ f.pos }}"{% endif %}></div>
+  {% set seen = "" %}
+  {% for f in floats.items %}{% for c in collections.cases %}{% if c.data.id == f.case %}
+  {# Several images lead to one case; the keyboard and screen readers get one link for each. #}
+  <a class="float" href="{{ c.url }}" data-into aria-label="{{ c.data.title }} case study"{% if f.case in seen %} tabindex="-1" aria-hidden="true"{% endif %} data-depth="{{ f.depth }}" style="--x:{{ f.x }}%;--y:{{ f.y }}%;--w:{{ f.w }}%;--mx:{{ f.mx }}%;--my:{{ f.my }}%;--mw:{{ f.mw }}%;aspect-ratio:{{ f.r }}"><img src="{{ f.src }}" alt=""><span>{{ c.data.title }}</span></a>
+  {% set seen = seen + f.case + " " %}{% endif %}{% endfor %}
   {% endfor %}
   <h1 class="hero-name">{{ site.name }}</h1>
   <p class="hero-role">Brand strategist &<br>Creative curator</p>

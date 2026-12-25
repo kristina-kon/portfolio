@@ -58,7 +58,13 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .hero-role { position: absolute; z-index: 200; pointer-events: none; right: 9%; bottom: 11%; text-align: right; font: 200 clamp(1.8rem, 4.5vw, 4.6rem)/1.24 var(--title); letter-spacing: -0.01em; }
 .float { position: absolute; left: var(--x); top: var(--y); width: var(--w); overflow: hidden; will-change: transform; }
 .js .float { opacity: 0; }
-.float img { width: 100%; height: 100%; object-fit: cover; }
+.float img { width: 100%; height: 100%; object-fit: cover; transition: scale 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.float span { position: absolute; left: 0; bottom: 0; padding: 3px 10px; background: #fff; color: var(--ink); font-size: 0.875rem; font-weight: 400; translate: 0 101%; transition: translate 0.3s; }
+.float:hover img, .float:focus-visible img { scale: 1.06; }
+.float:hover span, .float:focus-visible span { translate: 0; }
+.hero.is-leaving > * { transition: opacity 0.35s; opacity: 0 !important; }
+/* The image that was clicked, on its way to being the case. */
+.into { position: fixed; z-index: 100; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
 
 /* ---- Subhero ---- */
 .intro { background: #5c468a0b; }
@@ -70,19 +76,19 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .more { display: inline-block; margin-top: 1.4em; padding: 4px 0; }
 .more:hover { color: var(--brick); }
 
-/* ---- Why me: the grid is 600px tall ---- */
+/* ---- Why me ---- */
 .why { padding-top: 120px; }
-.why-grid { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 300px 300px; border: 1px solid var(--rule); }
+.why-grid { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 236px 236px; border: 1px solid var(--rule); }
 .why-item { display: grid; grid-template-columns: auto minmax(0, 400px); gap: clamp(20px, 2.4vw, 34px); align-items: center; justify-content: center; padding: 0 clamp(16px, 2vw, 30px); }
 .why-item:nth-child(even) { border-left: 1px solid var(--rule); }
 .why-item:nth-child(n + 3) { border-top: 1px solid var(--rule); }
-.why-key { width: 126px; height: 245px; color: #6e4c22; }
+.why-key { width: 88px; height: 170px; color: #6e4c22; }
 .why-item:nth-child(1) .why-key { color: #7b7f86; }
 .why-item:nth-child(2) .why-key { color: #a4512d; }
 .why-item:nth-child(4) .why-key { color: #3f4046; }
 [data-key3d] svg, [data-key3d] canvas { display: block; width: 100%; height: 100%; }
 .why-item h3 { font-size: 1.25rem; margin-bottom: 0.5em; }
-.why-item p { font-size: 1.0625rem; line-height: 1.55; }
+.why-item p { font-size: 1.0625rem; line-height: 1.55; text-wrap: wrap; }
 
 /* ---- Projects ---- */
 .work { padding-top: 150px; scroll-margin-top: -50px; }
@@ -175,12 +181,16 @@ a.project-link::after { content: ''; position: absolute; inset: 0; }
 .js .doors { display: block; }
 .door { position: absolute; inset: 0 50% 0 0; transform-origin: 0 50%; backface-visibility: hidden; transition: transform 1.3s cubic-bezier(0.6, 0, 0.25, 1), filter 1.3s; }
 .door + .door { inset: 0 0 0 50%; transform-origin: 100% 50%; }
-.door::before { content: ''; position: absolute; inset: 0; background: url(art/door.webp) 50% 12% / cover; }
-.door::after { content: ''; position: absolute; inset: 0; border: clamp(16px, 2.3cqw, 28px) solid; border-image: url(art/rail.svg) 48 / 1 round; box-shadow: inset 0 0 0 2px #1b181b; }
-.door i { position: absolute; z-index: 1; left: 0; top: 13%; width: 37%; aspect-ratio: 300 / 106; background: url(art/hinge.svg) 0 0 / 100% 100%; }
-.door i + i { top: auto; bottom: 13%; }
-.door + .door i { left: auto; right: 0; }
+.door::before { content: ''; position: absolute; inset: var(--f) 0 var(--f) var(--f); background: url(art/door.webp) 100% 22% / cover; }
+/* The frame of the story above goes on round the pair; where the leaves meet
+   there is only a thin moulding. */
+.door::after { content: ''; position: absolute; inset: 0; border: var(--f) solid; border-right-width: 0; border-image: url(art/frame.svg) 48 / var(--f) 0 var(--f) var(--f) round; background: linear-gradient(to left, #0c1114 1.5px, #b98a3c 1.5px 4px, #6f2219 4px 10px, #0c1114 10px 11.5px, transparent 11.5px) padding-box; }
+.door + .door::after { scale: -1 1; }
+.door i { position: absolute; z-index: 1; left: var(--f); top: 15%; width: clamp(54px, 9cqw, 104px); aspect-ratio: 210 / 96; background: url(art/hinge.svg) 0 0 / 100% 100%; }
+.door i + i { top: auto; bottom: 15%; }
+.door + .door i { left: auto; right: var(--f); }
 .door + .door i, .door + .door::before { scale: -1 1; }
+.door + .door::before { inset: var(--f) var(--f) var(--f) 0; }
 .gate:not(.is-full):has(.gate-key:hover) .door { transform: rotateY(9deg); transition-duration: 0.7s; }
 .gate:not(.is-full):has(.gate-key:hover) .door + .door { transform: rotateY(-9deg); }
 .is-ajar .door { transform: rotateY(112deg); filter: brightness(0.35); }
@@ -421,7 +431,7 @@ section.slide-words h2 { font-size: clamp(2rem, 3.6vw, 3.4rem); }
   .index-row { grid-template-columns: 96px minmax(0, 1fr) 110px 168px; padding: 18px 22px; }
   .index-row h2 { font-size: 2.6rem; }
   .why-grid { grid-template-columns: 1fr; grid-template-rows: none; }
-  .why-item { min-height: 190px; padding-block: 24px; }
+  .why-item { min-height: 0; padding-block: 24px; }
   .why-item:nth-child(even) { border-left: 0; }
   .why-item + .why-item { border-top: 1px solid var(--rule); }
   .project { padding: 80px 18px 34px; }
@@ -433,6 +443,7 @@ section.slide-words h2 { font-size: clamp(2rem, 3.6vw, 3.4rem); }
   .hero-name { font-size: 24vw; line-height: 0.88; white-space: normal; }
   .hero-role { right: 20px; bottom: 5%; }
 }
+@media (min-width: 701px) and (max-width: 1100px) and (orientation: portrait) { .float { width: calc(var(--mw) * 0.62); } }
 @media (max-width: 700px) {
   .intro-in { flex-direction: column; align-items: flex-start; gap: 28px; padding-block: 64px; }
   .intro img { width: 62vw; }
@@ -448,7 +459,7 @@ section.slide-words h2 { font-size: clamp(2rem, 3.6vw, 3.4rem); }
   .work { scroll-margin-top: -10px; }
   .offer { padding-block: 100px 80px; }
   .why-item { gap: 18px; justify-content: start; }
-  .why-key { width: 98px; height: 190px; }
+  .why-key { width: 72px; height: 140px; }
   .offer-grid { grid-template-columns: 1fr; }
   .offer-grid > div { padding: 36px 20px; }
   .offer-grid > div + div { border-left: 0; border-top: 1px solid var(--rule); }

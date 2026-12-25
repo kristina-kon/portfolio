@@ -1,5 +1,5 @@
 import { n, pol } from './lib.mjs';
-import { STROKES, trace, width } from './monogram.mjs';
+import { BEADS, ENAMEL, K, STROKES, trace, width } from './monogram.mjs';
 
 // ---- Keys: solid silhouettes in currentColor --------------------------
 const solid = (d, extra = '') => `<path d="${d}" ${extra}/>`;
@@ -24,27 +24,21 @@ export const heads = {
     const wire = ring(x, y, r, 6) + ring(x, y, r * 0.42, 4.5, r) + [-0.5, 0, 0.5].map((k) => { const w = r * Math.sqrt(1 - k * k); return line(`M${n(x - w)} ${n(y + k * r)}Q${x} ${n(y + k * r + 12)} ${n(x + w)} ${n(y + k * r)}`, 4.5); }).join('');
     return `<g data-globe="" transform="rotate(${tilt} ${x} ${y})">${wire}</g>` + line('M' + arm.map((p) => p.map(n).join(' ')).join('L'), 8) + [tilt - 90, tilt + 90].map((a) => dot(...at(x, y, r + 7.5, a), 8)).join('') + line(`M${x} ${y + r + 15}V180`, 9);
   },
-  // Bridge between creativity and technology: one bank grows leaves, the other is a circuit
+  // Bridge between creativity and technology: one gesture in two languages, a
+  // free curl and a square one, with a span from the one to the other
   bridge() {
-    const X = 76, Y = 92, R = 70; let s = line(`M${X} ${Y + R}A${R} ${R} 0 0 1 ${X} ${Y - R}`, 6.5) + line(`M${X} ${Y + R}L${X + 34} ${Y + R}L${X + R} ${Y + 36}V${Y - 36}L${X + 36} ${Y - R}H${X}`, 6.5);
-    for (const a of [112, 138, 164, 190, 216, 242]) for (const [r, turn, k] of [[R - 1, -34, 1], [R + 1, 22, 0.9]]) {
-      const [x, y] = at(X, Y, r, a); if (r < R && a > 150 && a < 205) continue;
-      s += `<g transform="translate(${n(x)} ${n(y)}) rotate(${a + 90 + (r < R ? 145 : turn)}) scale(${k})">${solid('M0 0C5 -10 16 -11 27 -3C18 6 7 8 0 0Z')}</g>`;
-    }
-    for (const [x, y, u, v] of [[X + 53, Y - 54, 68, -69], [X + R, Y - 18, 88, -18], [X + R, Y + 22, 88, 22], [X + 53, Y + 54, 68, 69]]) s += line(`M${x} ${y}L${X + u} ${Y + v}`, 5) + dot(X + u, Y + v, 7);
-    const deck = Y + 22, top = Y - 32, cable = `M${X - R} ${deck - 6}Q${X - 46} ${deck - 14} ${X - 36} ${top}Q${X} ${deck + 6} ${X + 36} ${top}Q${X + 46} ${deck - 14} ${X + R} ${deck - 6}`;
-    s += line(cable, 4) + solid(`M${X - R} ${deck - 4}H${X + R}V${deck + 5}H${X - R}Z`);
-    for (const m of [-1, 1]) s += solid(`M${X + m * 36 - 5} ${top - 6}h10v${deck - top + 32}h-10z`);
-    for (const [x, y] of [[-22, -8], [-8, 1], [8, 1], [22, -8]]) s += line(`M${X + x} ${Y + y - 1}V${deck}`, 3);
-    return s + line(`M${X} ${Y + R}Q80 ${Y + R} 80 180`, 8);
+    const free = Array.from({ length: 60 }, (_, i) => { const t = i / 59, a = 90 + t * 610, r = 41 - 31 * t ** 0.9; return at(40, 84, r, a).map(n).join(' '); });
+    return line(`M80 180V158C80 138 62 126 40 125L${free.join('L')}`, 7)
+      + line('M80 160L98 125L158 125L158 44L88 44L88 107L141 107L141 61L105 61L105 90L122 90L122 78', 7)
+      + line('M38 54C40 6 116 -4 122 44', 6) + dot(122, 76, 8) + dot(80, 158, 8.5)
+      + `<g transform="translate(48 86) rotate(-38)">${solid('M-13 0C-6 -10 6 -10 14 0C6 10 -6 10 -13 0Z')}</g>`;
   },
-  // Creator of strategies that work: the knight, inside a working wheel
+  // Creator of strategies that work: a labyrinth, and the way to its heart
   works() {
-    const X = 80, Y = 88, N = 12, out = [];
-    for (let i = 0; i < N; i++) for (const [d, r] of [[-9.5, 65], [-6, 79], [6, 79], [9.5, 65]]) out.push(at(X, Y, r, (i * 360) / N + d - 90).map(n).join(' '));
-    const hole = Array.from({ length: 48 }, (_, i) => at(X, Y, 54, -i * 7.5).map(n).join(' '));
-    const knight = 'M52 128H112V118H106C109 94 107 66 88 52L84 38L74 49C62 52 53 64 46 80C43 87 47 93 54 93C61 92 65 86 75 86C73 98 60 104 60 118H52Z';
-    return solid(`M${out.join('L')}ZM${hole.join('L')}Z`, 'fill-rule="evenodd"') + `<g transform="translate(1 1)">${solid(knight)}</g>` + solid('M44 128H118V139H44Z') + line(`M${X} 150V180`, 9);
+    const X = 80, Y = 86, ringed = (r, gap, half, w) => { const p = Array.from({ length: 40 }, (_, i) => at(X, Y, r, gap + half + (i / 39) * (360 - 2 * half)).map(n).join(' ')); return line(`M${p.join('L')}`, w); };
+    const wall = (r, q, a) => { const [x, y] = at(X, Y, r, a), [u, v] = at(X, Y, q, a); return line(`M${n(x)} ${n(y)}L${n(u)} ${n(v)}`, 6); };
+    return ringed(73, -58, 13, 8) + ringed(51, 128, 18, 7) + ringed(29, -20, 34, 6.5)
+      + wall(73, 51, -36) + wall(73, 51, 90) + wall(51, 29, 160) + wall(51, 29, 20) + wall(51, 29, 262) + wall(29, 10, 160) + dot(X, Y, 12.5) + line(`M${X} ${Y + 73}V180`, 9);
   },
   // Hybrid expert: analytics, branding and management, linked into one
   hybrid() {
@@ -61,11 +55,12 @@ export const GLOBE = { x: 80, y: 84, r: 57, tilt: 23 };
 
 // ---- The main key, flat. It hangs, bow up. ------------------------------
 function mainKey(small = false) {
-  const X = 170, Y = 172, S = 102, k = small ? 1.6 : 1.06, sh = small ? 13 : 8.5, base = Y + 1.58 * S;
+  const X = 170, Y = 182, S = 100, k = small ? 1.7 : 1.06, sh = small ? 13 : 8.5, base = Y + 1.5 * S;
   let s = '';
-  // At the size of an icon the plait would clog: a plain ring stands in for it.
-  if (small) s += ring(X, Y, 1.5 * S, 21);
-  for (const [pts, w] of small ? STROKES.slice(2, 4) : STROKES) {
+  // At the size of an icon the scrolls would clog: a plain outline stands in for them.
+  const lobes = `M${ENAMEL.map(([x, y]) => `${n(X + x * S)} ${n(Y - y * S)}`).join('L')}Z`;
+  s += small ? line(lobes, 20) : `<path d="${lobes}" fill="#2c6a69"/>` + BEADS.map(([x, y, r]) => dot(X + x * S, Y - y * S, r * S)).join('');
+  for (const [pts, w] of small ? K : STROKES) {
     const line = trace(pts), l = [], r = [], far = [0];
     line.forEach((p, i) => { if (i) far.push(far[i - 1] + Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1])); });
     line.forEach(([x, y], i) => {

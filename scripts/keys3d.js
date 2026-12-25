@@ -8,7 +8,7 @@ import {
 } from 'three';
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 import { GLOBE } from './keys.mjs';
-import { STROKES, width } from './monogram.mjs';
+import { BEADS, ENAMEL, STROKES, width } from './monogram.mjs';
 import { mergeGeometries, toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const TAU = Math.PI * 2, still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -38,16 +38,17 @@ const cut = (shape, depth, bevel, x = 0, y = 0) => toCreasedNormals(new ExtrudeG
 const poly = (list, holes = []) => { const s = new Shape(list.map(([x, y]) => new Vector2(x, y))); s.holes = holes.map((h) => new Path(h.map(([x, y]) => new Vector2(x, y)))); return s; };
 
 // ---- The key to the garden ---------------------------------------------
-// A calligraphic K inside a plaited loop: the strokes of monogram.mjs, cast.
+// A calligraphic K on enamel, in a bow of scrollwork: monogram.mjs, cast.
 function mainKey() {
   const parts = STROKES.map(([pts, w]) => {
     const [a, b] = [pts[0], pts[pts.length - 1]], tube = vine(pts.map(([x, y, z = 0]) => V(x, y, z)), (t) => width(w, t), { steps: 260, sides: 14 });
     return join([tube, ...[[a, w[0]], [b, w[w.length - 1]]].map(([[x, y, z = 0], r]) => new SphereGeometry(r * 1.02, 16, 12).translate(x, y, z))]);
   });
+  for (const [x, y, r] of BEADS) parts.push(new SphereGeometry(r, 18, 14).translate(x, y, 0));
   // collar and shaft, turned
   parts.push(turned([[0, -1.44], [0.14, -1.46], [0.17, -1.54], [0.13, -1.62], [0.13, -1.76], [0.3, -1.82], [0.34, -1.89], [0.3, -1.96], [0.18, -2.02], [0.15, -2.16], [0.22, -2.21], [0.22, -2.28], [0.14, -2.34], [0.115, -2.6], [0.12, -4.0], [0.18, -4.05], [0.18, -4.12], [0.12, -4.17], [0.12, -5.1], [0.17, -5.16], [0.17, -5.26], [0.1, -5.34], [0, -5.36]]));
-  parts.push(cut(poly([[0.05, -4.26], [0.88, -4.26], [0.88, -4.54], [0.62, -4.54], [0.62, -4.66], [0.88, -4.66], [0.88, -4.98], [0.05, -4.98]]), 0.18, 0.035));
-  return [[join(parts), METAL.main]];
+  parts.push(cut(poly([[0.05, -4.26], [0.92, -4.26], [0.92, -4.5], [0.74, -4.5], [0.74, -4.42], [0.4, -4.42], [0.4, -4.82], [0.62, -4.82], [0.62, -4.68], [0.92, -4.68], [0.92, -5.0], [0.6, -5.0], [0.56, -4.94], [0.42, -4.94], [0.38, -5.0], [0.05, -5.0]]), 0.18, 0.035));
+  return [[join(parts), METAL.main], [cut(poly(ENAMEL), 0.07, 0.012), METAL.enamel]];
 }
 
 // ---- The four small keys, raised from their flat drawings ----------------
@@ -95,15 +96,15 @@ function smallKey(name, svg) {
 
 // ---- Metal ---------------------------------------------------------------
 // Old metal that has been carried for a lifetime: bright where hands rub it,
-// dark in the hollows, tarnished in clouds, scratched. [metal, tarnish, shine]
-const METAL = { main: ['#d9a544', '#4a2f12', 0.5], global: ['#a3a7ad', '#2f3238', 0.46], bridge: ['#a25230', '#3d1f15', 0.46], works: ['#6d4a27', '#2b2114', 0.46], hybrid: ['#4c4e54', '#19191c', 0.46] };
+// dark in the hollows, tarnished in clouds, scratched. [metal, tarnish, shine, how metallic]
+const METAL = { enamel: ['#1f666c', '#0c2c33', 0.42, 0.3], main: ['#d9a544', '#4a2f12', 0.5], global: ['#a3a7ad', '#2f3238', 0.46], bridge: ['#a25230', '#3d1f15', 0.46], works: ['#6d4a27', '#2b2114', 0.46], hybrid: ['#4c4e54', '#19191c', 0.46] };
 const NOISE = `
 varying vec3 vAt; varying vec3 vN0;
 float h3(vec3 p) { p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float n3(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f);
   return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y), mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }`;
-function worn([color, tarnish, shine]) {
-  const m = new MeshStandardMaterial({ color, metalness: 0.92, roughness: shine, envMapIntensity: 0.95 }), dark = new Color(tarnish);
+function worn([color, tarnish, shine, metalness = 0.92]) {
+  const m = new MeshStandardMaterial({ color, metalness, roughness: shine, envMapIntensity: 0.95 }), dark = new Color(tarnish);
   m.onBeforeCompile = (s) => {
     s.uniforms.dark = { value: dark };
     s.vertexShader = 'varying vec3 vAt; varying vec3 vN0;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position; vN0 = normal;');
@@ -121,7 +122,7 @@ function worn([color, tarnish, shine]) {
       float old = clamp(cloud * .62 + pit * .5, 0., .85);
       diffuseColor.rgb *= .9 + .2 * (dust - .5);
       diffuseColor.rgb = mix(diffuseColor.rgb, dark, old * (1. - mark * .5));`)
-      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = mix(metalnessFactor, .55, old);')
+      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = mix(metalnessFactor, metalnessFactor * .6, old);')
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + .3 * old + .14 * (fine - .5) - .1 * mark, .2, 1.);');
   };
   return m;
@@ -150,7 +151,7 @@ function mount(el) {
   const sun = new DirectionalLight('#fff0d5', main ? 2 : 1.75); sun.position.set(-3, 5, 6); scene.add(sun);
   for (const [geo, color] of main ? mainKey() : smallKey(name, svg.outerHTML)) key.add(new Mesh(geo, worn(color)));
   const pivot = new Group(); pivot.add(key); scene.add(pivot);
-  const [top, bottom] = main ? [1.78, -5.5] : [-0.1, -7.35];
+  const [top, bottom] = main ? [1.9, -5.45] : [-0.1, -7.35];
   key.position.y = -(top + bottom) / 2;
   const camera = new PerspectiveCamera(16, 1, 1, 100), tall = (top - bottom) * 1.06;
   camera.position.z = tall / 2 / Math.tan((8 * Math.PI) / 180);

@@ -28,7 +28,7 @@ The name is set in Yeseva One, titles in Plus Jakarta Sans, text in Epilogue. "Ð
 | Work page | `src/work.njk` |
 | About text | `src/about.njk` |
 | The six things in the garden and what they open | `src/_data/garden.json` |
-| Floating images on the home page | `src/_data/floats.json` |
+| Floating images on the home page, and the case each one opens | `src/_data/floats.json` |
 | Photos | `src/assets/photos/` |
 | Colours, type, layout | `src/assets/site.css` |
 
@@ -45,8 +45,8 @@ The name is set in Yeseva One, titles in Plus Jakarta Sans, text in Epilogue. "Ð
 The garden comes from the drawings Ramiro supplied, kept in `drawings/garden/`: `complete.jpeg` is the finished picture, `background.jpeg` the same one without the objects, and each object is on its own as a `.webp`. The doors, keys and frames are drawn by code. `npm run draw` puts everything into `src/assets/art/` in a few seconds.
 
 - `garden.mjs` prepares the scene. By comparing the two pictures it cuts out each object exactly as it stands, behind the ivy and flowers in front of it, so it can light up on its own. It also writes `src/_data/spots.json`, the place of each clickable thing; don't edit that file by hand. To replace a drawing, keep its file name; if an object moves, change its place in `PLACES`.
-- `door.mjs` draws the painted doors and the plate for the key with the plants in `forest.mjs`; `print.mjs` gives them ink, night light and grain.
-- `keys.mjs` draws the flat keys. Each loop shows what its text says: a globe, a bridge between leaves and a circuit, a chess knight in a cogwheel, three linked rings. `monogram.mjs` holds the pen strokes of the main key's K. `keys3d.js` casts both in worn metal (gold, silver, copper, bronze, iron; colours in `METAL`) with three.js; the build bundles it into `/js/keys3d.js`, and it loads only when a key comes near the screen. Without WebGL the flat keys stay.
+- `door.mjs` draws the painted doors (an orange tree by moonlight, the moon shared by both leaves), the hinges and the plate for the key, in the manner of the garden drawings; `print.mjs` gives them night light and grain. The doors use the same `frame.svg` as the story above them. The earlier doors, with the firebird, are in `archive/ideas/door-firebird.mjs`.
+- `keys.mjs` draws the flat keys. Each loop shows what its text says: a globe, a free curl and a square one joined by a span, a labyrinth with its heart, three linked rings. `monogram.mjs` holds the scrollwork, enamel and K of the main key. `keys3d.js` casts both in worn metal (gold, silver, copper, bronze, iron; colours in `METAL`) with three.js; the build bundles it into `/js/keys3d.js`, and it loads only when a key comes near the screen. Without WebGL the flat keys stay.
 
 Earlier drawings are kept in `archive/illustrations/`: the project objects now replaced by photos, the first garden with the firebird, the third-round garden with sunflowers (`garden-round3.webp`), the fourth (`garden-round4.webp`), the fifth, at dusk (`garden-round5.webp`), the sixth (`garden-round6.webp`), the seventh, with the portrait bust (`garden-round7.webp`), and the eighth, the last one drawn by code (`garden-round8.webp`). `archive/photos/` keeps the first Tajmi pictures; the current ones come from tajmi.com. `archive/illustrations/cambrian-hero.webp` is the first Cambrian picture. `mockups/` holds ideas shown but not built. `archive/ideas/` keeps the keyhole markers and the key cursor.
 
