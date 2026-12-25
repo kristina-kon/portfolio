@@ -1,11 +1,9 @@
 [
   {
     "id": "fountain",
-    "name": "The frog in the fountain",
-    "title": "The frog in the fountain",
-    "text": [
-      "In the tale, the frog turns out to be a princess."
-    ],
+    "name": "The fountain",
+    "title": "The fountain",
+    "text": [],
     "todo": "A side project of Kristina’s: what it is, when it happened and a picture."
   },
   {

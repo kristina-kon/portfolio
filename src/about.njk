@@ -26,9 +26,9 @@ permalink: /about/
   <section class="gate" data-gate data-key-area aria-label="The secret garden">
     <div class="gate-garden" data-garden inert>
       <div class="scene" data-scene>
-        <img src="/assets/art/garden.webp" width="2400" height="1500" alt="A garden by moonlight in the manner of an old Russian fairy-tale book: a rose arch over a fountain with a crowned frog, a mossy path, bougainvillea falling over a stone wall, a bust of Kristina, a stone wolf, an easel, a samovar on a table and a book left open on a tree stump">
+        <img src="/assets/art/garden.webp" srcset="/assets/art/garden-1600.webp 1600w, /assets/art/garden.webp 2688w" sizes="max(100vw, 176vh)" width="2688" height="1532" alt="A garden by moonlight in the manner of an old Russian fairy-tale book: a rose arch over a three-tiered fountain, bougainvillea falling over a stone wall, a bust of Kristina, a stone wolf under an apple tree, a painting of apricots on an easel with a lantern beside it, a samovar on an embroidered tablecloth and a book left open on a tree stump">
         {% for t in garden %}{% set s = spots[t.id] %}
-        <button class="spot spot-{{ t.id }}" type="button" data-open="tale-{{ t.id }}" style="--sx:{{ s.x }}%;--sy:{{ s.y }}%;--sw:{{ s.w }}%;--sh:{{ s.h }}%;--bx:{{ s.bx }}%;--by:{{ s.by }}%;--bs:{{ 10000 / s.w }}%;--mask:url(/assets/art/spot-{{ t.id }}.webp)"><span>{{ t.name }}</span></button>
+        <button class="spot spot-{{ t.id }}" type="button" data-open="tale-{{ t.id }}" style="--sx:{{ s.x }}%;--sy:{{ s.y }}%;--sw:{{ s.w }}%;--sh:{{ s.h }}%;--pic:url(/assets/art/spot-{{ t.id }}.webp)"><span>{{ t.name }}</span></button>
         {% endfor %}
       </div>
     </div>
@@ -40,12 +40,12 @@ permalink: /about/
   </section>
   </div>
 
-  {% for t in garden %}{% set s = spots[t.id] %}
+  {% for t in garden %}
   <dialog class="tale" id="tale-{{ t.id }}" aria-labelledby="tale-{{ t.id }}-title">
     <form method="dialog"><button class="tale-close">Close</button></form>
     <div class="tale-in">
       {% if t.image %}<img class="tale-pic" src="{{ t.image }}" alt="{{ t.alt }}" loading="lazy">
-      {% else %}<div class="tale-pic tale-crop" style="--bx:{{ s.bx }}%;--by:{{ s.by }}%;--bs:{{ 10000 / s.w }}%;--r:{{ s.w * 1.6 / s.h }}"></div>{% endif %}
+      {% else %}<img class="tale-pic" src="/assets/art/thing-{{ t.id }}.webp" alt="" loading="lazy">{% endif %}
       <div class="tale-text">
         <h2 id="tale-{{ t.id }}-title">{{ t.title }}</h2>
         {% for p in t.text %}<p>{{ p }}</p>{% endfor %}

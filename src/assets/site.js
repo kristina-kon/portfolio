@@ -190,10 +190,10 @@ if (gate) {
     // The screen may have changed since: find the place in the page again.
     gate.classList.remove('is-moving');
     measure();
-    const big = scene.getBoundingClientRect(), r = slot.getBoundingClientRect(), w = Math.max(r.width + 28, r.height * 1.6 + 28);
+    const big = scene.getBoundingClientRect(), r = slot.getBoundingClientRect(), w = Math.max(r.width + 28, r.height * 1.755 + 28);
     gate.offsetWidth;
     gate.classList.add('is-moving');
-    grow({ left: r.left + (r.width - w) / 2, top: r.top + (r.height - w / 1.6) / 2, width: w }, big, true);
+    grow({ left: r.left + (r.width - w) / 2, top: r.top + (r.height - w / 1.7546) * 0.8, width: w }, big, true);
     gate.classList.remove('is-wide');
     await wait(420);
     gate.classList.remove('is-ajar');

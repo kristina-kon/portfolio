@@ -1,5 +1,5 @@
 import { INK, rng, n, pol, path, circ, leaf, g } from './lib.mjs';
-import { svg } from './garden.mjs';
+import { svg } from './print.mjs';
 
 const TAU = Math.PI * 2;
 

@@ -1,7 +1,7 @@
-// Redraws every illustration into src/assets/art. Run: npm run draw
+// Draws the doors, keys, frames and case art into src/assets/art. Run: npm run draw
 import fs from 'node:fs';
 import sharp from 'sharp';
-import { night, print, PLACES } from './garden.mjs';
+import { print } from './print.mjs';
 import { door, DOOR, rail, hinge, plate } from './door.mjs';
 import { heads, keySvg, mainSvg } from './keys.mjs';
 import { objects, seabed, frame, initial } from './objects.mjs';
@@ -10,9 +10,8 @@ const OUT = 'src/assets/art/', INC = 'src/_includes/art/';
 fs.mkdirSync(OUT, { recursive: true });
 fs.mkdirSync(INC, { recursive: true });
 
-// Three separate parts, so they can be drawn at the same time.
+// The garden has its own script, garden.mjs. Two separate parts, so they can be drawn at the same time.
 const part = process.argv[2] || 'all', want = (p) => part === 'all' || part === p;
-if (want('garden')) await (await print(sharp, await night(), 2400, 1500, [[1700, 1180, 260, '#d08a3c', 0.08], [990, 1250, 190, '#d08a3c', 0.2]], true)).webp({ quality: 78 }).toFile(OUT + 'garden.webp');
 if (want('door')) await (await print(sharp, door(), ...DOOR, [[450, 480, 520, '#e8c890', 0.16]])).webp({ quality: 78 }).toFile(OUT + 'door.webp');
 if (want('rest')) {
 const [sea, W, H] = seabed();
@@ -29,18 +28,4 @@ fs.writeFileSync(OUT + 'hinge.svg', hinge());
 fs.writeFileSync(OUT + 'plate.svg', plate());
 fs.writeFileSync(OUT + 'frame.svg', frame('#6f2219', '#e9dfc9', '#b98a3c'));
 fs.writeFileSync(OUT + 'initial.svg', initial());
-
-// The outline of each thing you can open, used as a mask so it can light up
-// on its own, and its place in the picture in percent.
-const spots = {};
-await Promise.all(Object.keys(PLACES).map(async (id) => {
-  const { left, top, png, box: [X, Y, BW, BH] } = PLACES[id];
-  // what stands in front of it is cut out
-  const infront = ({ fountain: ['easel', 'samovar'], samovar: ['book'] }[id] || []).map((o) => PLACES[o]);
-  const sheet = await sharp({ create: { width: 2400, height: 1500, channels: 4, background: '#0000' } }).composite([{ input: png, left, top }, ...infront.map((o) => ({ input: o.png, left: o.left, top: o.top, blend: 'dest-out' }))]).png({ compressionLevel: 1 }).toBuffer();
-  await sharp(sheet).extract({ left: X, top: Y, width: BW, height: BH }).webp({ quality: 60, alphaQuality: 80 }).toFile(OUT + 'spot-' + id + '.webp');
-  const pc = (v, of) => Math.round((v / of) * 1e4) / 100;
-  spots[id] = { x: pc(X, 2400), y: pc(Y, 1500), w: pc(BW, 2400), h: pc(BH, 1500), bx: pc(X, 2400 - BW), by: pc(Y, 1500 - BH) };
-}));
-fs.writeFileSync('src/_data/spots.json', JSON.stringify(Object.fromEntries(Object.keys(PLACES).map((id) => [id, spots[id]])), null, 2) + '\n');
 }

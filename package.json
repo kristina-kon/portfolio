@@ -7,8 +7,7 @@
   "scripts": {
     "dev": "eleventy --serve --port=8321",
     "build": "eleventy",
-    "sculpt": "for n in bust wolf fountain samovar easel book; do node scripts/sculpt.mjs $n 1.6 & done; wait",
-    "draw": "for p in garden door rest; do node scripts/draw.mjs $p & done; wait"
+    "draw": "node scripts/garden.mjs & for p in door rest; do node scripts/draw.mjs $p & done; wait"
   },
   "devDependencies": {
     "@11ty/eleventy": "^3.2.0",

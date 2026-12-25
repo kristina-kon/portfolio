@@ -1,7 +1,7 @@
 // The painted doors of the garden: one leaf, drawn once and mirrored for the
 // other side, after the borders Bilibin put round his pictures.
 import { INK, rng, n, path, circ, g } from './lib.mjs';
-import { svg, finer } from './garden.mjs';
+import { svg, finer } from './print.mjs';
 import { mass, spur, fernery, burdock, roses, tuft, star, toadstool, LEAF, leafAt } from './forest.mjs';
 
 export const DOOR = [900, 1300];

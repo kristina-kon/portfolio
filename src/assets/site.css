@@ -202,12 +202,13 @@ a.project-link::after { content: ''; position: absolute; inset: 0; }
 .gate-close svg { width: 11px; height: 22px; rotate: 45deg; margin: 0 5px 0 6px; }
 .gate-close:hover { color: var(--brick); }
 
-.scene { --w: max(100cqw + 28px, 160cqh + 28px); position: absolute; left: calc((100cqw - var(--w)) / 2); top: calc((100cqh - var(--w) / 1.6) / 2); width: var(--w); aspect-ratio: 8 / 5; transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+/* On a wide screen the sky gives way before the book at the bottom does. */
+.scene { --w: max(100cqw + 28px, 175.5cqh + 28px); position: absolute; left: calc((100cqw - var(--w)) / 2); top: calc((100cqh - var(--w) / 1.7546) * 0.8); width: var(--w); aspect-ratio: 2688 / 1532; transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .scene > img { width: 100%; height: 100%; }
 .spot { position: absolute; left: var(--sx); top: var(--sy); width: var(--sw); height: var(--sh); padding: 0; color: var(--cream); }
 .spot:focus-visible { outline-offset: 2px; }
-/* The object itself lights up: the same picture, brighter, cut to its outline. */
-.spot::before { content: ''; position: absolute; inset: 0; background: url(art/garden.webp) var(--bx) var(--by) / var(--bs) auto; -webkit-mask: var(--mask) 0 0 / 100% 100%; mask: var(--mask) 0 0 / 100% 100%; filter: brightness(1.28) saturate(1.1); opacity: 0; transition: opacity 0.35s; }
+/* The object itself lights up: the same drawing, brighter, cut to its outline. */
+.spot::before { content: ''; position: absolute; inset: 0; background: var(--pic) 0 0 / 100% 100%; filter: brightness(1.35) saturate(1.1); opacity: 0; transition: opacity 0.35s; }
 .spot:hover::before, .spot:focus-visible::before { opacity: 1; }
 .spot::after { content: ''; position: absolute; left: 50%; top: var(--dot, 50%); width: 9px; height: 9px; margin: -5px; rotate: 45deg; background: var(--cream); box-shadow: 0 0 0 1.5px #1b181b; animation: pulse 2.6s ease-in-out infinite; transition: opacity 0.4s; }
 .gate-garden[inert] .spot::after { opacity: 0; }
@@ -215,12 +216,13 @@ a.project-link::after { content: ''; position: absolute; inset: 0; }
 .spot span { position: absolute; z-index: 1; left: 50%; top: calc(var(--dot, 50%) + 20px); translate: -50% 0; padding: 5px 12px; background: var(--cream); color: var(--ink); white-space: nowrap; opacity: 0; transition: opacity 0.25s; }
 .spot:hover span, .spot:focus-visible span { opacity: 1; }
 .spot:hover, .spot:focus-visible { z-index: 2; }
-.spot-bust { --dot: 74%; }
-.spot-wolf { --dot: 78%; }
+.spot-bust { --dot: 80%; }
+.spot-wolf { --dot: 74%; }
 .spot-fountain { --dot: 45%; }
 .spot-easel { --dot: 72%; }
 .spot-samovar { --dot: 68%; }
 .spot-book { --dot: 30%; }
+.spot-book span { top: auto; bottom: calc(100% - var(--dot) + 20px); }
 
 /* A page of the tale, opened from the garden */
 .tale { width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; color: var(--ink); background: #fff; }
@@ -232,7 +234,6 @@ a.project-link::after { content: ''; position: absolute; inset: 0; }
 .tale-close:hover { border-color: var(--brick); color: var(--brick); }
 .tale-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 110px); align-items: center; width: min(1200px, 100% - 2 * var(--gutter)); min-height: 100%; margin: 0 auto; padding: 84px 0 48px; }
 .tale-pic { width: auto; max-width: 100%; max-height: 74vh; margin: 0 auto; }
-.tale-crop { width: min(100%, 74vh * var(--r)); max-width: none; aspect-ratio: var(--r); background: url(art/garden.webp) var(--bx) var(--by) / var(--bs) auto; }
 .tale h2 { font-weight: 800; font-size: clamp(2.1rem, 4vw, 3.8rem); line-height: 1.06; letter-spacing: -0.04em; }
 .tale-text > p { margin-top: 1.3em; max-width: 30em; font-size: clamp(1.1rem, 1.4vw, 1.25rem); font-weight: 300; }
 
@@ -416,8 +417,7 @@ section.slide-words h2 { font-size: clamp(2rem, 3.6vw, 3.4rem); }
   .gate-close { left: 12px; bottom: 12px; }
   .tale-in { grid-template-columns: 1fr; align-content: start; }
   .tale-pic { max-height: 46vh; }
-  .tale-crop { width: min(100%, 46vh * var(--r)); }
-  .stage-facts { padding-block: 16px; font-size: 0.95rem; }
+    .stage-facts { padding-block: 16px; font-size: 0.95rem; }
   .stage-facts dl { gap: 6px 24px; }
   .stage-facts h1 { width: 100%; font-size: 1.8rem; }
   .results { padding-left: 32vw; }
