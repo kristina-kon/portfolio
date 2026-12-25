@@ -34,10 +34,11 @@ The name is set in Yeseva One, titles in Plus Jakarta Sans, text in Epilogue. "Ð
 
 `{% todo "..." %}` marks text still to be written. It shows on the page, and the build lists every page that has one.
 
-## Two case study layouts
+## Three case study layouts
 
-- `case.njk`, the default: one column of text. Used by Tajmi and Cambrian.
+- `case.njk`, the default: one column of text. Used by Tajmi.
 - `deck.njk`: a story in full-screen slides. Used by Aeneis. Set `layout: deck.njk` and list the `slides` in the front matter; each has a `layout` of `scene`, `split`, `cards`, `say`, `words`, `lists` or `ending`. `draft: true` shows the "Placeholder text" label. Remove it when the copy is final.
+- `folio.njk`: a printed page in one ink, with big lines laid over the pictures and small notes in a narrow column. Used by Cambrian. Everything is in the front matter: a list of `sheets`, each with `say`, `pictures`, and if you like `side`, `close`, `notes`, `lists`, `traits` or `colours`. `shape` arranges the pictures: `tall` (default), `pair`, `three` or `four`. The ink and paper colours are at the top of the Folio block in `site.css`.
 
 ## Illustrations
 
@@ -45,13 +46,13 @@ The garden comes from the drawings Ramiro supplied, kept in `drawings/garden/`: 
 
 - `garden.mjs` prepares the scene. By comparing the two pictures it cuts out each object exactly as it stands, behind the ivy and flowers in front of it, so it can light up on its own. It also writes `src/_data/spots.json`, the place of each clickable thing; don't edit that file by hand. To replace a drawing, keep its file name; if an object moves, change its place in `PLACES`.
 - `door.mjs` draws the painted doors and the plate for the key with the plants in `forest.mjs`; `print.mjs` gives them ink, night light and grain.
-- `keys.mjs` draws the flat keys. `keys3d.js` builds the solid ones with three.js; the build bundles it into `/js/keys3d.js`, and it loads only when a key comes near the screen. Without WebGL the flat keys stay.
+- `keys.mjs` draws the flat keys. Each loop shows what its text says: a globe, a bridge between leaves and a circuit, a chess knight in a cogwheel, three linked rings. `monogram.mjs` holds the pen strokes of the main key's K. `keys3d.js` casts both in worn metal (gold, silver, copper, bronze, iron; colours in `METAL`) with three.js; the build bundles it into `/js/keys3d.js`, and it loads only when a key comes near the screen. Without WebGL the flat keys stay.
 
-Earlier drawings are kept in `archive/illustrations/`: the project objects now replaced by photos, the first garden with the firebird, the third-round garden with sunflowers (`garden-round3.webp`), the fourth (`garden-round4.webp`), the fifth, at dusk (`garden-round5.webp`), the sixth (`garden-round6.webp`), the seventh, with the portrait bust (`garden-round7.webp`), and the eighth, the last one drawn by code (`garden-round8.webp`). `archive/photos/` keeps the first Tajmi pictures; the current ones come from tajmi.com. `archive/ideas/` keeps the keyhole markers and the key cursor.
+Earlier drawings are kept in `archive/illustrations/`: the project objects now replaced by photos, the first garden with the firebird, the third-round garden with sunflowers (`garden-round3.webp`), the fourth (`garden-round4.webp`), the fifth, at dusk (`garden-round5.webp`), the sixth (`garden-round6.webp`), the seventh, with the portrait bust (`garden-round7.webp`), and the eighth, the last one drawn by code (`garden-round8.webp`). `archive/photos/` keeps the first Tajmi pictures; the current ones come from tajmi.com. `archive/illustrations/cambrian-hero.webp` is the first Cambrian picture. `mockups/` holds ideas shown but not built. `archive/ideas/` keeps the keyhole markers and the key cursor.
 
 ## Before launch
 
-- Write the Cambrian case study and confirm its role and tasks.
+- Cambrian: replace the pictures with originals (they are cut from the 1920px slides), and check the rights to the research images.
 - Write the fountain's side project in `src/_data/garden.json` (remove `todo`), and confirm the other five texts.
 - Add a photo for Yuma, and larger originals of the three object photos (they are 400px).
 - Review the two short intros under "what I offer". They replaced lorem ipsum and are drafts.

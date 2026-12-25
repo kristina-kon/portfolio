@@ -1,88 +1,83 @@
 import { n, pol } from './lib.mjs';
+import { STROKES, trace, width } from './monogram.mjs';
 
 // ---- Keys: solid silhouettes in currentColor --------------------------
 const solid = (d, extra = '') => `<path d="${d}" ${extra}/>`;
-const line = (d, w) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round"/>`;
-const mirror = (s) => s + `<g transform="matrix(-1 0 0 1 160 0)">${s}</g>`;
-const sideLeaf = 'M78 176C56 170 34 156 24 122C20 108 12 104 6 104C10 130 22 164 50 178C62 184 72 184 78 182Z';
-const stem = () => solid('M66 180h28v8h-28zM62 191h36v7h-36zM68 201h24v6h-24zM74 207h12v150a6 6 0 0 1-12 0z', 'data-turned');
+const line = (d, w, extra = '') => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+const ring = (x, y, rx, w, ry = rx, extra = '') => `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${rx}" ry="${ry}" fill="none" stroke="currentColor" stroke-width="${w}" ${extra}/>`;
+const dot = (x, y, r) => `<circle cx="${n(x)}" cy="${n(y)}" r="${r}"/>`;
+const stem = () => solid('M66 180h28v8h-28zM62 191h36v7h-36zM68 201h24v6h-24zM74 207h12v150a6 6 0 0 1-12 0z', 'data-turned=""');
 export const bits = [
   'M86 296h34v12h-12v8h12v12h-12v8h12v12H86z',
   'M86 296h32v18h-14v6h14v28H86v-10h16v-6H86z',
   'M86 292h14v8h8v-8h14v24h-10v8h10v22H86z',
   'M86 296h36v14l-10 6 10 6v24h-12v-8h-8v8H86z',
 ];
-const pet = (cx, cy, r0, r, w, a) =>
-  `<g transform="translate(${cx} ${cy}) rotate(${n(a)})">${solid(`M${r0} 0C${n(r * 0.5)} ${-w} ${r} ${-w} ${r} 0C${r} ${w} ${n(r * 0.5)} ${w} ${r0} 0Z`)}</g>`;
+const at = (cx, cy, r, deg) => { const [x, y] = pol(r, (deg * Math.PI) / 180); return [cx + x, cy + y]; };
 
-// The heads only; stem and bit are added below, flat for print and turned in keys3d.js.
+// The loops only: each says what the text beside it says. Stem and bit are
+// added below, flat for print and turned in keys3d.js.
 export const heads = {
-  // a seed head that travels
+  // Global adapter: a globe on its stand. In 3D the globe is round (GLOBE).
   global() {
-    let s = '';
-    for (let i = 0; i < 17; i++) {
-      const a = -210 + (i / 16) * 240, [x, y] = pol(58, (a * Math.PI) / 180);
-      s += line(`M80 92L${n(80 + x)} ${n(92 + y)}`, 2.6) + `<g transform="translate(${n(80 + x)} ${n(92 + y)}) rotate(${n(a)})">${solid('M-3 0L16 -9L10 0L16 9Z')}<circle cx="19" r="3.2"/></g>`;
-    }
-    return s + '<circle cx="80" cy="92" r="12"/>' + line('M80 100V180', 6) + mirror(solid(sideLeaf));
+    const { x, y, r, tilt } = GLOBE, arm = Array.from({ length: 28 }, (_, i) => at(x, y, r + 15, tilt - 90 - i * 7.52));
+    const wire = ring(x, y, r, 6) + ring(x, y, r * 0.42, 4.5, r) + [-0.5, 0, 0.5].map((k) => { const w = r * Math.sqrt(1 - k * k); return line(`M${n(x - w)} ${n(y + k * r)}Q${x} ${n(y + k * r + 12)} ${n(x + w)} ${n(y + k * r)}`, 4.5); }).join('');
+    return `<g data-globe="" transform="rotate(${tilt} ${x} ${y})">${wire}</g>` + line('M' + arm.map((p) => p.map(n).join(' ')).join('L'), 8) + [tilt - 90, tilt + 90].map((a) => dot(...at(x, y, r + 7.5, a), 8)).join('') + line(`M${x} ${y + r + 15}V180`, 9);
   },
-  // two bellflowers leaning into one arch
+  // Bridge between creativity and technology: one bank grows leaves, the other is a circuit
   bridge() {
-    const half = line('M80 180C40 160 22 116 34 76C42 48 62 34 80 34', 6) +
-      `<g transform="translate(40 66) rotate(14)">${solid('M0 0C-14 2 -13 24 -23 38Q-14 35 -9 43Q0 35 9 43Q14 35 23 38C13 24 14 2 0 0Z')}<circle cy="50" r="4"/></g>` +
-      solid('M27 104C8 100 0 84 2 66C18 72 28 86 30 102Z') + solid('M36 136C16 136 6 124 2 108C22 108 34 120 40 134Z');
-    return mirror(half) + `<g transform="translate(80 36)">${solid('M0 0C-15 2 -14 28 -25 44Q-15 40 -10 49Q0 40 10 49Q15 40 25 44C14 28 15 2 0 0Z')}<circle cy="58" r="4.5"/><circle cy="-8" r="6"/></g>` + line('M80 104V180', 5);
+    const X = 76, Y = 92, R = 70; let s = line(`M${X} ${Y + R}A${R} ${R} 0 0 1 ${X} ${Y - R}`, 6.5) + line(`M${X} ${Y + R}L${X + 34} ${Y + R}L${X + R} ${Y + 36}V${Y - 36}L${X + 36} ${Y - R}H${X}`, 6.5);
+    for (const a of [112, 138, 164, 190, 216, 242]) for (const [r, turn, k] of [[R - 1, -34, 1], [R + 1, 22, 0.9]]) {
+      const [x, y] = at(X, Y, r, a); if (r < R && a > 150 && a < 205) continue;
+      s += `<g transform="translate(${n(x)} ${n(y)}) rotate(${a + 90 + (r < R ? 145 : turn)}) scale(${k})">${solid('M0 0C5 -10 16 -11 27 -3C18 6 7 8 0 0Z')}</g>`;
+    }
+    for (const [x, y, u, v] of [[X + 53, Y - 54, 68, -69], [X + R, Y - 18, 88, -18], [X + R, Y + 22, 88, 22], [X + 53, Y + 54, 68, 69]]) s += line(`M${x} ${y}L${X + u} ${Y + v}`, 5) + dot(X + u, Y + v, 7);
+    const deck = Y + 22, top = Y - 32, cable = `M${X - R} ${deck - 6}Q${X - 46} ${deck - 14} ${X - 36} ${top}Q${X} ${deck + 6} ${X + 36} ${top}Q${X + 46} ${deck - 14} ${X + R} ${deck - 6}`;
+    s += line(cable, 4) + solid(`M${X - R} ${deck - 4}H${X + R}V${deck + 5}H${X - R}Z`);
+    for (const m of [-1, 1]) s += solid(`M${X + m * 36 - 5} ${top - 6}h10v${deck - top + 32}h-10z`);
+    for (const [x, y] of [[-22, -8], [-8, 1], [8, 1], [22, -8]]) s += line(`M${X + x} ${Y + y - 1}V${deck}`, 3);
+    return s + line(`M${X} ${Y + R}Q80 ${Y + R} 80 180`, 8);
   },
-  // it bears fruit
+  // Creator of strategies that work: the knight, inside a working wheel
   works() {
-    const fruit = solid('M80 44C40 40 30 74 36 98C42 124 62 136 80 136C98 136 118 124 124 98C130 74 120 40 80 44ZM80 62C88 72 92 84 92 96C92 110 86 120 80 122C74 120 68 110 68 96C68 84 72 72 80 62Z', 'fill-rule="evenodd"') + solid('M80 44L62 18L74 26L80 12L86 26L98 18Z');
-    let seeds = '';
-    for (const [x, y] of [[80, 78], [76, 90], [84, 90], [80, 101], [76, 111], [84, 111]]) seeds += `<ellipse cx="${x}" cy="${y}" rx="2.8" ry="4"/>`;
-    return fruit + seeds + line('M80 134V180', 6) + mirror(solid(sideLeaf)) + mirror(solid('M78 160C60 156 50 146 46 134C62 136 74 144 80 158Z'));
+    const X = 80, Y = 88, N = 12, out = [];
+    for (let i = 0; i < N; i++) for (const [d, r] of [[-9.5, 65], [-6, 79], [6, 79], [9.5, 65]]) out.push(at(X, Y, r, (i * 360) / N + d - 90).map(n).join(' '));
+    const hole = Array.from({ length: 48 }, (_, i) => at(X, Y, 54, -i * 7.5).map(n).join(' '));
+    const knight = 'M52 128H112V118H106C109 94 107 66 88 52L84 38L74 49C62 52 53 64 46 80C43 87 47 93 54 93C61 92 65 86 75 86C73 98 60 104 60 118H52Z';
+    return solid(`M${out.join('L')}ZM${hole.join('L')}Z`, 'fill-rule="evenodd"') + `<g transform="translate(1 1)">${solid(knight)}</g>` + solid('M44 128H118V139H44Z') + line(`M${X} 150V180`, 9);
   },
-  // one stem, two flowers grafted together
+  // Hybrid expert: analytics, branding and management, linked into one
   hybrid() {
-    let s = '';
-    for (let i = 0; i < 7; i++) s += pet(75, 84, 14, 62, 9, 97 + i * 27.5);
-    s += solid('M75 72a12 12 0 0 0 0 24z');
-    for (const [a, k] of [[8, 1], [36, 0.96], [64, 0.9]]) s += `<g transform="rotate(${a} 85 128)">${solid(`M85 128L88 ${n(128 - 62 * k)}Q86 ${n(128 - 92 * k)} 96 ${n(128 - 90 * k)}Q100 ${n(128 - 108 * k)} 108 ${n(128 - 92 * k)}Q116 ${n(128 - 94 * k)} 112 ${n(128 - 66 * k)}Z`)}</g>`;
-    return s + line('M80 60V180', 5) + mirror(solid(sideLeaf));
+    const [a, b, c] = [[80, 46], [42, 111], [118, 111]], r = 39;
+    let s = [a, b, c].map((p) => ring(...p, r, 7)).join('');
+    const [ax, ay] = a, [bx, by] = b, [cx, cy] = c;
+    s += solid(`M${ax} ${ay - 25}Q${ax + 4} ${ay - 4} ${ax + 25} ${ay}Q${ax + 4} ${ay + 4} ${ax} ${ay + 25}Q${ax - 4} ${ay + 4} ${ax - 25} ${ay}Q${ax - 4} ${ay - 4} ${ax} ${ay - 25}Z`);
+    for (const [x, h] of [[-17, 14], [-5, 26], [7, 38]]) s += solid(`M${bx + x - 1} ${by + 19}v${-h}h9v${h}z`);
+    s += line(`M${cx} ${cy - 14}L${cx - 16} ${cy + 13}M${cx} ${cy - 14}L${cx + 16} ${cy + 13}`, 4) + dot(cx, cy - 15, 8.5) + dot(cx - 16, cy + 13, 7.5) + dot(cx + 16, cy + 13, 7.5);
+    return s + line(`M80 ${111}V180`, 8);
   },
 };
+export const GLOBE = { x: 80, y: 84, r: 57, tilt: 23 };
 
-// ---- The main key, flat: a K grown into the bow. It hangs, bow up. ------
-const bez = ([a, b, c, d], t) => { const u = 1 - t; return [0, 1].map((i) => u ** 3 * a[i] + 3 * u * u * t * b[i] + 3 * u * t * t * c[i] + t ** 3 * d[i]); };
-// A stroke that swells and thins, like a pen: w(t) is its half width.
-function pen(pts, w, k = 28) {
-  const l = [], r = [];
-  for (let i = 0; i <= k; i++) {
-    const t = i / k, [x, y] = bez(pts, t), [p, q] = [bez(pts, Math.max(0, t - 0.01)), bez(pts, Math.min(1, t + 0.01))], L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
-    const nx = (-(q[1] - p[1]) / L) * w(t), ny = ((q[0] - p[0]) / L) * w(t);
-    l.push(`${n(x + nx)} ${n(y + ny)}`); r.unshift(`${n(x - nx)} ${n(y - ny)}`);
-  }
-  return solid(`M${l.join('L')}L${r.join('L')}Z`);
-}
-
+// ---- The main key, flat. It hangs, bow up. ------------------------------
 function mainKey(small = false) {
-  const X = 168, Y = 170, R = 132, k = small ? 1.55 : 1, at = (deg, r = R) => { const [x, y] = pol(r, (deg * Math.PI) / 180); return [X + x, Y + y]; };
+  const X = 170, Y = 172, S = 102, k = small ? 1.6 : 1.06, sh = small ? 13 : 8.5, base = Y + 1.58 * S;
   let s = '';
-  // the loop: two branches from the collar, meeting thin on the far side
-  for (const m of [1, -1]) {
-    const l = [], r = [];
-    for (let a = 0; a <= 182; a += 4) { const w = lerp(16, 9, a / 180) * (small ? 1.2 : 1); l.push(at(m * a, R + w).map(n).join(' ')); r.unshift(at(m * a, R - w).map(n).join(' ')); }
-    s += solid(`M${l.join('L')}L${r.join('L')}Z`);
+  // At the size of an icon the plait would clog: a plain ring stands in for it.
+  if (small) s += ring(X, Y, 1.5 * S, 21);
+  for (const [pts, w] of small ? STROKES.slice(2, 4) : STROKES) {
+    const line = trace(pts), l = [], r = [], far = [0];
+    line.forEach((p, i) => { if (i) far.push(far[i - 1] + Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1])); });
+    line.forEach(([x, y], i) => {
+      const [p, q] = [line[Math.max(0, i - 1)], line[Math.min(line.length - 1, i + 1)]], L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, h = width(w, far[i] / far[far.length - 1]) * k, nx = (-(q[1] - p[1]) / L) * h, ny = ((q[0] - p[0]) / L) * h;
+      l.push(`${n(X + (x + nx) * S)} ${n(Y - (y + ny) * S)}`); r.unshift(`${n(X + (x - nx) * S)} ${n(Y - (y - ny) * S)}`);
+    });
+    s += solid(`M${l.join('L')}L${r.join('L')}Z`) + [0, line.length - 1].map((i) => dot(X + line[i][0] * S, Y - line[i][1] * S, n(width(w, i ? 1 : 0) * k * S))).join('');
   }
-  // trunk, arm and leg of a K that run back into the loop
-  const hump = (a, b) => (t) => (a + b * Math.sin(Math.PI * t)) * k;
-  s += '<g transform="rotate(-90 168 170)">' + pen([[168, 306], [104, 236], [146, 110], [78, 76]], hump(9, 8)) + pen([[124, 184], [178, 156], [256, 74], [178, 38]], hump(7, 7)) + pen([[154, 164], [206, 172], [196, 270], [292, 226]], hump(7, 9)) + '</g>';
-  // collar, shaft and bit
-  const x0 = X + R, sh = small ? 13 : 7.5;
-  s += solid(`M${x0 - 4} ${Y - 20}h10v40h-10zM${x0 + 11} ${Y - 28}h12v56h-12zM${x0 + 28} ${Y - 18}h8v36h-8z`) + solid(`M${x0 + 36} ${Y - sh}H640a${sh} ${sh} 0 0 1 0 ${sh * 2}H${x0 + 36}z`);
-  return s + solid(small ? `M540 ${Y}h84v84h-26v-28h-20v28h-38z` : `M548 ${Y}h74v84h-30v-26h-14v26h-30z`);
+  s += solid(`M${X - 20} ${n(base - 2)}h40v12h-40zM${X - 30} ${n(base + 15)}h60v12h-60zM${X - 18} ${n(base + 32)}h36v8h-36z`) + solid(`M${X - sh} ${n(base + 38)}H${X + sh}V640a${sh} ${sh} 0 0 1 ${-2 * sh} 0Z`);
+  return s + solid(small ? `M${X} 540v84h84v-26h-28v-20h28v-38z` : `M${X} 548v74h84v-30h-26v-14h26v-30z`);
 }
-const lerp = (a, b, t) => a + (b - a) * t;
 
-const flat = (name) => heads[name]() + stem() + solid(bits[Object.keys(heads).indexOf(name)], 'data-bit');
-export const mainSvg = (small) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 660" fill="currentColor" aria-hidden="true"><g transform="translate(340 0) rotate(90)">${mainKey(small)}</g></svg>`;
+const flat = (name) => heads[name]() + stem() + solid(bits[Object.keys(heads).indexOf(name)], 'data-bit=""');
+export const mainSvg = (small) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 660" fill="currentColor" aria-hidden="true">${mainKey(small)}</svg>`;
 export const keySvg = (name) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 0 188 366" fill="currentColor" aria-hidden="true">${flat(name)}</svg>`;
-

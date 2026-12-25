@@ -4,9 +4,11 @@
 import {
   ACESFilmicToneMapping, BoxGeometry, CatmullRomCurve3, Color, DirectionalLight, ExtrudeGeometry, Group,
   LatheGeometry, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, PMREMGenerator, Scene, SphereGeometry,
-  TubeGeometry, Vector2, Vector3, WebGLRenderer, Path, Shape,
+  TorusGeometry, TubeGeometry, Vector2, Vector3, WebGLRenderer, Path, Shape,
 } from 'three';
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
+import { GLOBE } from './keys.mjs';
+import { STROKES, width } from './monogram.mjs';
 import { mergeGeometries, toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const TAU = Math.PI * 2, still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -36,34 +38,35 @@ const cut = (shape, depth, bevel, x = 0, y = 0) => toCreasedNormals(new ExtrudeG
 const poly = (list, holes = []) => { const s = new Shape(list.map(([x, y]) => new Vector2(x, y))); s.holes = holes.map((h) => new Path(h.map(([x, y]) => new Vector2(x, y)))); return s; };
 
 // ---- The key to the garden ---------------------------------------------
-// One plant-like line: the shaft splits into the loop and the trunk of a K,
-// and the letter's arm and leg bend round and run into the loop again.
+// A calligraphic K inside a plaited loop: the strokes of monogram.mjs, cast.
 function mainKey() {
-  const R = 1.36, at = (deg, r = R, z = 0) => V(Math.cos(deg * Math.PI / 180) * r, Math.sin(deg * Math.PI / 180) * r, z), parts = [], swell = (t, a, b) => a + (b - a) * Math.sin(Math.PI * t) ** 0.8;
-  // the loop: two branches, stout at the collar, meeting thin at the top
-  for (const m of [1, -1]) parts.push(vine(Array.from({ length: 25 }, (_, i) => at(-90 + m * i * 7.6)), (t) => 0.165 - 0.07 * t, { steps: 120, sides: 18 }));
-  // trunk, arm and leg of the K
-  parts.push(vine([V(0, -1.42), V(-0.2, -1.16), V(-0.39, -0.78), V(-0.45, -0.3), V(-0.45, 0.25), V(-0.47, 0.72), V(-0.6, 1.02), at(128), at(140)], (t) => 0.095 + 0.085 * Math.sin(Math.PI * Math.min(1, t * 1.08)) ** 0.7, { steps: 130, sides: 18 }));
-  parts.push(vine([V(-0.45, -0.12), V(-0.2, 0.0), V(0.12, 0.26), V(0.42, 0.62), V(0.55, 0.92), V(0.47, 1.16), at(78), at(92)], (t) => 0.07 + 0.075 * Math.sin(Math.PI * Math.min(1, t * 1.1)) ** 0.8, { steps: 110, sides: 18 }));
-  parts.push(vine([V(-0.12, 0.07), V(0.1, -0.02), V(0.32, -0.28), V(0.52, -0.62), V(0.74, -0.88), V(1.0, -0.9), at(-28), at(-12)], (t) => 0.075 + 0.095 * Math.sin(Math.PI * Math.min(1, t * 1.15)) ** 0.8, { steps: 110, sides: 18 }));
-  // collar and shaft, plainly turned
-  parts.push(turned([[0, -1.3], [0.17, -1.36], [0.19, -1.5], [0.17, -1.6], [0.3, -1.68], [0.34, -1.76], [0.3, -1.84], [0.19, -1.92], [0.15, -2.1], [0.135, -2.4], [0.13, -5.1], [0.17, -5.16], [0.17, -5.26], [0.1, -5.34], [0, -5.36]]));
-  parts.push(cut(poly([[0.05, -4.2], [0.88, -4.2], [0.88, -4.5], [0.62, -4.5], [0.62, -4.62], [0.88, -4.62], [0.88, -4.96], [0.05, -4.96]]), 0.18, 0.035));
-  return [[join(parts), '#d8921f']];
+  const parts = STROKES.map(([pts, w]) => {
+    const [a, b] = [pts[0], pts[pts.length - 1]], tube = vine(pts.map(([x, y, z = 0]) => V(x, y, z)), (t) => width(w, t), { steps: 260, sides: 14 });
+    return join([tube, ...[[a, w[0]], [b, w[w.length - 1]]].map(([[x, y, z = 0], r]) => new SphereGeometry(r * 1.02, 16, 12).translate(x, y, z))]);
+  });
+  // collar and shaft, turned
+  parts.push(turned([[0, -1.44], [0.14, -1.46], [0.17, -1.54], [0.13, -1.62], [0.13, -1.76], [0.3, -1.82], [0.34, -1.89], [0.3, -1.96], [0.18, -2.02], [0.15, -2.16], [0.22, -2.21], [0.22, -2.28], [0.14, -2.34], [0.115, -2.6], [0.12, -4.0], [0.18, -4.05], [0.18, -4.12], [0.12, -4.17], [0.12, -5.1], [0.17, -5.16], [0.17, -5.26], [0.1, -5.34], [0, -5.36]]));
+  parts.push(cut(poly([[0.05, -4.26], [0.88, -4.26], [0.88, -4.54], [0.62, -4.54], [0.62, -4.66], [0.88, -4.66], [0.88, -4.98], [0.05, -4.98]]), 0.18, 0.035));
+  return [[join(parts), METAL.main]];
 }
 
 // ---- The four small keys, raised from their flat drawings ----------------
-// Painted long ago, each in one colour from end to end.
-const PAINT = { global: '#1f56a8', bridge: '#137a58', works: '#bf2f1b', hybrid: '#6b3fa6' };
+// Each is one metal from end to end: silver, copper, bronze and iron.
 function smallKey(name, svg) {
   const a = [], b = [];
   const { paths } = new SVGLoader().parse(svg);
   paths.forEach((path, i) => {
     const node = path.userData.node, st = path.userData.style;
-    if (node.hasAttribute('data-turned')) return;
+    if (node.hasAttribute('data-turned') || node.parentNode.hasAttribute('data-globe')) return;
     const box = path.subPaths, bump = (i % 9) * 0.35;
     if (st.stroke && st.stroke !== 'none' && st.fill === 'none') {
-      for (const s of box) { const pts = s.getPoints(16); if (pts.length === 2) pts.splice(1, 0, pts[0].clone().lerp(pts[1], 0.5)); b.push(new TubeGeometry(new CatmullRomCurve3(pts.map((p) => V(p.x, p.y))), Math.max(8, pts.length * 2), Math.max(2.1, st.strokeWidth * 0.62), 8)); }
+      const w = Math.max(2.1, st.strokeWidth * 0.62), wire = (p) => { if (p.length === 2) p.splice(1, 0, p[0].clone().lerp(p[1], 0.5)); return new TubeGeometry(new CatmullRomCurve3(p.map((q) => V(q.x, q.y))), Math.max(8, p.length * 2), w, 10); };
+      for (const s of box) {
+        // straight runs keep their corners; ends and corners are round
+        const sharp = s.curves.length > 1 && s.curves.length < 12 && s.curves.every((c) => c.isLineCurve);
+        const runs = sharp ? s.curves.map((c) => [c.v1.clone(), c.v2.clone()]) : [s.getPoints(16)];
+        for (const r of runs) { for (const q of [r[0], r[r.length - 1]]) b.push(new SphereGeometry(w, 12, 10).translate(q.x, q.y, 0)); b.push(wire(r)); }
+      }
       return;
     }
     if (node.nodeName === 'circle' || node.nodeName === 'ellipse') {
@@ -74,41 +77,52 @@ function smallKey(name, svg) {
     const bit = node.hasAttribute('data-bit');
     for (const s of SVGLoader.createShapes(path)) (bit ? b : a).push(cut(s, bit ? 9 : 11 + bump, bit ? 1.5 : 2.4, bit ? -4 : 0));
   });
+  // the globe is round: meridians and parallels, turned to the tilt of its axis
+  if (name === 'global') {
+    const { x, y, r, tilt } = GLOBE, hoop = (R, w) => new TorusGeometry(R, w, 8, 56), globe = [];
+    for (let i = 0; i < 4; i++) globe.push(hoop(r, i ? 1.7 : 2.6).rotateY((i * Math.PI) / 4));
+    for (const k of [-0.5, 0, 0.5]) globe.push(hoop(r * Math.sqrt(1 - k * k), k ? 1.7 : 2.6).rotateX(Math.PI / 2).translate(0, k * r, 0));
+    b.push(join(globe).rotateZ((tilt * Math.PI) / 180).translate(x, y, 0));
+  }
   // drawings run downwards; turn them over
   const flip = (g) => { g.applyMatrix4(new Matrix4().makeScale(1, -1, 1)); const p = g.attributes.position, q = g.attributes.normal; for (let i = 0; i < p.count; i += 3) for (const at of [p, q]) { const [x, y, z] = [at.getX(i), at.getY(i), at.getZ(i)]; at.setXYZ(i, at.getX(i + 1), at.getY(i + 1), at.getZ(i + 1)); at.setXYZ(i + 1, x, y, z); } return g.translate(-80, 0, 0); };
   const metal = [flip(join(a)), flip(join(b))];
   const lathe = turned([[0, -172], [8, -174], [9, -178], [15, -181], [17, -185], [14, -189], [10, -190], [18, -193], [20, -197], [17, -201], [10, -203], [13, -206], [12, -210], [7, -214], [6.5, -262], [10, -264], [11, -268], [10, -272], [6.5, -274], [6.5, -349], [10, -351], [10, -356], [6, -361], [0, -363]]);
-  const k = 1 / 50, all = [[join([...metal, lathe]), PAINT[name]]];
+  const k = 1 / 50, all = [[join([...metal, lathe]), METAL[name]]];
   for (const [g] of all) g.scale(k, k, k);
   return all;
 }
 
-// ---- Wear ----------------------------------------------------------------
-// Matt paint that has been handled for a lifetime: chipped to dark iron,
-// scratched, faded in places, grime left in the hollows.
+// ---- Metal ---------------------------------------------------------------
+// Old metal that has been carried for a lifetime: bright where hands rub it,
+// dark in the hollows, tarnished in clouds, scratched. [metal, tarnish, shine]
+const METAL = { main: ['#d9a544', '#4a2f12', 0.5], global: ['#a3a7ad', '#2f3238', 0.46], bridge: ['#a25230', '#3d1f15', 0.46], works: ['#6d4a27', '#2b2114', 0.46], hybrid: ['#4c4e54', '#19191c', 0.46] };
 const NOISE = `
 varying vec3 vAt; varying vec3 vN0;
 float h3(vec3 p) { p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float n3(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f);
   return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y), mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }`;
-function worn(color) {
-  const m = new MeshStandardMaterial({ color, metalness: 0.08, roughness: 0.94, envMapIntensity: 0.42 });
+function worn([color, tarnish, shine]) {
+  const m = new MeshStandardMaterial({ color, metalness: 0.92, roughness: shine, envMapIntensity: 0.95 }), dark = new Color(tarnish);
   m.onBeforeCompile = (s) => {
+    s.uniforms.dark = { value: dark };
     s.vertexShader = 'varying vec3 vAt; varying vec3 vN0;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position; vN0 = normal;');
-    s.fragmentShader = NOISE + '\n' + s.fragmentShader.replace('#include <color_fragment>', `
-      float big = n3(vAt * 2.1), mid = n3(vAt * 6.), fine = n3(vAt * 24.), dust = n3(vAt * 64.);
-      float edge = 1. - abs(normalize(vN0).z); edge = smoothstep(.3, .8, edge) * (1. - smoothstep(.95, 1., edge));
-      // chips, and long fine scratches from pockets and locks
-      float chip = smoothstep(.6, .625, big * .36 + mid * .36 + fine * .28 + edge * .07);
+    s.fragmentShader = 'uniform vec3 dark;' + NOISE + '\n' + s.fragmentShader.replace('#include <color_fragment>', `
+      // each octave is turned against the last, so no grid shows through
+      mat3 R = mat3(.36, .48, -.8, -.8, .6, 0., .48, .64, .6);
+      vec3 p1 = R * vAt * 2.3 + 3.1, p2 = R * p1 * 2.1, p3 = R * p2 * 2.2, p4 = R * p3 * 2.1, p5 = R * p4 * 2.3;
+      float big = n3(p1), mid = n3(p2), fine = n3(p3), grit = n3(p4), dust = n3(p5);
+      float rough = big * .42 + mid * .25 + fine * .17 + grit * .1 + dust * .06;
+      // clouds of tarnish, thicker on the sides than on the faces
+      float cloud = smoothstep(.44, .64, rough + (1. - abs(normalize(vN0).z)) * .05);
+      float pit = smoothstep(.66, .74, fine * .45 + grit * .35 + dust * .2);
       vec3 q = vec3(vAt.x * 1.2 + vAt.y * .8, vAt.y * 1.1 - vAt.x * .9, vAt.z);
-      float line1 = smoothstep(.86, .9, n3(vec3(q.x * 46., q.y * 2.2, 3.))), line2 = smoothstep(.87, .91, n3(vec3(vAt.x * 3., vAt.y * 40., 7.)));
-      float mark = max(chip, max(line1, line2) * .75);
-      diffuseColor.rgb *= .84 + .26 * mid + .08 * (dust - .5);
-      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(.34))) + .03, .05 + .14 * big);
-      diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.055, .058, .065), vec3(.19, .19, .2), fine), mark * .8);
-      diffuseColor.rgb *= 1. - .3 * smoothstep(.55, .85, n3(vAt * 3.7 + 9.)) * (1. - chip);`)
-      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = mix(metalnessFactor, .3, chip);')
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, .8, chip) + .06 * (fine - .5);');
+      float mark = max(smoothstep(.84, .9, n3(vec3(q.x * 46., q.y * 2.2, 3.))), smoothstep(.86, .92, n3(vec3(vAt.x * 3., vAt.y * 40., 7.))));
+      float old = clamp(cloud * .62 + pit * .5, 0., .85);
+      diffuseColor.rgb *= .9 + .2 * (dust - .5);
+      diffuseColor.rgb = mix(diffuseColor.rgb, dark, old * (1. - mark * .5));`)
+      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = mix(metalnessFactor, .55, old);')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + .3 * old + .14 * (fine - .5) - .1 * mark, .2, 1.);');
   };
   return m;
 }
@@ -136,7 +150,7 @@ function mount(el) {
   const sun = new DirectionalLight('#fff0d5', main ? 2 : 1.75); sun.position.set(-3, 5, 6); scene.add(sun);
   for (const [geo, color] of main ? mainKey() : smallKey(name, svg.outerHTML)) key.add(new Mesh(geo, worn(color)));
   const pivot = new Group(); pivot.add(key); scene.add(pivot);
-  const [top, bottom] = main ? [2.05, -5.6] : [-0.1, -7.35];
+  const [top, bottom] = main ? [1.78, -5.5] : [-0.1, -7.35];
   key.position.y = -(top + bottom) / 2;
   const camera = new PerspectiveCamera(16, 1, 1, 100), tall = (top - bottom) * 1.06;
   camera.position.z = tall / 2 / Math.tan((8 * Math.PI) / 180);

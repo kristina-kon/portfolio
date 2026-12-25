@@ -74,18 +74,6 @@ export const objects = {
   yuma: () => svg(400, 400, bud()),
 };
 
-// ---- Case study heroes ------------------------------------------------
-export function seabed() {
-  const W = 1600, H = 1000, r = rng(8);
-  let s = `<rect width="${W}" height="${H}" fill="#0f1a26"/>`;
-  for (let i = 0; i < 9; i++) { let d = `M-20 1100V${80 + i * 112}`; for (let x = 0; x < W; x += 240) d += `q60 ${n(-30 - r() * 20)} 120 0t120 0`; s += path(d + 'V1100Z', ['#13212e', '#182a37', '#1d3340', '#233c47', '#2c464c', '#3b5150', '#53594d', '#6d6148', '#7f6844'][i], 2); }
-  for (let i = 0; i < 30; i++) { const x = r() * W, h = 240 + r() * 480; let d = `M${n(x)} 1020`, y = 1020, k = 1; while (y > 1020 - h) { d += `q${26 * k} -30 0 -60`; y -= 60; k *= -1; } s += path(d, 'none', 17) + path(d, 'none', 11, ['#1c2b2c', '#26352a', '#5f241b', '#31493f'][i % 4]); }
-  const G = ['#a97a2c', '#d3b06a', '#6d3f1c'], R = ['#8a5550', '#c7a593', '#5f241b'], B = ['#4b5c74', '#a3afbb', '#28364a'], M = ['#5d5069', '#a99ab2', '#352c44'], L = ['#8f3022', '#cda37c', '#4d1a14'], O = ['#c4b592', '#e3d9bd', '#7d6b4a'];
-  for (const [x, y, R0, a, t] of [[800, 480, 310, -20, G], [240, 370, 165, 140, R], [1390, 510, 190, 60, B], [1130, 150, 96, 200, L], [470, 800, 130, 80, M], [1060, 860, 112, 10, R], [470, 130, 80, 260, O], [110, 790, 104, 30, O], [1330, 860, 88, 120, G]]) s += g(x, y, a, 1, ammonite(R0, t));
-  for (let i = 0; i < 60; i++) s += circ(r() * W, r() * H, 3 + r() * 7, 'none', 1.6, '#8f9c97');
-  return [svg(W, H, s), W, H];
-}
-
 // ---- Ornament ---------------------------------------------------------
 // 9-slice frame: tulips and points between two rules, corners as rosettes.
 export function frame(ground, a, b) {
