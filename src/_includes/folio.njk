@@ -2,7 +2,7 @@
 layout: base.njk
 section: work
 ---
-{# A case study set like a printed page: one ink on warm paper, big lines laid
+{# A case study set like a printed page: dark ink on white, big lines laid
    over the pictures, small type hung from a narrow column of labels. #}
 {% macro picture(p, first) %}<img src="/assets/photos/{{ p.src }}" alt="{{ p.alt }}" width="{{ p.w }}" height="{{ p.h }}"{% if not first %} loading="lazy"{% endif %}>{% endmacro %}
 <main id="main" class="folio">

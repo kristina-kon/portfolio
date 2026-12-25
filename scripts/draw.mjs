@@ -1,9 +1,10 @@
-// Draws the doors, keys, frames and case art into src/assets/art. Run: npm run draw
+// Draws the doors, key, roundels, frames and case art into src/assets/art. Run: npm run draw
 import fs from 'node:fs';
 import sharp from 'sharp';
 import { print } from './print.mjs';
 import { door, DOOR, hinge, plate } from './door.mjs';
-import { heads, keySvg, mainSvg } from './keys.mjs';
+import { mainSvg } from './keys.mjs';
+import { roundels, roundel } from './roundels.mjs';
 import { objects, frame, initial } from './objects.mjs';
 
 const OUT = 'src/assets/art/', INC = 'src/_includes/art/';
@@ -16,8 +17,8 @@ if (want('door')) await (await print(sharp, door(), ...DOOR, [[900, 196, 620, '#
 if (want('rest')) {
 // Yuma still uses its drawing; the others were replaced by photos and are kept in archive/.
 fs.writeFileSync(OUT + 'yuma.svg', objects.yuma());
-// Keys, flat. site.js puts the solid ones (scripts/keys3d.js) in their place.
-for (const k of Object.keys(heads)) fs.writeFileSync(INC + 'key-' + k + '.svg', keySvg(k));
+for (const k of Object.keys(roundels)) await sharp(Buffer.from(roundel(k)), { density: 80 }).resize(560).webp({ quality: 86, alphaQuality: 90 }).toFile(OUT + `roundel-${k}.webp`);
+// The key, flat. site.js puts the solid one (scripts/keys3d.js) in its place.
 fs.writeFileSync(INC + 'key-main.svg', mainSvg());
 fs.writeFileSync(INC + 'key-close.svg', mainSvg(true));
 fs.writeFileSync(OUT + 'hinge.svg', hinge());

@@ -59,9 +59,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .float { position: absolute; left: var(--x); top: var(--y); width: var(--w); overflow: hidden; will-change: transform; }
 .js .float { opacity: 0; }
 .float img { width: 100%; height: 100%; object-fit: cover; transition: scale 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
-.float span { position: absolute; left: 0; bottom: 0; padding: 3px 10px; background: #fff; color: var(--ink); font-size: 0.875rem; font-weight: 400; translate: 0 101%; transition: translate 0.3s; }
 .float:hover img, .float:focus-visible img { scale: 1.06; }
-.float:hover span, .float:focus-visible span { translate: 0; }
 .hero.is-leaving > * { transition: opacity 0.35s; opacity: 0 !important; }
 /* The image that was clicked, on its way to being the case. */
 .into { position: fixed; z-index: 100; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
@@ -82,10 +80,9 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .why-item { display: grid; grid-template-columns: auto minmax(0, 400px); gap: clamp(20px, 2.4vw, 34px); align-items: center; justify-content: center; padding: 0 clamp(16px, 2vw, 30px); }
 .why-item:nth-child(even) { border-left: 1px solid var(--rule); }
 .why-item:nth-child(n + 3) { border-top: 1px solid var(--rule); }
-.why-key { width: 88px; height: 170px; color: #6e4c22; }
-.why-item:nth-child(1) .why-key { color: #7b7f86; }
-.why-item:nth-child(2) .why-key { color: #a4512d; }
-.why-item:nth-child(4) .why-key { color: #3f4046; }
+.why-art { width: clamp(136px, 12.4vw, 178px); height: auto; transition: rotate 1.4s cubic-bezier(0.3, 1.2, 0.5, 1); }
+/* The two halves are alike: half a turn brings the same picture back. */
+.why-item:hover .why-art { rotate: 180deg; }
 [data-key3d] svg, [data-key3d] canvas { display: block; width: 100%; height: 100%; }
 .why-item h3 { font-size: 1.25rem; margin-bottom: 0.5em; }
 .why-item p { font-size: 1.0625rem; line-height: 1.55; text-wrap: wrap; }
@@ -277,11 +274,10 @@ a.project-link::after { content: ''; position: absolute; inset: 0; }
 .trio-tight > div { gap: 0; }
 .trio img { width: 100%; aspect-ratio: 5 / 6; object-fit: cover; }
 figcaption { margin-top: 12px; text-align: center; font-size: 0.95rem; }
-.results { position: relative; width: min(780px, 100vw - 2 * var(--gutter)); margin: 90px 0 0 50%; transform: translateX(-50%); padding: 44px clamp(24px, 5vw, 60px) 44px clamp(112px, 22vw, 190px); background: var(--deep); color: var(--cream); }
+.results { position: relative; width: min(780px, 100vw - 2 * var(--gutter)); margin: 90px 0 0 50%; transform: translateX(-50%); padding: 44px clamp(24px, 5vw, 60px) 44px clamp(150px, 25vw, 262px); background: var(--deep); color: var(--cream); }
 .results h2 { font-size: 1.5rem; font-weight: 600; margin-bottom: 0.5em; }
 .results p { font-size: clamp(1.1rem, 1.8vw, 1.35rem); line-height: 1.5; }
-.results-key { position: absolute; left: clamp(12px, 4vw, 48px); top: 50%; height: min(118%, 53vw); translate: 0 -50%; color: #c08a3a; }
-.results-key svg { height: 100%; }
+.results-art { position: absolute; left: clamp(12px, 3vw, 36px); top: 50%; width: clamp(110px, 17vw, 190px); height: auto; translate: 0 -50%; }
 .todo { padding: 18px 20px; border: 1px dashed #a5a2ad; }
 .todo b { display: inline-block; margin-right: 8px; padding: 2px 8px; background: var(--deep, #17151f); color: var(--cream); font-weight: 500; font-size: 0.95rem; line-height: 1.4; }
 .next { display: flex; align-items: center; gap: clamp(24px, 4vw, 56px); width: min(780px, 100% - 2 * var(--gutter)); margin: 0 auto 110px; padding-top: 40px; border-top: 1px solid var(--rule); text-decoration: none; }
@@ -290,38 +286,38 @@ figcaption { margin-top: 12px; text-align: center; font-size: 0.95rem; }
 .next:hover strong { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.12em; }
 
 /* ---- Folio: a case study set like a printed page ----
-   One ink for everything. It has to read on the paper and over the pictures,
-   where the big lines cross them. */
-.folio-page { --paper: #f6f4ef; --ink: #c2351d; --rule: #c2351d40; background: var(--paper); }
-.folio-page .nav { --brick: #c2351d; }
-.folio-page .nav.is-boxed { background: var(--paper); border-color: var(--rule); }
-.folio-page .footer-name { color: #ece7dd; }
-.folio-page ::selection { background: var(--ink); color: var(--paper); }
-.folio { --col: 40%; width: min(1200px, 100% - 2 * var(--gutter)); margin: 0 auto; padding: clamp(110px, 11vw, 160px) 0 0; font-weight: 400; }
+   Big lines cross the edges of the pictures: dark on the paper, light on the
+   dark pictures. */
+.folio-page .nav.is-boxed { background: #fff; }
+.folio { --col: 40%; width: min(1200px, 100% - 2 * var(--gutter)); margin: 0 auto; padding: clamp(110px, 11vw, 160px) 0 0; }
 .sheet { margin-bottom: clamp(120px, 15vw, 220px); }
 .sheet-kicker { display: block; margin-bottom: 14px; text-align: center; font-size: 0.9375rem; }
-.sheet-say { position: relative; z-index: 1; font: 400 clamp(2rem, 5.9vw, 5.5rem)/0.98 var(--name); letter-spacing: -0.02em; text-align: center; text-transform: uppercase; text-wrap: balance; color: #d63f20; }
+.sheet-say { position: relative; z-index: 1; font: 800 clamp(2.2rem, 6.2vw, 5.8rem)/1 var(--title); letter-spacing: -0.045em; text-align: center; text-wrap: balance; color: #e8eae0; mix-blend-mode: difference; }
 .sheet-say span { display: block; }
-.sheet-pics { position: relative; margin-top: clamp(-4.6rem, -4.9vw, -1.6rem); }
+/* With script: dark letters, and a white copy cut to the picture they cross. */
+.sheet-say.is-cut { color: inherit; mix-blend-mode: normal; }
+.sheet-say .say-light { position: absolute; inset: 0; color: #fff; pointer-events: none; }
+.sheet-pics { position: relative; margin-top: clamp(-5.7rem, -6.1vw, -2.16rem); }
 .sheet-pics img { width: 100%; height: auto; }
 .sheet-tall figure { width: var(--col); margin: 0 auto; }
+.sheet-pics.is-wide { --col: 62%; margin-top: clamp(18px, 2vw, 30px); } /* this one carries words of its own */
 .sheet-side { position: absolute; left: calc(50% + var(--col) / 2 + 20px); top: clamp(5rem, 8vw, 8rem); width: 196px; max-width: calc(50% - var(--col) / 2 - 20px); font-size: 0.9375rem; line-height: 1.45; }
 .sheet-side img { width: 130px; margin-top: 18px; }
 .sheet-close { width: 86%; margin: -2.05em 0 0 5%; font-size: clamp(1.8rem, 4.7vw, 4.4rem); text-align: left; }
 .sheet-notes { display: grid; grid-template-columns: calc(50% - var(--col) / 2 - 24px) var(--col); gap: 34px 24px; margin-top: clamp(40px, 5vw, 72px); line-height: 1.6; }
 .sheet-notes > h3 { text-align: right; padding-top: 0.12em; }
-.sheet h3 { font: 500 0.9375rem/1.5 var(--body); }
+.sheet h3 { font: 600 0.9375rem/1.5 var(--title); }
 .sheet-notes p + p { margin-top: 1em; }
 .sheet-lists { grid-column: 2 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 44px 36px; width: calc(100% + 60px); margin-top: 24px; font-size: 1rem; }
-.sheet-lists h3, .sheet-traits h3 { font: 400 1.35rem/1.2 var(--name); margin-bottom: 0.6em; }
+.sheet-lists h3, .sheet-traits h3 { font: 700 1.25rem/1.25 var(--title); letter-spacing: -0.015em; margin-bottom: 0.6em; }
 .sheet-lists li { line-height: 1.45; padding: 0.22em 0; }
-.sheet-colours { display: flex; }
+.sheet-colours { display: flex; border: 1px solid var(--rule); }
 .sheet-colours li { flex: 1; height: 64px; }
 .sheet-traits { margin-top: clamp(64px, 8vw, 120px); text-align: center; }
-.sheet-traits ul { font: 400 clamp(2rem, 5.9vw, 5.5rem)/1.04 var(--name); letter-spacing: -0.02em; text-transform: uppercase; }
-/* Boards and screens: never larger than they were drawn. The line only stands
-   on those that are busy or carry words of their own. */
-.sheet-pair .sheet-pics, .sheet-three .sheet-pics { margin-top: clamp(-0.75rem, -0.8vw, -0.25rem); }
+.sheet-traits ul { font: 800 clamp(2.2rem, 6.2vw, 5.8rem)/1.06 var(--title); letter-spacing: -0.045em; }
+/* Boards and screens: never larger than they were drawn. The line stays
+   clear of those that are busy or carry words of their own. */
+.sheet-pair .sheet-pics, .sheet-three .sheet-pics { margin-top: clamp(18px, 2vw, 30px); }
 .sheet-pair .sheet-pics, .sheet-three .sheet-pics, .sheet-four .sheet-pics { display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; }
 .sheet-pair figure:nth-child(1) { grid-column: 1 / 9; }
 .sheet-pair figure:nth-child(2) { grid-column: 6 / 13; }
@@ -459,7 +455,7 @@ section.slide-words h2 { font-size: clamp(2rem, 3.6vw, 3.4rem); }
   .work { scroll-margin-top: -10px; }
   .offer { padding-block: 100px 80px; }
   .why-item { gap: 18px; justify-content: start; }
-  .why-key { width: 72px; height: 140px; }
+  .why-art { width: 104px; }
   .offer-grid { grid-template-columns: 1fr; }
   .offer-grid > div { padding: 36px 20px; }
   .offer-grid > div + div { border-left: 0; border-top: 1px solid var(--rule); }
@@ -480,14 +476,14 @@ section.slide-words h2 { font-size: clamp(2rem, 3.6vw, 3.4rem); }
     .stage-facts { padding-block: 16px; font-size: 0.95rem; }
   .stage-facts dl { gap: 6px 24px; }
   .stage-facts h1 { width: 100%; font-size: 1.8rem; }
-  .results { padding-left: 32vw; }
-  .results-key { left: 10px; height: 44vw; }
+  .results { padding-left: 34vw; }
+  .results-art { left: 12px; width: 26vw; }
   .trio > div { gap: 8px; }
   .trio-tight > div { gap: 0; }
 
   .folio { --col: 74%; }
   .sheet-say { font-size: 9.4vw; }
-  .sheet-tall .sheet-pics, .sheet-four .sheet-pics { margin-top: -5vw; }
+  .sheet-tall .sheet-pics:not(.is-wide), .sheet-four .sheet-pics { margin-top: -9.2vw; }
   .sheet-side { position: static; display: flex; align-items: flex-end; gap: 16px; width: auto; max-width: none; margin-top: 18px; }
   .sheet-side img { width: 84px; order: -1; margin: 0; }
   .sheet-close { width: 100%; margin: 48px 0 0; font-size: 8.4vw; }

@@ -1,22 +1,22 @@
 {
   "why": [
     {
-      "key": "global",
+      "art": "globe",
       "title": "Global adapter",
       "text": "I help brands find common ground with diverse audiences and cultures."
     },
     {
-      "key": "bridge",
+      "art": "bridge",
       "title": "Bridge between creativity and technology",
       "text": "I translate complex products and ideas into language that’s clear to clients and users."
     },
     {
-      "key": "works",
+      "art": "works",
       "title": "Creator of strategies that work",
       "text": "The projects I lead aren’t just beautiful ideas, they are practical solutions that deliver real results."
     },
     {
-      "key": "hybrid",
+      "art": "hybrid",
       "title": "Hybrid expert",
       "text": "I combine analytics, branding and management to create comprehensive solutions."
     }

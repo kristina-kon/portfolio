@@ -12,9 +12,9 @@
 <script>document.documentElement.classList.add('js')</script>
 {% if section == 'work' %}<script>
 // Arriving from an image that has just grown to the whole screen: put it back
-// up before the first paint. site.js then turns it into the page.
-{ const from = sessionStorage.getItem('into'); sessionStorage.removeItem('into');
-  if (from && from.split(' ')[0] === location.pathname) { const i = new Image(); i.className = 'into'; i.decoding = 'sync'; i.alt = ''; i.src = from.split(' ')[1]; document.documentElement.append(i); } }
+// up before the first paint, and remember it as this visit's hero.
+{ const from = JSON.parse(sessionStorage.getItem('into')); sessionStorage.removeItem('into');
+  if (from?.path === location.pathname) { history.replaceState({ into: from }, ''); const i = new Image(); i.className = 'into'; i.decoding = 'sync'; i.alt = ''; i.src = from.src; i.style.objectPosition = from.pos; document.documentElement.append(i); } }
 </script>{% endif %}
 </head>
 <body class="{{ pageClass }}">
@@ -31,6 +31,16 @@
     <i class="nav-mark" data-mark></i>
 </nav>
 {{ content | safe }}
+{% if section == 'work' %}<script>
+// The image the visitor chose is the hero of the case, also after a reload.
+{ const h = history.state?.into, hero = document.querySelector('.stage-hero > img, .sheet-pics img');
+  if (h && hero) {
+    hero.removeAttribute('width'); hero.removeAttribute('height');
+    hero.src = h.src; hero.alt = h.alt; hero.style.objectPosition = h.pos;
+    if (hero.closest('.stage')) document.querySelector('.nav').classList.toggle('is-light', !!h.light);
+    hero.closest('.sheet-pics')?.classList.toggle('is-wide', !!h.wide);
+  } }
+</script>{% endif %}
 {% if not bare %}
 <footer class="footer">
   <div class="footer-row">

@@ -135,7 +135,7 @@ if (floats) {
 
 // ---- From an image into its case -----------------------------------------
 // The clicked image grows until it is the screen; the case opens with the same
-// image already up (see base.njk), which then settles into the case's own.
+// image already up (see base.njk), which then settles into place as its hero.
 const SWIFT = 'cubic-bezier(0.7, 0, 0.15, 1)';
 const box = (r) => ({ left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
 for (const link of document.querySelectorAll('[data-into]')) {
@@ -150,11 +150,13 @@ for (const link of document.querySelectorAll('[data-into]')) {
     if ($('.into')) return;
     const img = $('img', link), big = img.cloneNode();
     big.className = 'into';
-    big.removeAttribute('style');
+    const look = JSON.parse(link.dataset.into);
     document.body.append(big);
     link.closest('.hero')?.classList.add('is-leaving');
-    await big.animate([box(link.getBoundingClientRect()), box({ left: 0, top: 0, width: innerWidth, height: innerHeight })], { duration: 850, easing: SWIFT, fill: 'both' }).finished;
-    try { sessionStorage.setItem('into', `${link.pathname} ${img.getAttribute('src')}`); } catch { /* the case simply opens */ }
+    const grown = big.animate([{ ...box(link.getBoundingClientRect()), objectPosition: '50% 50%' }, { ...box({ left: 0, top: 0, width: innerWidth, height: innerHeight }), objectPosition: look.pos }], { duration: 850, easing: SWIFT, fill: 'both' }).finished;
+    // Never hold the visitor back if the browser is too busy to animate.
+    await Promise.race([grown, new Promise((ok) => setTimeout(ok, 1400))]);
+    try { sessionStorage.setItem('into', JSON.stringify({ path: link.pathname, src: img.getAttribute('src'), ...look })); } catch { /* the case simply opens */ }
     location.href = link.href;
   });
 }
@@ -176,17 +178,13 @@ addEventListener('pageshow', (e) => {
     document.documentElement.append(veil);
     const ready = Promise.race([Promise.all([goal.decode(), document.fonts.ready]), new Promise((ok) => setTimeout(ok, 1500))]).catch(() => {});
     ready.then(async () => {
-      const same = goal.getAttribute('src') === big.getAttribute('src');
       const full = { left: 0, top: 0, width: innerWidth, height: innerHeight }, place = goal.getBoundingClientRect();
       const move = { duration: 1000, easing: SWIFT, fill: 'both' };
-      // If the case opens with another picture, that one comes through on the way.
-      const next = same ? null : Object.assign(goal.cloneNode(), { className: 'into', alt: '' });
-      if (next) { next.style.objectPosition = getComputedStyle(goal).objectPosition; next.style.zIndex = 101; document.documentElement.append(next); next.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: 120, easing: 'ease-in-out', fill: 'both' }); next.animate([box(full), box(place)], move); }
       veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, delay: 700, fill: 'both' });
       await big.animate([box(full), box(place)], move).finished;
       // Landed: the page's own picture is underneath, with whatever stands on it.
-      await Promise.all([big, next].map((el) => el?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, fill: 'both' }).finished));
-      for (const el of [big, veil, next]) el?.remove();
+      await big.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, fill: 'both' }).finished;
+      big.remove(); veil.remove();
     });
   }
 }
@@ -421,4 +419,23 @@ if (deck) {
     spent = true;
   }, { passive: false });
   update();
+}
+
+// ---- Lines that cross a picture ------------------------------------------
+// White where a line lies over the picture, dark on the paper: a white copy of
+// the words, cut to the picture's edges.
+for (const say of document.querySelectorAll('.sheet-tall .sheet-say, .sheet-four .sheet-say')) {
+  const pic = say.parentElement.querySelector('figure');
+  const light = document.createElement('span');
+  light.className = 'say-light';
+  light.ariaHidden = 'true';
+  light.innerHTML = say.innerHTML;
+  say.append(light);
+  say.classList.add('is-cut');
+  const cut = () => {
+    const a = say.getBoundingClientRect(), b = pic.getBoundingClientRect();
+    light.style.clipPath = `inset(${b.top - a.top}px ${a.right - b.right}px ${a.bottom - b.bottom}px ${b.left - a.left}px)`;
+  };
+  new ResizeObserver(cut).observe(pic);
+  new ResizeObserver(cut).observe(say);
 }
