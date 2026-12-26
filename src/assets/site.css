@@ -157,7 +157,7 @@ a.project-link::after { content: ''; position: absolute; inset: 0; }
 .offer-text { padding: 44px clamp(20px, 4vw, 52px) 52px; }
 .offer-text p { max-width: 34em; }
 .offer-text ul { margin-top: 1.4em; }
-.offer-text li { position: relative; padding-left: 0.8em; font-size: clamp(1.15rem, 3vw, 1.8rem); line-height: 1.35; letter-spacing: -0.01em; }
+.offer-text li { position: relative; padding-left: 0.8em; font-size: clamp(1.15rem, 3vw, 1.8rem); letter-spacing: -0.01em; }
 .offer-text li::before { content: '·'; position: absolute; left: 0.1em; font-weight: 700; }
 .offer-art { position: relative; overflow: hidden; }
 /* Clear of the top, where no line would explain a cut; it runs off the side and
