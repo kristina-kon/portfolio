@@ -32,17 +32,30 @@
 </script>{% endif %}
 </head>
 <body class="{{ pageClass }}">
-<nav class="nav{% if hero %} is-boxed{% endif %}" aria-label="Main" data-nav>
+{# At the top of the page the links stand in the middle; past the hero the k takes over. #}
+<nav class="nav{% if hero %} is-boxed{% endif %}" aria-label="Main">
     {% if section == 'home' %}
-    <a href="#top" data-home>Home</a>
-    <a href="#work" data-spy="work">Work</a>
-    <a href="#about" data-spy="about">About</a>
+    <a href="#work">Work</a>
+    <a href="#about">About</a>
     {% else %}
     <a href="/">Home</a>
     <a href="/work/"{% if section == 'work' %} aria-current="true"{% endif %}>Work</a>
     <a href="/about/"{% if section == 'about' %} aria-current="page"{% endif %}>About</a>
     {% endif %}
-    <i class="nav-mark" data-mark></i>
+</nav>
+<nav class="kmenu" aria-label="Quick menu" data-kmenu>
+  <button type="button" aria-expanded="false" aria-label="Menu">{% include "k.njk" %}</button>
+  <div class="kmenu-fold"><div>
+    {% if section == 'home' %}
+    <a href="#top" data-label="Home">Home</a>
+    <a href="#work" data-label="Work" data-spy="work">Work</a>
+    <a href="#about" data-label="About" data-spy="about">About</a>
+    {% else %}
+    <a href="/" data-label="Home">Home</a>
+    <a href="/work/" data-label="Work"{% if section == 'work' %} aria-current="true"{% endif %}>Work</a>
+    <a href="/about/" data-label="About"{% if section == 'about' %} aria-current="page"{% endif %}>About</a>
+    {% endif %}
+  </div></div>
 </nav>
 {{ content | safe }}
 {% if section == 'work' %}<script>

@@ -41,18 +41,26 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
    baseline and the bottom of the line box in Plus Jakarta Sans. */
 .big { position: relative; z-index: 1; font-weight: 800; font-size: clamp(2.5778rem, 6.7vw, 5.3333rem); line-height: 1; letter-spacing: -0.045em; margin-bottom: -0.092em; }
 
-/* ---- Menu: plain words on white, a box over pictures and once the page has moved ---- */
-.nav { position: fixed; z-index: 30; top: 14px; left: 50%; translate: -50% 0; display: flex; height: 38px; padding: 0 6px; font-size: 0.8333rem; font-weight: 400; white-space: nowrap; border: 1px solid transparent; transition: background-color 0.3s, border-color 0.3s, color 0.3s; }
-.nav.is-boxed { background: #fff; border-color: #aaa5b5; color: var(--ink); }
-.nav a { padding: 0 14px; line-height: 37px; text-decoration: none; }
-.nav a:hover { color: var(--brick); }
-.nav a:focus-visible { outline-offset: -5px; }
-/* On the home page the way back only appears when there is one. */
-.js .nav [data-home] { max-width: 0; padding-inline: 0; overflow: hidden; visibility: hidden; opacity: 0; transition: max-width 0.4s, padding 0.4s, opacity 0.3s, visibility 0.4s; }
-.js .nav.has-home [data-home] { max-width: 80px; padding-inline: 14px; visibility: visible; opacity: 1; }
-/* Where you are: a line as wide as the word. */
-.nav-mark { position: absolute; left: 0; bottom: -2px; height: 3px; background: var(--brick); }
-.nav-mark.is-set { transition: transform 0.45s cubic-bezier(0.3, 1.2, 0.5, 1), width 0.45s; }
+/* ---- Menu: plain words at the top of the page (in a box over pictures); they
+   leave with it, and past the hero a k at the left unfolds into the same links ---- */
+.nav { position: absolute; z-index: 30; top: 14px; left: 50%; translate: -50% 0; display: flex; height: 38px; padding: 0 6px; font-size: 0.8333rem; font-weight: 400; white-space: nowrap; transition: opacity 0.3s, visibility 0.3s; }
+.nav.is-boxed { background: #fff; }
+.nav a { padding: 0 14px; line-height: 38px; text-decoration: none; }
+.nav a:hover, .kmenu a:hover { color: var(--brick); }
+.nav a[aria-current], .kmenu a[aria-current] { font-weight: 700; }
+.nav a:focus-visible, .kmenu :focus-visible { outline-offset: -5px; }
+.is-past .nav { opacity: 0; visibility: hidden; }
+.kmenu { position: fixed; z-index: 30; left: clamp(12px, 1.9vw, 32px); top: clamp(12px, 1.9vw, 24px); display: flex; height: 48px; overflow: hidden; background: #fff; border-radius: 10px; box-shadow: 0 0 0 1px #17151f24; font-size: 0.8333rem; font-weight: 400; white-space: nowrap; opacity: 0; visibility: hidden; translate: 0 -12px; transition: opacity 0.3s, visibility 0.3s, translate 0.4s cubic-bezier(0.3, 0.9, 0.3, 1); }
+.is-past .kmenu { opacity: 1; visibility: visible; translate: none; }
+.kmenu button { flex: none; width: 48px; height: 48px; padding: 0; }
+.kmenu svg { display: block; width: 44px; height: 44px; margin: auto; }
+.kmenu-fold { width: 0; overflow: hidden; transition: width 0.45s cubic-bezier(0.3, 0.9, 0.3, 1); }
+.kmenu-fold > div { display: flex; width: max-content; padding-right: 8px; }
+.kmenu a { padding: 0 11px; line-height: 48px; text-align: center; text-decoration: none; }
+/* Room for the bold word is always kept, so the others never move. */
+.kmenu a::after { content: attr(data-label); display: block; height: 0; overflow: hidden; visibility: hidden; font-weight: 700; }
+.kmenu.is-open .kmenu-fold, .kmenu:has(a:focus-visible) .kmenu-fold { width: var(--open, 220px); }
+@media (hover: hover) { .kmenu:hover .kmenu-fold { width: var(--open, 220px); } }
 
 /* ---- Home hero ---- */
 .hero { isolation: isolate; position: relative; height: 100svh; min-height: 560px; max-height: 1000px; overflow: hidden; }
@@ -311,7 +319,6 @@ figcaption { margin-top: 12px; text-align: center; font-size: 0.8444rem; }
 /* ---- Folio: a case study set like a printed page ----
    Big lines cross the edges of the pictures: dark on the paper, light on the
    dark pictures. */
-.folio-page .nav.is-boxed { background: #fff; }
 .folio { --col: 40%; width: min(1200px, 100% - 2 * var(--gutter)); margin: 0 auto; padding: clamp(110px, 11vw, 160px) 0 0; }
 .sheet { margin-bottom: clamp(120px, 15vw, 220px); }
 .sheet-kicker { display: block; margin-bottom: 14px; text-align: center; font-size: 0.8333rem; }

@@ -12,33 +12,27 @@ function whileVisible(el, fn) {
   }).observe(el);
 }
 
-// ---- Menu: a line under the word shows where you are ----------------------
-const nav = $('[data-nav]');
+// ---- Menu: links at the top of the page, a k that unfolds past the hero ----
 {
-  const mark = $('[data-mark]'), links = [...nav.querySelectorAll('a')], home = $('[data-home]'), hero = $('.hero');
-  const place = () => {
-    const a = links.find((l) => l.hasAttribute('aria-current'));
-    mark.hidden = !a;
-    if (!a) return;
-    const css = getComputedStyle(a), left = parseFloat(css.paddingLeft);
-    mark.style.transform = `translateX(${a.offsetLeft + left}px)`;
-    mark.style.width = `${a.offsetWidth - left - parseFloat(css.paddingRight)}px`;
-  };
-  // Words first; the box comes with the first scroll (over a picture it is always there), "Home" once the hero has gone.
+  const menu = $('[data-kmenu]'), knob = $('button', menu), fold = $('.kmenu-fold', menu), links = [...menu.querySelectorAll('a')], hero = $('.hero, .stage');
+  const open = (yes) => { menu.classList.toggle('is-open', yes); knob.setAttribute('aria-expanded', yes); };
+  // A deck turns its pages sideways, and says itself when the hero is behind (below).
   const settle = () => {
-    if (!$('.stage')) nav.classList.toggle('is-boxed', scrollY > 24);
-    if (!home) return;
-    const past = hero.getBoundingClientRect().bottom < 60;
-    if (past === nav.classList.contains('has-home')) return;
-    nav.classList.toggle('has-home', past);
-    // The words make room, and the line stays under its own.
-    mark.classList.remove('is-set');
-    const until = performance.now() + 460;
-    const follow = (t) => { place(); if (t < until) requestAnimationFrame(follow); else mark.classList.add('is-set'); };
-    requestAnimationFrame(follow);
+    if ($('[data-deck]')) return;
+    document.documentElement.classList.toggle('is-past', hero ? hero.getBoundingClientRect().bottom < 60 : scrollY > 90);
+    open(false);
   };
   addEventListener('scroll', settle, { passive: true });
   settle();
+  knob.addEventListener('click', () => open(!menu.classList.contains('is-open')));
+  // With a mouse it opens on its own, and closes when the pointer leaves.
+  menu.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') open(false); });
+  addEventListener('pointerdown', (e) => { if (!menu.contains(e.target)) open(false); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('is-open')) { open(false); knob.focus(); } });
+  const size = () => menu.style.setProperty('--open', `${fold.firstElementChild.offsetWidth}px`);
+  document.fonts.ready.then(size);
+  addEventListener('resize', size);
+  size();
 
   const spies = links.filter((l) => l.dataset.spy).map((l) => [l, document.getElementById(l.dataset.spy)]);
   if (spies.length) {
@@ -46,14 +40,12 @@ const nav = $('[data-nav]');
       if (now?.hasAttribute('aria-current')) return;
       for (const [l] of spies) l.removeAttribute('aria-current');
       now?.setAttribute('aria-current', 'true');
-      place();
     };
-    // After a click the line goes straight to its word and waits there until the
-    // page has arrived, instead of stopping at every section on the way.
+    // After a click its word is bold at once, and no other on the way there.
     let going = false, idle = 0;
     const arrive = () => { if (going) { going = false; update(); } };
     for (const [l] of spies) l.addEventListener('click', () => { show(l); going = true; });
-    home.addEventListener('click', () => { going = false; });
+    links[0].addEventListener('click', () => { going = false; });
     addEventListener('scrollend', arrive);
     for (const type of ['wheel', 'touchmove', 'keydown']) addEventListener(type, () => { going = false; }, { passive: true });
     const update = () => {
@@ -70,10 +62,6 @@ const nav = $('[data-nav]');
     addEventListener('scroll', update, { passive: true });
     update();
   }
-  // No sliding on arrival, only between sections.
-  document.fonts.ready.then(() => { place(); setTimeout(() => mark.classList.add('is-set'), 100); });
-  addEventListener('resize', place);
-  place();
 }
 
 // ---- Keys: solid ones, fetched when the first comes near the screen -----
@@ -228,7 +216,7 @@ const gate = $('[data-gate]');
 if (gate) {
   const slot = gate.parentElement, root = document.documentElement;
   const garden = $('[data-garden]'), scene = $('[data-scene]'), unlock = $('[data-unlock]'), lock = $('[data-lock]');
-  const page = document.querySelectorAll('.nav, .story, .footer');
+  const page = document.querySelectorAll('.nav, .kmenu, .story, .footer');
   const wait = (ms) => new Promise((ok) => setTimeout(ok, still.matches ? 0 : ms));
   let busy = false, open = false;
   // Where the doorway stands in the page, as distances from the edges of the screen.
@@ -388,6 +376,7 @@ if (deck) {
     const i = Math.round(at);
     if (i === now) return;
     now = i;
+    document.documentElement.classList.toggle('is-past', i > 0);
     $('[data-count]').textContent = `${i + 1} / ${slides.length}`;
     $('[data-title]').textContent = slides[i].dataset.name;
     prev.disabled = i === 0;
