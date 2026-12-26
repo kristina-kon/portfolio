@@ -41,7 +41,7 @@ slides:
   - layout: split
     name: The brand audit
     flip: true
-    images: [{ src: aeneis-boxes.webp, alt: "White gift boxes stamped with the Aeneis name", pos: "50% 30%" }]
+    images: [{ src: aeneis-azzurro.webp, alt: "Woman with a pale blue scarf tied over her hair", pos: "50% 0%" }]
     title: What sets it apart
     items: [Transparency, Female run, Personal story, Small craftsmanship manufacturing, Versatile prints, "An intimate, honest, trustful attitude toward partners, clients and business"]
   - layout: split
@@ -56,10 +56,9 @@ slides:
     images: [{ src: aeneis-neck.webp, alt: "Woman with a pale bandana-print scarf knotted at her neck", pos: "50% 38%" }]
     title: What Aeneis is
     items: [A timeless accessory with versatile prints, "A delicate treat, for themselves or their loved ones", "A niche brand: finding it takes some research, which adds value and joy to owning it"]
-  - layout: split
+  - layout: centre
     name: The value proposition
-    flip: true
-    images: [{ src: aeneis-azzurro.webp, alt: "Woman with a pale blue scarf tied over her hair", pos: "50% 0%" }]
+    images: [{ src: aeneis-type.webp, alt: "Sage green scarf with large cropped letters in ivory squares" }]
     title: Confidence in quality and timeless style
     text: Our responsibly produced silk scarves, with a versatile and exclusive design, provide confidence in their quality and timeless styles.
   - layout: say

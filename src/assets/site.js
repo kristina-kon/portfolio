@@ -359,7 +359,7 @@ if (deck) {
   let now = -1, turning = 0, before = 0;
   // Everything that slides in, in reading order. Full-bleed pictures stay put.
   for (const s of slides) {
-    s.querySelectorAll('.slide-text > :not(ul, dl), .slide-cards figure, .slide-say figure, .slide-ending figure, .slide-bullets > li, .slide-words > li, .slide-results > div, .next > *').forEach((el, i) => { el.dataset.in = ''; el.style.setProperty('--i', i); });
+    s.querySelectorAll('.slide-text > :not(ul, dl), .slide-cards figure, .slide-centre figure, .slide-say figure, .slide-ending figure, .slide-bullets > li, .slide-words > li, .slide-results > div, .next > *').forEach((el, i) => { el.dataset.in = ''; el.style.setProperty('--i', i); });
   }
   deck.classList.add('is-live');
   const update = () => {
