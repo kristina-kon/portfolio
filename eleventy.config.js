@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { HtmlBasePlugin } from '@11ty/eleventy';
 import { build } from 'esbuild';
 
@@ -5,6 +7,13 @@ export default function (config) {
   // Puts pathPrefix in front of every link and picture in the pages.
   config.addPlugin(HtmlBasePlugin);
   config.addPassthroughCopy('src/assets');
+  // Goes behind the address of styles and scripts. It changes when they do, so
+  // that a browser never runs an old script on a new page.
+  config.addGlobalData('version', () => {
+    const hash = createHash('sha256');
+    for (const file of ['src/assets/site.css', 'src/assets/site.js', 'scripts/keys3d.js', 'package-lock.json']) hash.update(readFileSync(file));
+    return hash.digest('hex').slice(0, 10);
+  });
   config.addWatchTarget('src/assets');
   // The solid keys, with three.js, in a file of their own.
   config.addWatchTarget('scripts/keys3d.js');
