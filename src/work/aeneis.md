@@ -58,7 +58,10 @@ slides:
     items: [A timeless accessory with versatile prints, "A delicate treat, for themselves or their loved ones", "A niche brand: finding it takes some research, which adds value and joy to owning it"]
   - layout: centre
     name: The value proposition
-    images: [{ src: aeneis-type.webp, alt: "Sage green scarf with large cropped letters in ivory squares" }]
+    images:
+      - { src: aeneis-type.webp, alt: "Sage green scarf with large cropped letters in ivory squares" }
+      - { src: aeneis-pouch.webp, alt: "Burgundy leather pouch with a zip and the Aeneis name in gold" }
+      - { src: aeneis-scrunchie.webp, alt: "Red silk scrunchie with a white bandana print" }
     title: Confidence in quality and timeless style
     text: Our responsibly produced silk scarves, with a versatile and exclusive design, provide confidence in their quality and timeless styles.
   - layout: say

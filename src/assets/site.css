@@ -415,8 +415,9 @@ figcaption { margin-top: 12px; text-align: center; font-size: 0.8444rem; }
 .slide-cards .slide-pics img { --d: 0px; scale: 1; object-fit: contain; }
 
 .slide-centre { display: grid; grid-template-columns: fit-content(100%); place-content: safe center; gap: clamp(20px, 4vh, 40px); padding: 64px var(--gutter) 32px; }
-.slide-centre figure { width: clamp(120px, 24vh, 280px); }
-.slide-centre .slide-pics img { height: auto; scale: 1; animation: none; translate: none; }
+.slide-centre .slide-pics { display: grid; grid-template-columns: repeat(3, minmax(0, 180px)); gap: clamp(12px, 2vw, 28px); }
+.slide-centre figure { aspect-ratio: 1; }
+.slide-centre .slide-pics img { object-fit: contain; scale: 1; animation: none; translate: none; }
 .slide-centre h2 { max-width: 10em; font-size: min(8.2vw, 7.6vh, 4.2667rem); text-wrap: balance; }
 .slide-centre .slide-text > p { max-width: 30em; text-wrap: pretty; }
 
