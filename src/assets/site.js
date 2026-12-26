@@ -151,12 +151,26 @@ for (const link of document.querySelectorAll('[data-into]')) {
     const img = $('img', link), big = img.cloneNode();
     big.className = 'into';
     const look = JSON.parse(link.dataset.into);
+    if (look.as?.includes('cutout')) big.classList.add('is-cutout');
+    // The average colour of the picture, in case the next page has to wait for it.
+    let tone = '#fff';
+    try {
+      const dot = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d');
+      dot.fillStyle = tone; dot.fillRect(0, 0, 1, 1); dot.drawImage(img, 0, 0, 1, 1);
+      if (!look.as?.includes('cutout')) tone = `rgb(${[...dot.getImageData(0, 0, 1, 1).data.slice(0, 3)]})`;
+    } catch { /* white will do */ }
+    big.style.backgroundColor = tone;
     document.body.append(big);
     link.closest('.hero')?.classList.add('is-leaving');
     const grown = big.animate([{ ...box(link.getBoundingClientRect()), objectPosition: '50% 50%' }, { ...box({ left: 0, top: 0, width: innerWidth, height: innerHeight }), objectPosition: look.pos }], { duration: 850, easing: SWIFT, fill: 'both' }).finished;
     // Never hold the visitor back if the browser is too busy to animate.
     await Promise.race([grown, new Promise((ok) => setTimeout(ok, 1400))]);
-    try { sessionStorage.setItem('into', JSON.stringify({ path: link.pathname, src: img.getAttribute('src'), ...look })); } catch { /* the case simply opens */ }
+    try { sessionStorage.setItem('into', JSON.stringify({ path: link.pathname, src: img.getAttribute('src'), tone, ...look })); } catch { /* the case simply opens */ }
+    // Lets the browser keep this picture up until the case is ready to take over.
+    const hold = document.createElement('style');
+    hold.id = 'hold';
+    hold.textContent = '@view-transition { navigation: auto }';
+    document.head.append(hold);
     location.href = link.href;
   });
 }
@@ -164,6 +178,7 @@ for (const link of document.querySelectorAll('[data-into]')) {
 addEventListener('pageshow', (e) => {
   if (!e.persisted) return;
   $('.into')?.remove();
+  $('#hold')?.remove();
   $('.is-leaving')?.classList.remove('is-leaving');
 });
 {
@@ -176,7 +191,7 @@ addEventListener('pageshow', (e) => {
     veil.className = 'into';
     veil.style.cssText = `z-index:99;background:${paper === 'rgba(0, 0, 0, 0)' ? '#fff' : paper}`;
     document.documentElement.append(veil);
-    const ready = Promise.race([Promise.all([goal.decode(), document.fonts.ready]), new Promise((ok) => setTimeout(ok, 1500))]).catch(() => {});
+    const ready = Promise.race([Promise.all([window.landed, goal.decode(), document.fonts.ready]), new Promise((ok) => setTimeout(ok, 1500))]).catch(() => {});
     ready.then(async () => {
       const full = { left: 0, top: 0, width: innerWidth, height: innerHeight }, place = goal.getBoundingClientRect();
       const move = { duration: 1000, easing: SWIFT, fill: 'both' };
@@ -427,7 +442,7 @@ if (deck) {
 // the words, cut to the picture's edges.
 for (const say of document.querySelectorAll('.sheet-tall .sheet-say, .sheet-four .sheet-say')) {
   const pic = say.parentElement.querySelector('figure');
-  if (pic.closest('.is-cutout')) continue;
+  if (pic.closest('.is-cutout, .is-wide')) continue;
   const light = document.createElement('span');
   light.className = 'say-light';
   light.ariaHidden = 'true';

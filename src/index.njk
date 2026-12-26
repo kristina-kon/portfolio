@@ -7,7 +7,7 @@ section: home
   {% set seen = "" %}
   {% for f in floats.items %}{% for c in collections.cases %}{% if c.data.id == f.case %}
   {# Several images lead to one case; the keyboard and screen readers get one link for each. #}
-  <a class="float" href="{{ c.url }}" data-into="{{ { alt: f.alt, pos: f.pos, light: f.light, wide: f.w > 10 and f.case == "cambrian" } | dump }}" aria-label="{{ c.data.title }} case study"{% if f.case in seen %} tabindex="-1" aria-hidden="true"{% endif %} data-depth="{{ f.depth }}" style="--x:{{ f.x }}%;--y:{{ f.y }}%;--w:{{ f.w }}%;--mx:{{ f.mx }}%;--my:{{ f.my }}%;--mw:{{ f.mw }}%;aspect-ratio:{{ f.r }}"><img src="{{ f.src }}" alt=""></a>
+  <a class="float" href="{{ c.url }}" data-into="{{ { alt: f.alt, pos: f.pos, light: f.light, as: f.as } | dump }}" aria-label="{{ c.data.title }} case study"{% if f.case in seen %} tabindex="-1" aria-hidden="true"{% endif %} data-depth="{{ f.depth }}" style="--x:{{ f.x }}%;--y:{{ f.y }}%;--w:{{ f.w }}%;--mx:{{ f.mx }}%;--my:{{ f.my }}%;--mw:{{ f.mw }}%;aspect-ratio:{{ f.r }}"><img src="{{ f.src }}" alt=""></a>
   {% set seen = seen + f.case + " " %}{% endif %}{% endfor %}
   {% endfor %}
   <h1 class="hero-name">{{ site.name }}</h1>
@@ -17,7 +17,7 @@ section: home
 <main id="main">
   <section class="intro" id="about">
     <div class="intro-in">
-      <img src="/assets/photos/kristina-home.webp" width="700" height="694" alt="Portrait of Kristina, with long auburn hair, smiling slightly">
+      <img src="/assets/photos/kristina-home.webp" width="974" height="972" alt="Portrait of Kristina, with long auburn hair, smiling slightly">
       <div>
         <h2><span lang="ru">Привет!</span> I’m Kristina</h2>
         <p>I transform complex ideas into emotionally compelling brand narratives that serve design and business strategy</p>

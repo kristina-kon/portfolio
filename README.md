@@ -53,7 +53,7 @@ Earlier drawings are kept in `archive/illustrations/`: the project objects now r
 
 ## Before launch
 
-- `kristina-home.webp` is cut from Ramiro's subhero layout (700px wide); replace it with the original photo, on the same `#242424` ground.
+- `cambrian-instagram.webp` and `cambrian-posts.webp` are only 952px wide and now open full screen from the hero: larger originals would be sharper.
 - Cambrian: two home hero pictures of the glass discs (`cambrian-spine`, `cambrian-discs`) are still cut from the 1920px slides; replace them with originals. Check the rights to the research images and to the roundels.
 - Write the fountain's side project in `src/_data/garden.json` (remove `todo`), and confirm the other five texts.
 - Add a photo for Yuma, and larger originals of the three object photos (they are 400px).

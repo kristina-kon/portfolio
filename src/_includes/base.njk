@@ -12,9 +12,22 @@
 <script>document.documentElement.classList.add('js')</script>
 {% if section == 'work' %}<script>
 // Arriving from an image that has just grown to the whole screen: put it back
-// up before the first paint, and remember it as this visit's hero.
+// up before the first paint, and remember it as this visit's hero. The browser
+// keeps showing the page before (a view transition with nothing moving) until
+// the image is ready here; where it cannot, the ground has the image's tone.
 { const from = JSON.parse(sessionStorage.getItem('into')); sessionStorage.removeItem('into');
-  if (from?.path === location.pathname) { history.replaceState({ into: from }, ''); const i = new Image(); i.className = 'into'; i.decoding = 'sync'; i.alt = ''; i.src = from.src; i.style.objectPosition = from.pos; document.documentElement.append(i); } }
+  if (from?.path === location.pathname) {
+    const root = document.documentElement, i = new Image();
+    history.replaceState({ into: from }, '');
+    i.className = 'into' + (from.as?.includes('cutout') ? ' is-cutout' : ''); i.decoding = 'sync'; i.alt = ''; i.src = from.src;
+    i.style.objectPosition = from.pos; i.style.backgroundColor = from.tone;
+    const hold = document.createElement('style');
+    hold.textContent = '@view-transition{navigation:auto}::view-transition-group(root),::view-transition-new(root){animation:none}::view-transition-new(root){opacity:0}::view-transition-old(root){animation:hold 1.5s;opacity:1}@keyframes hold{from,to{opacity:1}}';
+    document.head.append(hold); root.append(i);
+    const frame = () => new Promise((ok) => requestAnimationFrame(ok));
+    window.landed = i.decode().catch(() => {}).then(frame).then(frame);
+    addEventListener('pagereveal', (e) => { if (e.viewTransition) { e.viewTransition.finished.catch(() => {}).then(() => hold.remove()); window.landed.then(() => e.viewTransition.skipTransition()); } else hold.remove(); }, { once: true });
+  } }
 </script>{% endif %}
 </head>
 <body class="{{ pageClass }}">
@@ -38,8 +51,8 @@
     hero.removeAttribute('width'); hero.removeAttribute('height');
     hero.src = h.src; hero.alt = h.alt; hero.style.objectPosition = h.pos;
     if (hero.closest('.stage')) document.querySelector('.nav').classList.toggle('is-light', !!h.light);
-    hero.closest('.sheet-pics')?.classList.toggle('is-wide', !!h.wide);
-    hero.closest('.sheet-pics')?.classList.remove('is-cutout');
+    const pics = hero.closest('.sheet-pics');
+    if (pics) pics.className = `sheet-pics ${h.as || ''}`;
   } }
 </script>{% endif %}
 {% if not bare %}
