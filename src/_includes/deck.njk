@@ -8,12 +8,12 @@ bare: true
    scene  - full-bleed picture, one line of text
    split  - picture beside text, or beside a list of items
    cards  - text with a row of pictures
-   centre - picture above text, both in the middle
+   centre - small picture above text, in the middle of the slide
    say    - one large sentence, picture optional
    words  - two pictures and a list of what a brand is, and is not
    ending - results #}
 <main id="main" class="deck" data-deck tabindex="0" aria-label="{{ title }} case study, slides">
-  <section class="slide slide-cover" data-name="scroll to read">{% include "stage.njk" %}</section>
+  <section class="slide slide-cover" data-name="Intro">{% include "stage.njk" %}</section>
   {% for s in slides %}
   <section class="slide slide-{{ s.layout }}{% if s.dark %} is-dark{% endif %}{% if s.flip %} is-flip{% endif %}" data-name="{{ s.name }}">
     {% if s.images %}<div class="slide-pics">{% for i in s.images %}<figure><img src="/assets/photos/{{ i.src }}" alt="{{ i.alt }}"{% if i.pos %} style="object-position:{{ i.pos }}"{% endif %}></figure>{% endfor %}</div>{% endif %}
@@ -36,7 +36,7 @@ bare: true
 </main>
 <div class="deck-bar">
   <button type="button" data-prev aria-label="Previous slide" disabled><svg viewBox="0 0 18 16" aria-hidden="true"><path d="M17 8H2M9 1L2 8l7 7"/></svg></button>
-  <p><span data-title aria-live="polite">scroll to read</span>{% if draft %} <span class="deck-draft">Placeholder text</span>{% endif %}</p>
+  <p><span data-title aria-live="polite">Intro</span>{% if draft %} <span class="deck-draft">Placeholder text</span>{% endif %}</p>
   <button type="button" data-next aria-label="Next slide"><svg viewBox="0 0 18 16" aria-hidden="true"><path d="M1 8h15M9 1l7 7-7 7"/></svg></button>
   <div class="deck-ticks" aria-hidden="true"><i data-tick></i></div>
 </div>

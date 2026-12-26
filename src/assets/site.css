@@ -1,6 +1,5 @@
 @font-face { font-family: Fraunces; src: url(fonts/fraunces-latin-opsz-normal.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: Epilogue; src: url(fonts/epilogue-latin-wght-normal.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: Epilogue; src: url(fonts/epilogue-latin-wght-italic.woff2) format('woff2'); font-weight: 100 900; font-style: italic; font-display: swap; }
 @font-face { font-family: Jakarta; src: url(fonts/plus-jakarta-sans-latin-wght-normal.woff2) format('woff2'); font-weight: 200 800; font-display: swap; }
 /* Plus Jakarta Sans has no basic Cyrillic; Manrope is the closest match for "Привет!" */
 @font-face { font-family: Jakarta; src: url(fonts/manrope-cyrillic-wght-normal.woff2) format('woff2'); font-weight: 200 800; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
@@ -415,11 +414,11 @@ figcaption { margin-top: 12px; text-align: center; font-size: 0.8444rem; }
 .slide-cards figure { aspect-ratio: 1; max-height: 44vh; width: 100%; }
 .slide-cards .slide-pics img { --d: 0px; scale: 1; object-fit: contain; }
 
-.slide-centre { display: grid; align-content: safe center; justify-items: center; gap: clamp(24px, 5vh, 48px); padding: 64px var(--gutter) 32px; text-align: center; }
-.slide-centre figure { width: max(140px, min(42vh, 70vw, 100vh - 425px)); }
+.slide-centre { display: grid; grid-template-columns: fit-content(100%); place-content: safe center; gap: clamp(20px, 4vh, 40px); padding: 64px var(--gutter) 32px; }
+.slide-centre figure { width: clamp(120px, 24vh, 280px); }
 .slide-centre .slide-pics img { height: auto; scale: 1; animation: none; translate: none; }
-.slide-centre h2 { max-width: 12em; margin-inline: auto; font-size: min(8.2vw, 7.6vh, 4.2667rem); text-wrap: balance; }
-.slide-centre .slide-text > p { margin-inline: auto; text-wrap: balance; }
+.slide-centre h2 { max-width: 10em; font-size: min(8.2vw, 7.6vh, 4.2667rem); text-wrap: balance; }
+.slide-centre .slide-text > p { max-width: 30em; text-wrap: pretty; }
 
 .slide-say { display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: clamp(28px, 5vw, 80px); padding: 80px var(--gutter) 32px; }
 
@@ -459,7 +458,6 @@ section.slide-words h2 { font-size: clamp(1.7778rem, 3.6vw, 3.0222rem); }
 .deck-bar [data-next] { margin-right: -17px; justify-self: end; }
 .deck-bar p { text-align: center; }
 .deck-bar [data-title] { font-weight: 400; }
-.deck-bar [data-prev]:disabled + p { font-style: italic; }
 .deck-draft { font-weight: 300; color: #6a6674; }
 .deck-ticks { position: absolute; left: 0; right: 0; top: 0; height: 2px; }
 .deck-ticks i { display: block; height: 100%; background: var(--ink); transform: scaleX(0); transform-origin: 0 0; }
