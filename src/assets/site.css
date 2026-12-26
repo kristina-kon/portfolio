@@ -1,5 +1,6 @@
 @font-face { font-family: Fraunces; src: url(fonts/fraunces-latin-opsz-normal.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: Epilogue; src: url(fonts/epilogue-latin-wght-normal.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: Epilogue; src: url(fonts/epilogue-latin-wght-italic.woff2) format('woff2'); font-weight: 100 900; font-style: italic; font-display: swap; }
 @font-face { font-family: Jakarta; src: url(fonts/plus-jakarta-sans-latin-wght-normal.woff2) format('woff2'); font-weight: 200 800; font-display: swap; }
 /* Plus Jakarta Sans has no basic Cyrillic; Manrope is the closest match for "Привет!" */
 @font-face { font-family: Jakarta; src: url(fonts/manrope-cyrillic-wght-normal.woff2) format('woff2'); font-weight: 200 800; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
@@ -379,11 +380,6 @@ figcaption { margin-top: 12px; text-align: center; font-size: 0.8444rem; }
 .deck::-webkit-scrollbar { display: none; }
 .slide { --p: 0; position: relative; flex: 0 0 100%; height: 100%; overflow: hidden auto; scroll-snap-align: start; scroll-snap-stop: always; font-weight: 300; }
 .slide .stage { height: 100%; }
-/* A slide with columns: its run is as wide as its steps, and it stays in view. */
-.slide-run { position: relative; flex: 0 0 100%; height: 100%; }
-.is-live .slide-run { flex-basis: calc(100% * var(--steps, 1)); }
-.is-live .slide-run .slide { position: sticky; left: 0; width: calc(100% / var(--steps, 1)); scroll-snap-align: none; }
-.slide-run > i { position: absolute; top: 0; width: 1px; height: 1px; scroll-snap-align: start; scroll-snap-stop: always; }
 .slide figure { overflow: hidden; }
 /* Pictures lag a little behind their page as it turns: tied to the scroll by
    the browser itself where it can, by --p from site.js elsewhere. */
@@ -420,22 +416,13 @@ figcaption { margin-top: 12px; text-align: center; font-size: 0.8444rem; }
 .slide-cards .slide-pics img { --d: 0px; scale: 1; object-fit: contain; }
 
 .slide-say { display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: clamp(28px, 5vw, 80px); padding: 80px var(--gutter) 32px; }
-.slide-lists { display: grid; align-items: center; padding: 76px var(--gutter) 24px; }
-/* The title stands on the rule, as section titles do on the home page. */
-.slide-lists h2 { position: relative; z-index: 1; font-size: clamp(1.7778rem, 4.4vw, 3.7333rem); line-height: 1; letter-spacing: -0.045em; margin-bottom: -0.092em; }
-.slide-columns { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--rule); }
-.slide-columns > div { padding: clamp(18px, 3.4vh, 34px) clamp(16px, 2.4vw, 34px); }
-.slide-columns > div + div { border-left: 1px solid var(--rule); }
-.is-live .slide-columns > div { transition: border-color 0.5s; }
-.is-live .slide-columns > div:not(.is-on) { border-color: transparent; }
-.is-live .slide-columns > div:not(.is-on) [data-in] { opacity: 0; transform: translateX(48px); transition: opacity 0.25s, transform 0s 0.25s; }
-.slide-columns figure { height: clamp(110px, 24vh, 260px); margin-bottom: clamp(14px, 2.6vh, 26px); }
-.slide-columns img { width: 100%; height: 100%; object-fit: cover; }
-.slide-columns h3 { font-size: 1.1111rem; margin-bottom: 0.6em; }
-.slide-columns li { padding: 0.28em 0; line-height: 1.4; }
 
 .slide-say .slide-pics { order: 2; max-width: 70vh; }
 .slide-say img { height: auto; scale: 1; }
+
+.slide-bullets { margin-top: 1.4em; font-size: clamp(1.1rem, 1.7vw, 1.4rem); line-height: 1.4; }
+.slide-bullets li { position: relative; padding: 0.35em 0 0.35em 1.1em; text-wrap: pretty; }
+.slide-bullets li::before { content: '·'; position: absolute; left: 0.1em; font-weight: 700; }
 
 .slide-words { margin-top: 1em; }
 .slide-words li { padding: 0.6em 0; border-top: 1px solid var(--rule); font-size: clamp(1rem, 1.45vw, 1.2rem); line-height: 1.35; }
@@ -466,6 +453,7 @@ section.slide-words h2 { font-size: clamp(1.7778rem, 3.6vw, 3.0222rem); }
 .deck-bar [data-next] { margin-right: -17px; justify-self: end; }
 .deck-bar p { text-align: center; }
 .deck-bar [data-title] { font-weight: 400; }
+.deck-bar [data-prev]:disabled + p { font-style: italic; }
 .deck-draft { font-weight: 300; color: #6a6674; }
 .deck-ticks { position: absolute; left: 0; right: 0; top: 0; height: 2px; }
 .deck-ticks i { display: block; height: 100%; background: var(--ink); transform: scaleX(0); transform-origin: 0 0; }
@@ -560,24 +548,16 @@ section.slide-words h2 { font-size: clamp(1.7778rem, 3.6vw, 3.0222rem); }
   .slide-cards .slide-text { grid-template-columns: 1fr; }
   .slide-cards .slide-pics { grid-template-columns: 1fr 1fr; width: min(100%, 38vh); }
   .slide-words li { padding: 0.35em 0; }
+  .slide-split:has(.slide-bullets) { grid-template-rows: 38% auto; }
+  .slide-bullets { margin-top: 0.8em; }
+  .slide-bullets li { padding-block: 0.22em; }
   .slide-words strong { font-size: 1.2em; }
-  .slide-columns { grid-template-columns: 1fr; }
-  .slide-columns > div + div { border-left: 0; border-top: 1px solid var(--rule); }
-  /* One column fills the width here, so each takes the place of the last. */
-  .is-live .slide-columns > div { grid-area: 1 / 1; border: 0; }
-  .is-live .slide-columns > div:not(.is-now) [data-in] { opacity: 0; transition: opacity 0.2s; }
-  .slide-columns li { padding: 0.15em 0; }
-  .slide-columns figure { height: 210px; }
   .deck-bar { gap: 10px; }
 }
 /* Where the garden is wider than the screen, it can be dragged sideways. */
 @media (max-aspect-ratio: 11/10) {
   .gate-garden { overflow: auto hidden; overscroll-behavior-x: contain; }
   .scene { left: 0; }
-}
-@media (max-height: 760px) and (min-width: 701px) {
-  .slide-columns figure { height: calc(100vh - 562px); min-height: 60px; }
-  .slide-columns li { padding: 0.18em 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   html:has(.home) { scroll-behavior: auto; }

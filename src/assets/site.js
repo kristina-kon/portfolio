@@ -353,50 +353,32 @@ document.querySelectorAll('[data-squares]').forEach(squares);
 // ---- Slide-show case study --------------------------------------------
 const deck = $('[data-deck]');
 if (deck) {
-  const slides = [...deck.querySelectorAll('.slide')], prev = $('[data-prev]'), next = $('[data-next]'), tick = $('[data-tick]');
+  const slides = [...deck.children], prev = $('[data-prev]'), next = $('[data-next]'), tick = $('[data-tick]');
   // Where the browser can tie the pictures to the scroll itself, leave it to it.
   const native = CSS.supports('animation-timeline: view()');
   let now = -1, turning = 0, before = 0;
-  // Most slides are one page of the scroll. A slide with columns stays put for
-  // as many pages as it has columns, and shows one more on each.
-  const starts = [], pages = [];
-  for (const s of slides) {
-    const run = s.closest('.slide-run'), steps = run ? +run.dataset.steps : 1;
-    starts.push(pages.length);
-    for (let k = 0; k < steps; k++) pages.push(slides.indexOf(s));
-    if (!run) continue;
-    run.style.setProperty('--steps', steps);
-    for (let k = 0; k < steps; k++) { const stop = document.createElement('i'); stop.style.left = `${k * 100 / steps}%`; run.append(stop); }
-  }
   // Everything that slides in, in reading order. Full-bleed pictures stay put.
   for (const s of slides) {
-    s.querySelectorAll('.slide-text > :not(ul, dl, .slide-columns), .slide-cards figure, .slide-say figure, .slide-ending figure, .slide-columns > div > *, .slide-words > li, .slide-results > div, .next > *').forEach((el, i) => { el.dataset.in = ''; el.style.setProperty('--i', i); });
-    s.querySelectorAll('.slide-columns > div').forEach((col, c) => [...col.children].forEach((el, r) => el.style.setProperty('--i', c ? r : 1 + r)));
+    s.querySelectorAll('.slide-text > :not(ul, dl), .slide-cards figure, .slide-say figure, .slide-ending figure, .slide-bullets > li, .slide-words > li, .slide-results > div, .next > *').forEach((el, i) => { el.dataset.in = ''; el.style.setProperty('--i', i); });
   }
   deck.classList.add('is-live');
   const update = () => {
     const at = deck.scrollLeft / deck.clientWidth;
-    if (!native && !still.matches) slides.forEach((s, i) => { if (Math.abs(starts[i] - at) < 1.2) s.style.setProperty('--p', (starts[i] - at).toFixed(4)); });
+    if (!native && !still.matches) slides.forEach((s, i) => { if (Math.abs(i - at) < 1.2) s.style.setProperty('--p', (i - at).toFixed(4)); });
     slides.forEach((s, i) => {
-      const end = (starts[i + 1] ?? pages.length) - 1, off = Math.max(starts[i] - at, at - end, 0), here = s.classList.contains('is-here');
+      const off = Math.abs(i - at), here = s.classList.contains('is-here');
       if (!here && off < 0.62) { s.style.setProperty('--from', at > before ? '48px' : '-48px'); s.offsetWidth; s.classList.add('is-here'); }
       else if (here && off > 0.98) s.classList.remove('is-here');
     });
     before = at;
-    tick.style.transform = `scaleX(${(at + 1) / pages.length})`;
-    // On its way to a column, the column need not wait for the scroll.
-    const page = Math.round(at), i = pages[page], lead = turning && pages[goal] === i ? goal : page;
-    slides[i].querySelectorAll('.slide-columns > div').forEach((col, c) => {
-      col.classList.toggle('is-on', c <= lead - starts[i]);
-      col.classList.toggle('is-now', c === lead - starts[i]);
-    });
-    if (page === now) return;
-    if (pages[now] === i) slides[i].scrollTop = 0;
-    now = page;
+    tick.style.transform = `scaleX(${at / (slides.length - 1)})`;
+    const i = Math.round(at);
+    if (i === now) return;
+    now = i;
     document.documentElement.classList.toggle('is-past', i > 0);
     $('[data-title]').textContent = slides[i].dataset.name;
-    prev.disabled = page === 0;
-    next.disabled = page === pages.length - 1;
+    prev.disabled = i === 0;
+    next.disabled = i === slides.length - 1;
     // The pictures of the next pages are ready before they are needed.
     for (const s of slides.slice(i, i + 3)) for (const img of s.querySelectorAll('img')) img.decode().catch(() => {});
   };
@@ -407,18 +389,16 @@ if (deck) {
   const glide = (s) => { let a = 0, b = 1; for (let i = 0; i < 22; i++) { const m = (a + b) / 2, x = 1.5 * m * (1 - m) ** 2 + 0.3 * m * m * (1 - m) + m ** 3; if (x < s) a = m; else b = m; } return 3 * a * a * (1 - a) + a ** 3; };
   const stop = () => { cancelAnimationFrame(turning); turning = 0; deck.style.scrollSnapType = ''; };
   const go = (i) => {
-    goal = Math.max(0, Math.min(pages.length - 1, i));
+    goal = Math.max(0, Math.min(slides.length - 1, i));
     const from = deck.scrollLeft, by = goal * deck.clientWidth - from;
     if (still.matches) { deck.scrollTo({ left: from + by, behavior: 'instant' }); return; }
     if (Math.abs(by) < 1) return;
     cancelAnimationFrame(turning);
     deck.style.scrollSnapType = 'none';
-    // Between two columns nothing travels, so the wait is shorter.
-    const time = pages[goal] === pages[now] ? 650 : 1050;
     let start;
     const step = (t) => {
       start ??= t;
-      const s = Math.min(1, (t - start) / time), ease = glide(s);
+      const s = Math.min(1, (t - start) / 1050), ease = glide(s);
       deck.scrollLeft = from + by * ease;
       update();
       if (s < 1) turning = requestAnimationFrame(step); else stop();
@@ -443,7 +423,7 @@ if (deck) {
   let sum = 0, last = 0, size = 0, spent = false;
   deck.addEventListener('wheel', (e) => {
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-    const s = slides[pages[now]], force = Math.abs(e.deltaY);
+    const s = slides[now], force = Math.abs(e.deltaY);
     if (!turning && s.scrollHeight > s.clientHeight + 2 && (e.deltaY > 0 ? s.scrollTop + s.clientHeight < s.scrollHeight - 2 : s.scrollTop > 2)) return;
     e.preventDefault();
     const quiet = e.timeStamp - last > 160;

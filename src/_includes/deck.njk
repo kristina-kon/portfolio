@@ -6,27 +6,24 @@ bare: true
 {# The alternative case study: a story told in full-screen slides.
    Each slide in the front matter names its layout:
    scene  - full-bleed picture, one line of text
-   split  - picture beside text
+   split  - picture beside text, or beside a list of items
    cards  - text with a row of pictures
    say    - one large sentence, picture optional
    words  - two pictures and a list of what a brand is, and is not
-   lists  - a title over columns of short items, which arrive one at a time
    ending - results #}
 <main id="main" class="deck" data-deck tabindex="0" aria-label="{{ title }} case study, slides">
-  <section class="slide slide-cover" data-name="{{ title }}">{% include "stage.njk" %}</section>
+  <section class="slide slide-cover" data-name="scroll to read">{% include "stage.njk" %}</section>
   {% for s in slides %}
-  {% if s.lists %}<div class="slide-run" data-steps="{{ s.lists.length }}">{% endif %}
   <section class="slide slide-{{ s.layout }}{% if s.dark %} is-dark{% endif %}{% if s.flip %} is-flip{% endif %}" data-name="{{ s.name }}">
     {% if s.images %}<div class="slide-pics">{% for i in s.images %}<figure><img src="/assets/photos/{{ i.src }}" alt="{{ i.alt }}"{% if i.pos %} style="object-position:{{ i.pos }}"{% endif %}></figure>{% endfor %}</div>{% endif %}
     <div class="slide-text">
       <h2>{{ s.title }}</h2>
       {% if s.text %}{% if s.text is string %}<p>{{ s.text }}</p>{% else %}{% for p in s.text %}<p>{{ p }}</p>{% endfor %}{% endif %}{% endif %}
       {% if s.words %}<ul class="slide-words">{% for w in s.words %}<li><strong>{{ w.is }}</strong> {{ w.not }}</li>{% endfor %}</ul>{% endif %}
-      {% if s.lists %}<div class="slide-columns">{% for l in s.lists %}<div>{% if l.image %}<figure><img src="/assets/photos/{{ l.image.src }}" alt="{{ l.image.alt }}" style="object-position:{{ l.image.pos }}"></figure>{% endif %}<h3>{{ l.title }}</h3><ul>{% for i in l.items %}<li>{{ i }}</li>{% endfor %}</ul></div>{% endfor %}</div>{% endif %}
+      {% if s.items %}<ul class="slide-bullets">{% for i in s.items %}<li>{{ i }}</li>{% endfor %}</ul>{% endif %}
       {% if s.results %}<dl class="slide-results">{% for r in s.results %}<div><dt>{{ r.label }}</dt><dd>{{ r.figure }}</dd></div>{% endfor %}</dl>{% endif %}
     </div>
   </section>
-  {% if s.lists %}</div>{% endif %}
   {% endfor %}
   {% set next = collections.cases | nextCase(page.url) %}
   <section class="slide slide-end" data-name="Next project">
@@ -38,7 +35,7 @@ bare: true
 </main>
 <div class="deck-bar">
   <button type="button" data-prev aria-label="Previous slide" disabled><svg viewBox="0 0 18 16" aria-hidden="true"><path d="M17 8H2M9 1L2 8l7 7"/></svg></button>
-  <p><span data-title aria-live="polite">{{ title }}</span>{% if draft %} <span class="deck-draft">Placeholder text</span>{% endif %}</p>
+  <p><span data-title aria-live="polite">scroll to read</span>{% if draft %} <span class="deck-draft">Placeholder text</span>{% endif %}</p>
   <button type="button" data-next aria-label="Next slide"><svg viewBox="0 0 18 16" aria-hidden="true"><path d="M1 8h15M9 1l7 7-7 7"/></svg></button>
   <div class="deck-ticks" aria-hidden="true"><i data-tick></i></div>
 </div>

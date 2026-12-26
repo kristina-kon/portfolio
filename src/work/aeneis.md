@@ -38,19 +38,24 @@ slides:
     images: [{ src: aeneis-illusion-cut.webp, alt: "Black scarf with overlapping ivory line squares" }]
     title: Find the audience, shape the essence, carry it in the voice
     text: Define a target audience, shape a brand essence based on common values, and transmit it in a tone of voice for authentic, consistent communication. The brand strategy had to reach the right clients, stand out among famous competitors and raise awareness of Aeneis.
-  - layout: lists
+  - layout: split
     name: The brand audit
-    title: What was already there
-    lists:
-      - title: What sets it apart
-        image: { src: aeneis-boxes.webp, alt: "White gift boxes stamped with the Aeneis name", pos: "50% 30%" }
-        items: [Transparency, Female run, Personal story, Small craftsmanship manufacturing, Versatile prints, "An intimate, honest, trustful attitude toward partners, clients and business"]
-      - title: What the product is
-        image: { src: aeneis-silk.webp, alt: "Close view of folded cream silk printed with dark mimosa", pos: "50% 50%" }
-        items: ["High quality, limited edition", Unique prints, Brand aesthetic, Affordable luxury, Personal story behind the designs, Fulfils customers’ expectations]
-      - title: What Aeneis is
-        image: { src: aeneis-neck.webp, alt: "Woman with a pale bandana-print scarf knotted at her neck", pos: "50% 38%" }
-        items: [A timeless accessory with versatile prints, "A delicate treat, for themselves or their loved ones", "A niche brand: finding it takes some research, which adds value and joy to owning it"]
+    flip: true
+    images: [{ src: aeneis-boxes.webp, alt: "White gift boxes stamped with the Aeneis name", pos: "50% 30%" }]
+    title: What sets it apart
+    items: [Transparency, Female run, Personal story, Small craftsmanship manufacturing, Versatile prints, "An intimate, honest, trustful attitude toward partners, clients and business"]
+  - layout: split
+    name: The brand audit
+    flip: true
+    images: [{ src: aeneis-silk.webp, alt: "Close view of folded cream silk printed with dark mimosa", pos: "50% 50%" }]
+    title: What the product is
+    items: ["High quality, limited edition", Unique prints, Brand aesthetic, Affordable luxury, Personal story behind the designs, Fulfils customers’ expectations]
+  - layout: split
+    name: The brand audit
+    flip: true
+    images: [{ src: aeneis-neck.webp, alt: "Woman with a pale bandana-print scarf knotted at her neck", pos: "50% 38%" }]
+    title: What Aeneis is
+    items: [A timeless accessory with versatile prints, "A delicate treat, for themselves or their loved ones", "A niche brand: finding it takes some research, which adds value and joy to owning it"]
   - layout: split
     name: The value proposition
     flip: true

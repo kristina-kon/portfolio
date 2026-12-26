@@ -37,7 +37,7 @@ The name is set in Fraunces, titles in Plus Jakarta Sans, text in Epilogue. "ÐŸÑ
 ## Three case study layouts
 
 - `case.njk`, the default: one column of text. Used by Tajmi.
-- `deck.njk`: a story in full-screen slides. Used by Aeneis. Set `layout: deck.njk` and list the `slides` in the front matter; each has a `layout` of `scene`, `split`, `cards`, `say`, `words`, `lists` or `ending`. `draft: true` shows the "Placeholder text" label. Remove it when the copy is final.
+- `deck.njk`: a story in full-screen slides. Used by Aeneis. Set `layout: deck.njk` and list the `slides` in the front matter; each has a `layout` of `scene`, `split`, `cards`, `say`, `words` or `ending`. `draft: true` shows the "Placeholder text" label. Remove it when the copy is final.
 - `folio.njk`: a printed page, with big lines laid over the pictures (white where they cross one) and small notes in a narrow column. Used by Cambrian. Everything is in the front matter: a list of `sheets`, each with `say`, `pictures`, and if you like `side`, `close`, `notes`, `lists`, `traits` or `colours`. `cutout: true` is for a main picture without a background: it stands on the white page and the lines keep clear of it. `shape` arranges the pictures: `tall` (default), `pair`, `three` or `four`.
 
 ## Illustrations
