@@ -26,16 +26,16 @@ slides:
   - layout: cards
     name: The context
     images:
+      - { src: aeneis-letters.webp, alt: "Copper scarf with the letters of Aeneis in a grid, overgrown with tulips" }
       - { src: aeneis-mimosa-bone.webp, alt: "Cream scarf printed with dark mimosa branches" }
       - { src: aeneis-mimosa-sand.webp, alt: "Sand scarf printed with pale mimosa branches" }
       - { src: aeneis-sepia.webp, alt: "Sepia bandana-print scarf" }
-      - { src: aeneis-shiitake.webp, alt: "Brown bandana-print scarf" }
     title: Told like everyone else’s
     text: On social media the brand followed the most common aesthetic trends. The visual storytelling didn’t reveal its character and missed the key audience by values and age, while competing with Hermès, Etro and Gucci in a very niche category.
   - layout: say
     name: The challenge
     dark: true
-    images: [{ src: aeneis-mimosa-black.webp, alt: "Black scarf printed with pale mimosa branches" }]
+    images: [{ src: aeneis-illusion-cut.webp, alt: "Black scarf with overlapping ivory line squares" }]
     title: Find the audience, shape the essence, carry it in the voice
     text: Define a target audience, shape a brand essence based on common values, and transmit it in a tone of voice for authentic, consistent communication. The brand strategy had to reach the right clients, stand out among famous competitors and raise awareness of Aeneis.
   - layout: lists
@@ -59,7 +59,7 @@ slides:
     text: Our responsibly produced silk scarves, with a versatile and exclusive design, provide confidence in their quality and timeless styles.
   - layout: say
     name: The positioning
-    images: [{ src: aeneis-illusion-black.webp, alt: "Black scarf with overlapping ivory line squares" }]
+    images: [{ src: aeneis-branches.webp, alt: "Ivory scarf with a navy border, printed with navy branches over tiny AE monograms" }]
     title: Made to have many lives
     text: For appreciators of craftsmanship and high-quality products, our uniquely designed silk scarves are responsibly produced to have many lives, to treat you every day and carry a sentimental memory.
   - layout: words
