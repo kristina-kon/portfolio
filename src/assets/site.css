@@ -27,8 +27,8 @@ ul { padding: 0; list-style: none; }
 img { display: block; max-width: 100%; }
 a { color: inherit; text-underline-offset: 0.25em; }
 /* Links that stand on their own are boxes. */
-.more, .project-link, .footer-row a, .index-row:has(a) p:last-child { display: inline-block; padding: 0.5em 1em; line-height: 1.3; white-space: nowrap; text-decoration: none; border: 1px solid currentColor; transition: background-color 0.25s, color 0.25s, border-color 0.25s; }
-.more:hover, .project:hover .project-link, .footer-row a:hover, .index-row:has(a):hover p:last-child { background: var(--ink); border-color: var(--ink); color: #fff; }
+.more, .footer-row a, .index-row:has(a) p:last-child { display: inline-block; padding: 0.5em 1em; line-height: 1.3; white-space: nowrap; text-decoration: none; border: 1px solid currentColor; transition: background-color 0.25s, color 0.25s, border-color 0.25s; }
+.more:hover, .footer-row a:hover, .index-row:has(a):hover p:last-child { background: var(--ink); border-color: var(--ink); color: #fff; }
 button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
 :focus-visible, .is-focus { outline: 2px solid currentColor; outline-offset: 5px; }
 ::selection { background: var(--brick); color: var(--cream); }
@@ -69,7 +69,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .into.is-cutout { object-fit: contain; }
 
 /* ---- Subhero ---- */
-/* The ground is the portrait's own, so the photo has no edges. */
+/* The portrait is cut out, loose hair and all, and stands on this ground. */
 .intro { background: #242424; color: #fff; }
 .intro-in { display: flex; justify-content: center; align-items: center; height: 500px; padding: 0 var(--gutter); }
 .intro img { align-self: flex-end; width: min(500px, 38vw); height: auto; flex: none; margin-right: max(-20px, -1.4vw); }
@@ -104,7 +104,12 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .window { display: grid; place-items: center; aspect-ratio: 4 / 5; }
 .window img { width: 100%; transition: transform 0.7s cubic-bezier(0.3, 1.4, 0.5, 1); }
 .project-field { font-size: 0.875rem; line-height: 1.5; font-weight: 300; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
-.project-link { margin-top: 18px; }
+/* The words wait for the pointer, and keep their place meanwhile. */
+.project-link { display: inline-block; margin-top: 18px; padding: calc(0.5em + 1px) 0; line-height: 1.3; white-space: nowrap; text-decoration: none; }
+@media (hover: hover) {
+  .project-link { opacity: 0; transition: opacity 0.25s; }
+  .project:hover .project-link, .project-link:focus-visible { opacity: 1; }
+}
 /* The whole card is the link's target. */
 a.project-link::after { content: ''; position: absolute; inset: 0; }
 .project:has(a):hover .window img, .next:hover .window img { transform: scale(1.06) rotate(-5deg); }
@@ -148,7 +153,7 @@ a.project-link::after { content: ''; position: absolute; inset: 0; }
 .parade div { display: flex; width: max-content; animation: parade 58s linear infinite; }
 .parade span::after { content: '·'; margin: 0 0.18em; }
 @keyframes parade { to { transform: translateX(-50%); } }
-.story-photo { width: min(620px, 100% - 2 * clamp(0px, 3vw, 48px)); height: auto; margin: 0 auto; }
+.story-photo { width: min(780px, 100% - 2 * clamp(0px, 3vw, 48px)); height: auto; margin: 0 auto; }
 .story-text { width: min(600px, 100% - 40px); margin: clamp(40px, 5vw, 64px) auto 0; font-size: 1.125rem; font-weight: 300; }
 .story-text p + p { margin-top: 1.5em; }
 /* The opening line is larger; its letter is exactly four of its lines tall,
@@ -438,7 +443,6 @@ section.slide-words h2 { font-size: clamp(2rem, 3.6vw, 3.4rem); }
   .project header { flex-direction: column; align-items: center; }
 }
 @media (max-width: 1100px) {
-  .project-link { padding-inline: 0.7em; }
   .index-row { grid-template-columns: 100px minmax(0, 1fr) 100px auto; gap: 0 20px; padding-inline: 20px; }
 }
 /* Upright screens get their own arrangement of the hero. */
