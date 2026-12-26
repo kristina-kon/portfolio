@@ -31,7 +31,7 @@
 </script>{% endif %}
 </head>
 <body class="{{ pageClass }}">
-<nav class="nav{% if navLight %} is-light{% endif %}" aria-label="Main" data-nav>
+<nav class="nav{% if hero %} is-boxed{% endif %}" aria-label="Main" data-nav>
     {% if section == 'home' %}
     <a href="#top" data-home>Home</a>
     <a href="#work" data-spy="work">Work</a>
@@ -50,7 +50,6 @@
   if (h && hero) {
     hero.removeAttribute('width'); hero.removeAttribute('height');
     hero.src = h.src; hero.alt = h.alt; hero.style.objectPosition = h.pos;
-    if (hero.closest('.stage')) document.querySelector('.nav').classList.toggle('is-light', !!h.light);
     const pics = hero.closest('.sheet-pics');
     if (pics) pics.className = `sheet-pics ${h.as || ''}`;
   } }

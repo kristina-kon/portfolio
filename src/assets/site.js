@@ -24,9 +24,9 @@ const nav = $('[data-nav]');
     mark.style.transform = `translateX(${a.offsetLeft + left}px)`;
     mark.style.width = `${a.offsetWidth - left - parseFloat(css.paddingRight)}px`;
   };
-  // Words first; the box comes with the first scroll, "Home" once the hero has gone.
+  // Words first; the box comes with the first scroll (over a picture it is always there), "Home" once the hero has gone.
   const settle = () => {
-    if (!$('[data-deck]')) nav.classList.toggle('is-boxed', scrollY > 24);
+    if (!$('.stage')) nav.classList.toggle('is-boxed', scrollY > 24);
     if (!home) return;
     const past = hero.getBoundingClientRect().bottom < 60;
     if (past === nav.classList.contains('has-home')) return;
@@ -94,7 +94,7 @@ if (floats) {
   const items = [...floats.querySelectorAll('.float')].map((el, i) => ({
     el, depth: +el.dataset.depth, px: 7 + ((i * 2.7) % 5), py: 8 + ((i * 3.9) % 6), phase: i * 1.9, wait: ((i * 7) % 11) * 55,
   }));
-  const aim = { x: 0, y: 0 }, at = { x: 0, y: 0 };
+  const aim = { x: 0, y: 0 }, at = { x: 0, y: 0 }, name = $('.hero-name');
   let W, H, start = null;
   let arriving = !still.matches && scrollY < innerHeight / 3 && !location.hash;
   const measure = () => {
@@ -112,6 +112,9 @@ if (floats) {
     const calm = s ** 4;
     at.x += (aim.x - at.x) * 0.06;
     at.y += (aim.y - at.y) * 0.06;
+    // The name only breathes: a slow drift, no orbit.
+    const ease = Math.min(1, gone / 3000), swell = ease * ease * (3 - 2 * ease) * Math.min(1, W / 1100);
+    name.style.transform = `translate3d(${(Math.sin(t / 4.7) * 11 * swell + at.x * -14 * calm).toFixed(2)}px, ${(Math.sin(t / 3.1 + 1) * 10 * swell + at.y * -9 * calm).toFixed(2)}px, 0)`;
     for (const f of items) {
       const z0 = (f.depth - 0.68) * W * 1.1;
       const x = f.x * cos + z0 * sin, z = z0 * cos - f.x * sin;
@@ -194,11 +197,15 @@ addEventListener('pageshow', (e) => {
     const ready = Promise.race([Promise.all([window.landed, goal.decode(), document.fonts.ready]), new Promise((ok) => setTimeout(ok, 1500))]).catch(() => {});
     ready.then(async () => {
       const full = { left: 0, top: 0, width: innerWidth, height: innerHeight }, place = goal.getBoundingClientRect();
-      const move = { duration: 1000, easing: SWIFT, fill: 'both' };
-      veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, delay: 700, fill: 'both' });
+      // On the full-screen heroes the picture hardly moves: facts and squares come at
+      // once. In the printed layout it has a way to go, and the words follow it.
+      const near = !!goal.closest('.stage');
+      const move = near ? { duration: 480, easing: 'cubic-bezier(0.3, 0, 0.1, 1)', fill: 'both' } : { duration: 800, easing: 'cubic-bezier(0.5, 0, 0.15, 1)', fill: 'both' };
+      veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: near ? 300 : 400, delay: near ? 0 : 450, fill: 'both' });
       const limit = (ms) => new Promise((ok) => setTimeout(ok, ms));
-      await Promise.race([big.animate([box(full), box(place)], move).finished, limit(1700)]);
-      // Landed: the page's own picture is underneath, with whatever stands on it.
+      const moved = big.animate([box(full), box(place)], move).finished;
+      await Promise.race([near ? limit(200) : moved, limit(1500)]);
+      // The page's own picture is underneath, with whatever stands on it.
       await Promise.race([big.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, fill: 'both' }).finished, limit(700)]);
       big.remove(); veil.remove();
     });
@@ -370,7 +377,6 @@ if (deck) {
     const i = Math.round(at);
     if (i === now) return;
     now = i;
-    nav.classList.toggle('is-boxed', i > 0);
     $('[data-count]').textContent = `${i + 1} / ${slides.length}`;
     $('[data-title]').textContent = slides[i].dataset.name;
     prev.disabled = i === 0;
