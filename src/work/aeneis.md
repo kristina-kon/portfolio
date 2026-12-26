@@ -60,8 +60,8 @@ slides:
     name: The value proposition
     images:
       - { src: aeneis-type.webp, alt: "Sage green scarf with large cropped letters in ivory squares" }
-      - { src: aeneis-pouch.webp, alt: "Burgundy leather pouch with a zip and the Aeneis name in gold" }
-      - { src: aeneis-scrunchie.webp, alt: "Red silk scrunchie with a white bandana print" }
+      - { src: aeneis-stripes.webp, alt: "Ivory scarf with blue stripes, upright in the middle and level around it" }
+      - { src: aeneis-prisms.webp, alt: "Cream fringed scarf with nine geometric squares in ochre, brown, blue and black" }
     title: Confidence in quality and timeless style
     text: Our responsibly produced silk scarves, with a versatile and exclusive design, provide confidence in their quality and timeless styles.
   - layout: say
