@@ -53,18 +53,8 @@
   ],
   "offer": [
     {
-      "title": "Creative Concept Development",
-      "text": "How a brand looks, sounds and tells its story, from the first concept to creative direction.",
-      "items": [
-        "Semiotic/Brand Attributes Analysis",
-        "Creative Direction",
-        "Look & Feel Development",
-        "Visual Language & Storytelling",
-        "Communication Strategy"
-      ]
-    },
-    {
       "title": "Brand Strategy",
+      "art": "globe",
       "text": "Who a brand is for, what it stands for and where it sits in its market, grounded in research.",
       "items": [
         "Brand Audit",
@@ -74,6 +64,18 @@
         "Brand Positioning & Values",
         "Brand Mission",
         "Value Proposition & Tone-Of-Voice"
+      ]
+    },
+    {
+      "title": "Creative Concept Development",
+      "art": "hybrid",
+      "text": "How a brand looks, sounds and tells its story, from the first concept to creative direction.",
+      "items": [
+        "Semiotic/Brand Attributes Analysis",
+        "Creative Direction",
+        "Look & Feel Development",
+        "Visual Language & Storytelling",
+        "Communication Strategy"
       ]
     }
   ]

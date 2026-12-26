@@ -53,14 +53,23 @@ section: home
 
   <section class="block offer">
     <h2 class="big">what I offer</h2>
-    <div class="offer-grid">
-      {% for o in home.offer %}
-      <div>
-        <h3>{{ o.title }}</h3>
-        <p>{{ o.text }}</p>
-        <ul class="run">{% for i in o.items %}<li>{{ i }}</li>{% if not loop.last %} {% endif %}{% endfor %}</ul>
+    <div class="offer-box">
+      <div class="offer-tabs">
+        {% for o in home.offer %}<button type="button" data-label="{{ o.title }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ o.title }}</button>
+        {% endfor %}<i class="offer-mark"></i>
       </div>
-      {% endfor %}
+      <div class="offer-rail" data-rail tabindex="0" role="group" aria-label="What I offer">
+        {% for o in home.offer %}
+        <article class="offer-card">
+          <div class="offer-text">
+            <h3 class="sr">{{ o.title }}</h3>
+            <p>{{ o.text }}</p>
+            <ul>{% for i in o.items %}<li>{{ i }}</li>{% endfor %}</ul>
+          </div>
+          <div class="offer-art" style="--i:{{ loop.index0 }}"><img src="/assets/art/roundel-{{ o.art }}.webp" alt="" width="720" height="720" loading="lazy"></div>
+        </article>
+        {% endfor %}
+      </div>
     </div>
   </section>
 </main>

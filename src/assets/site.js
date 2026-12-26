@@ -94,7 +94,7 @@ if (floats) {
   const items = [...floats.querySelectorAll('.float')].map((el, i) => ({
     el, depth: +el.dataset.depth, px: 7 + ((i * 2.7) % 5), py: 8 + ((i * 3.9) % 6), phase: i * 1.9, wait: ((i * 7) % 11) * 55,
   }));
-  const aim = { x: 0, y: 0 }, at = { x: 0, y: 0 }, name = $('.hero-name');
+  const aim = { x: 0, y: 0 }, at = { x: 0, y: 0 };
   let W, H, start = null;
   let arriving = !still.matches && scrollY < innerHeight / 3 && !location.hash;
   const measure = () => {
@@ -112,9 +112,6 @@ if (floats) {
     const calm = s ** 4;
     at.x += (aim.x - at.x) * 0.06;
     at.y += (aim.y - at.y) * 0.06;
-    // The name only breathes: a slow drift, no orbit.
-    const ease = Math.min(1, gone / 3000), swell = ease * ease * (3 - 2 * ease) * Math.min(1, W / 1100);
-    name.style.transform = `translate3d(${(Math.sin(t / 4.7) * 11 * swell + at.x * -14 * calm).toFixed(2)}px, ${(Math.sin(t / 3.1 + 1) * 10 * swell + at.y * -9 * calm).toFixed(2)}px, 0)`;
     for (const f of items) {
       const z0 = (f.depth - 0.68) * W * 1.1;
       const x = f.x * cos + z0 * sin, z = z0 * cos - f.x * sin;
@@ -134,6 +131,20 @@ if (floats) {
     whileVisible(floats, draw);
     floats.addEventListener('pointermove', (e) => { aim.x = e.clientX / innerWidth - 0.5; aim.y = e.clientY / innerHeight - 0.5; });
   }
+}
+
+// ---- What I offer: two cards on a rail ----------------------------------
+const rail = $('[data-rail]');
+if (rail) {
+  const box = rail.parentElement, tabs = [...box.querySelectorAll('button')];
+  const follow = () => {
+    const at = rail.scrollLeft / rail.clientWidth;
+    box.style.setProperty('--at', at.toFixed(4));
+    tabs.forEach((t, i) => t.setAttribute('aria-pressed', i === Math.round(at)));
+  };
+  rail.addEventListener('scroll', follow, { passive: true });
+  new ResizeObserver(follow).observe(rail);
+  tabs.forEach((t, i) => t.addEventListener('click', () => rail.scrollTo({ left: i * rail.clientWidth, behavior: still.matches ? 'instant' : 'smooth' })));
 }
 
 // ---- From an image into its case -----------------------------------------
