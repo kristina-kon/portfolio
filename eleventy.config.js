@@ -1,6 +1,9 @@
+import { HtmlBasePlugin } from '@11ty/eleventy';
 import { build } from 'esbuild';
 
 export default function (config) {
+  // Puts pathPrefix in front of every link and picture in the pages.
+  config.addPlugin(HtmlBasePlugin);
   config.addPassthroughCopy('src/assets');
   config.addWatchTarget('src/assets');
   // The solid keys, with three.js, in a file of their own.
@@ -23,5 +26,6 @@ export default function (config) {
     if (open.length) console.log(`[todo] Text still to write on: ${open.join(', ')}`);
   });
 
-  return { dir: { input: 'src' }, markdownTemplateEngine: 'njk', htmlTemplateEngine: 'njk' };
+  // Where the site lives: / on its own domain, /portfolio/ on GitHub Pages.
+  return { pathPrefix: process.env.PATH_PREFIX || '/', dir: { input: 'src' }, markdownTemplateEngine: 'njk', htmlTemplateEngine: 'njk' };
 }

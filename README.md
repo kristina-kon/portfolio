@@ -51,6 +51,10 @@ The garden comes from the drawings Ramiro supplied, kept in `drawings/garden/`: 
 
 Earlier drawings are kept in `archive/illustrations/`: the project objects now replaced by photos, the first garden with the firebird, the third-round garden with sunflowers (`garden-round3.webp`), the fourth (`garden-round4.webp`), the fifth, at dusk (`garden-round5.webp`), the sixth (`garden-round6.webp`), the seventh, with the portrait bust (`garden-round7.webp`), and the eighth, the last one drawn by code (`garden-round8.webp`). `archive/photos/` keeps the first Tajmi pictures; the current ones come from tajmi.com. `archive/illustrations/cambrian-hero.webp` is the first Cambrian picture. `mockups/` holds ideas shown but not built. `archive/ideas/` keeps the keyhole markers and the key cursor.
 
+## Publishing
+
+`.github/workflows/pages.yml` builds the site and puts it on GitHub Pages at every push to `main`. In the repository, Settings > Pages > Source has to say "GitHub Actions". `PATH_PREFIX` tells the build where the site lives; the workflow fills it in, so nothing changes in the code when the site gets its own domain. Write links and pictures from the root (`/assets/...`): the build adds the prefix. In a `style` attribute use the `url` filter, and in scripts a relative path.
+
 ## Before launch
 
 - `cambrian-instagram.webp` and `cambrian-posts.webp` are only 952px wide and now open full screen from the hero: larger originals would be sharper.

@@ -82,7 +82,7 @@ if (keys.length) {
   const near = new IntersectionObserver((list) => {
     if (!list.some((e) => e.isIntersecting)) return;
     near.disconnect();
-    import('/js/keys3d.js').then((m) => m.start(keys)).catch(() => {});
+    import('../js/keys3d.js').then((m) => m.start(keys)).catch(() => {});
   }, { rootMargin: '900px' });
   keys.forEach((k) => near.observe(k));
 }
