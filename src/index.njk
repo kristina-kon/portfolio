@@ -56,7 +56,7 @@ section: home
     <div class="offer-box">
       <div class="offer-tabs">
         {% for o in home.offer %}<button type="button" data-label="{{ o.title }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ o.title }}</button>
-        {% endfor %}<i class="offer-mark"></i>
+        {% endfor %}
       </div>
       <div class="offer-rail" data-rail tabindex="0" role="group" aria-label="What I offer">
         {% for o in home.offer %}

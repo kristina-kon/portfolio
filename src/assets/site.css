@@ -128,29 +128,29 @@ a.project-link::after { content: ''; position: absolute; inset: 0; }
 .index-row:has(a):hover h2 { color: var(--brick); }
 .index-row:has(a):hover img { transform: scale(1.06) rotate(-5deg); }
 
-/* ---- Offer: two cards on a rail, each as wide as the box ---- */
+/* ---- Offer: two cards on a rail, each as wide as the box. The open tab and
+   its card are one sheet: no line between them ---- */
 .offer { padding-block: 160px 140px; }
 .offer-box { border: 1px solid var(--rule); }
-.offer-tabs { position: relative; display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--rule); }
-.offer-tabs button { padding: 32px clamp(20px, 4vw, 52px) 28px; text-align: left; font: 300 1.2444rem/1.25 var(--title); letter-spacing: -0.02em; transition: font-weight 0.3s; }
+.offer-tabs { display: grid; grid-template-columns: 1fr 1fr; }
+.offer-tabs button { padding: 30px 20px; text-align: center; border-bottom: 1px solid var(--rule); font: 300 1.2444rem/1.25 var(--title); letter-spacing: -0.02em; transition: font-weight 0.3s, border-color 0.3s; }
 .offer-tabs button + button { border-left: 1px solid var(--rule); }
-.offer-tabs button[aria-pressed=true] { font-weight: 700; }
+.offer-tabs button[aria-pressed=true] { font-weight: 700; border-bottom-color: transparent; }
 /* The bold word is always there, unseen, so nothing moves when the weight changes. */
 .offer-tabs button::after { content: attr(data-label); display: block; height: 0; overflow: hidden; visibility: hidden; font-weight: 700; }
 .offer-tabs button:focus-visible { outline-offset: -5px; }
-/* Tied to the rail: --at goes from 0 to 1 as the cards slide. */
-.offer-mark { position: absolute; left: 0; bottom: -2px; width: 50%; height: 3px; background: var(--brick); transform: translateX(calc(var(--at, 0) * 100%)); }
 .offer-rail { display: flex; overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .offer-rail::-webkit-scrollbar { display: none; }
 .offer-card { flex: none; width: 100%; scroll-snap-align: start; scroll-snap-stop: always; display: grid; grid-template-columns: 2fr 1fr; }
 .offer-text { padding: 44px clamp(20px, 4vw, 52px) 52px; }
 .offer-text p { max-width: 34em; }
 .offer-text ul { margin-top: 1.4em; }
-.offer-text li { position: relative; padding-left: 1em; }
+.offer-text li { position: relative; padding-left: 0.8em; font-size: clamp(1.15rem, 3vw, 1.8rem); line-height: 1.35; letter-spacing: -0.01em; }
 .offer-text li::before { content: '·'; position: absolute; left: 0.1em; font-weight: 700; }
 .offer-art { position: relative; overflow: hidden; }
-/* The roundel rolls along with its card. */
-.offer-art img { position: absolute; left: 14%; top: 50%; width: auto; height: 124%; max-width: none; translate: 0 -50%; rotate: calc((var(--i) - var(--at, 0)) * 100deg); }
+/* Clear of the top, where no line would explain a cut; it runs off the side and
+   the foot. --at goes from 0 to 1 with the rail, and the roundel rolls along. */
+.offer-art img { position: absolute; left: 4%; top: 12px; width: auto; height: 112%; max-width: none; rotate: calc((var(--i) - var(--at, 0)) * 100deg); }
 
 /* ---- Footer ---- */
 .footer { position: relative; height: 172px; overflow: hidden; border-top: 1px solid var(--rule); }
@@ -489,7 +489,7 @@ section.slide-words h2 { font-size: clamp(1.7778rem, 3.6vw, 3.0222rem); }
   .offer-tabs button { padding: 20px; font-size: 1rem; }
   .offer-card { grid-template-columns: 1fr; grid-template-rows: 1fr 190px; }
   .offer-text { padding: 28px 20px 24px; }
-  .offer-art img { left: auto; right: -14%; top: 0; width: 92%; height: auto; translate: none; }
+  .offer-art img { left: auto; right: -14%; top: 6px; width: 92%; height: auto; }
   .footer-row { grid-template-columns: 1fr auto; align-content: center; gap: 0 24px; }
   .footer-row > p:first-child { grid-column: 1 / -1; }
   .story-text { width: calc(100% - 24px); }
