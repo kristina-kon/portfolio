@@ -1,9 +1,8 @@
 ---
-layout: deck.njk
 title: Aeneis
 id: aeneis
 order: 3
-pageClass: case deck-page
+pageClass: deck-page
 description: Brand strategy, communication strategy and copywriting for Aeneis, a sustainable silk scarf brand from Paris.
 hero: /assets/photos/aeneis-campaign.webp
 heroAlt: Woman in a denim jacket and black neck scarf, arms spread along a sofa

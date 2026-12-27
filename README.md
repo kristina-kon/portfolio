@@ -34,11 +34,16 @@ The name is set in Fraunces, titles in Plus Jakarta Sans, text in Epilogue. "ÐŸÑ
 
 `{% todo "..." %}` marks text still to be written. It shows on the page, and the build lists every page that has one.
 
-## Three case study layouts
+## Case studies
 
-- `case.njk`, the default: one column of text. Used by Tajmi.
-- `deck.njk`: a story in full-screen slides. Used by Aeneis. Set `layout: deck.njk` and list the `slides` in the front matter; each has a `layout` of `scene`, `split`, `cards`, `centre`, `say`, `words` or `ending`. `draft: true` shows the "Placeholder text" label. Remove it when the copy is final.
-- `folio.njk`: a printed page, with big lines laid over the pictures (white where they cross one) and small notes in a narrow column. Used by Cambrian. Everything is in the front matter: a list of `sheets`, each with `say`, `pictures`, and if you like `side`, `close`, `notes`, `lists`, `traits` or `colours`. `cutout: true` is for a main picture without a background: it stands on the white page and the lines keep clear of it. `shape` arranges the pictures: `tall` (default), `pair`, `three` or `four`.
+All three cases are told in full-screen slides (`src/_includes/deck.njk`). The text and pictures are in the front matter of `src/work/*.md`: first the cover, then a list of `slides`. Each slide has a `name` for the bar at the bottom and a `layout`:
+
+- `scene`, `split`, `cards`, `centre`, `say` and `words`, first made for Aeneis.
+- `over`, `bleed`, `inset`, `stack`, `plate`, `loop`, `screens`, `palette`, `board` and `results`, after a printed magazine, first made for Cambrian and Tajmi. In `over` and `bleed` the title runs into the picture and turns white where it does, so use a dark picture.
+
+What each one looks like is described at the top of `deck.njk`. `draft: true` on a case shows the "Placeholder text" label.
+
+The earlier layouts, a column of text (Tajmi) and a printed page (Cambrian), are in the git history up to 4b82e62.
 
 ## Illustrations
 
@@ -46,8 +51,8 @@ The garden comes from the drawings Ramiro supplied, kept in `drawings/garden/`: 
 
 - `garden.mjs` prepares the scene. By comparing the two pictures it cuts out each object exactly as it stands, behind the ivy and flowers in front of it, so it can light up on its own. It also writes `src/_data/spots.json`, the place of each clickable thing; don't edit that file by hand. To replace a drawing, keep its file name; if an object moves, change its place in `PLACES`.
 - `door.mjs` draws the painted doors (an orange tree by moonlight, the moon shared by both leaves), the hinges and the plate for the key, in the manner of the garden drawings; `print.mjs` gives them night light and grain. The doors use the same `frame.svg` as the story above them. The earlier doors, with the firebird, are in `archive/ideas/door-firebird.mjs`.
-- `roundels.mjs` cuts the four watercolour roundels Ramiro supplied (`drawings/roundels.webp`) off their paper for "why me": clover (global adapter), two lilies (bridge), yellow pods (creator), the blue and orange flower (hybrid). The yellow one also stands beside a case's results. A redrawn set in pen and flat colour is in `archive/ideas/roundels-ink.mjs`.
-- `keys.mjs` draws the key to the garden, and `monogram.mjs` its scrollwork, enamel and K. `keys3d.js` casts it in worn gold with three.js; the build bundles it into `/js/keys3d.js`, and it loads only when the key comes near the screen. Without WebGL the flat key stays. The shapes of the four small keys once used in "why me" are still in `keys.mjs`.
+- `roundels.mjs` cuts the four watercolour roundels Ramiro supplied (`drawings/roundels.webp`) off their paper: clover, two lilies, yellow pods, the blue and orange flower. They are not on the site at present: "what I offer" shows two of the small keys instead. A redrawn set in pen and flat colour is in `archive/ideas/roundels-ink.mjs`.
+- `keys.mjs` draws the key to the garden, and `monogram.mjs` its scrollwork, enamel and K. `keys3d.js` casts it in worn gold with three.js; the build bundles it into `/js/keys3d.js`, and it loads only when the key comes near the screen. Without WebGL the flat key stays. The four small keys of "why me" (silver, copper, bronze, iron) are made the same way.
 
 Earlier drawings are kept in `archive/illustrations/`: the project objects now replaced by photos, the first garden with the firebird, the third-round garden with sunflowers (`garden-round3.webp`), the fourth (`garden-round4.webp`), the fifth, at dusk (`garden-round5.webp`), the sixth (`garden-round6.webp`), the seventh, with the portrait bust (`garden-round7.webp`), and the eighth, the last one drawn by code (`garden-round8.webp`). `archive/photos/` keeps the first Tajmi pictures; the current ones come from tajmi.com. `archive/illustrations/cambrian-hero.webp` is the first Cambrian picture. `mockups/` holds ideas shown but not built. `archive/ideas/` keeps the keyhole markers and the key cursor.
 
@@ -57,12 +62,14 @@ Earlier drawings are kept in `archive/illustrations/`: the project objects now r
 
 ## Before launch
 
+- Cambrian's lettering on the identity slide (`src/_includes/art/word-cambrian.svg`) is drawn from Helvetica Neue, the later name of Neue Haas Grotesk; replace it with the word set in the licensed font. The three `tajmi-pack` pictures are only 260px wide.
+- `tajmi-cloth.webp` is only 780px wide and `object-tajmi.webp` and `object-cambrian.webp`, now shown large, 400px: larger originals would be sharper.
 - `cambrian-instagram.webp` and `cambrian-posts.webp` are only 952px wide and now open full screen from the hero: larger originals would be sharper.
 - Cambrian: two home hero pictures of the glass discs (`cambrian-spine`, `cambrian-discs`) are still cut from the 1920px slides; replace them with originals. Check the rights to the research images and to the roundels.
 - Write the fountain's side project in `src/_data/garden.json` (remove `todo`), and confirm the other five texts.
 - Add a photo for Yuma, and larger originals of the three object photos (they are 400px).
 - Review the two short intros under "what I offer". They replaced lorem ipsum and are drafts.
-- Replace the photos with originals. The portraits and Tajmi photos were cropped from the sketches at 1x. The Tajmi hero is already the good one.
+- Replace the photos with originals. The portraits and Tajmi photos were cropped from the sketches at 1x.
 - Confirm usage rights for the Tajmi photos and for the Aeneis photos, which come from aeneis-paris.com.
 
 Fonts: Fraunces, Plus Jakarta Sans, Epilogue and Manrope, all under the SIL Open Font License.

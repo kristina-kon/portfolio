@@ -60,12 +60,10 @@
 {{ content | safe }}
 {% if section == 'work' %}<script>
 // The image the visitor chose is the hero of the case, also after a reload.
-{ const h = history.state?.into, hero = document.querySelector('.stage-hero > img, .sheet-pics img');
+{ const h = history.state?.into, hero = document.querySelector('.stage-hero > img');
   if (h && hero) {
-    hero.removeAttribute('width'); hero.removeAttribute('height');
     hero.src = h.src; hero.alt = h.alt; hero.style.objectPosition = h.pos;
-    const pics = hero.closest('.sheet-pics');
-    if (pics) pics.className = `sheet-pics ${h.as || ''}`;
+    hero.className = h.as || '';
   } }
 </script>{% endif %}
 {% if not bare %}

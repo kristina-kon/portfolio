@@ -184,7 +184,7 @@ addEventListener('pageshow', (e) => {
   $('.is-leaving')?.classList.remove('is-leaving');
 });
 {
-  const big = $('html > .into'), goal = $('.stage-hero > img, .sheet-pics img');
+  const big = $('html > .into'), goal = $('.stage-hero > img');
   if (big && (!goal || still.matches)) big.remove();
   else if (big) {
     const paper = getComputedStyle(document.body).backgroundColor;
@@ -196,14 +196,11 @@ addEventListener('pageshow', (e) => {
     const ready = Promise.race([Promise.all([window.landed, goal.decode(), document.fonts.ready]), new Promise((ok) => setTimeout(ok, 1500))]).catch(() => {});
     ready.then(async () => {
       const full = { left: 0, top: 0, width: innerWidth, height: innerHeight }, place = goal.getBoundingClientRect();
-      // On the full-screen heroes the picture hardly moves: facts and squares come at
-      // once. In the printed layout it has a way to go, and the words follow it.
-      const near = !!goal.closest('.stage');
-      const move = near ? { duration: 480, easing: 'cubic-bezier(0.3, 0, 0.1, 1)', fill: 'both' } : { duration: 800, easing: 'cubic-bezier(0.5, 0, 0.15, 1)', fill: 'both' };
-      veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: near ? 300 : 400, delay: near ? 0 : 450, fill: 'both' });
+      // The picture hardly moves: facts and squares come at once.
+      veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'both' });
       const limit = (ms) => new Promise((ok) => setTimeout(ok, ms));
-      const moved = big.animate([box(full), box(place)], move).finished;
-      await Promise.race([near ? limit(200) : moved, limit(1500)]);
+      big.animate([box(full), box(place)], { duration: 480, easing: 'cubic-bezier(0.3, 0, 0.1, 1)', fill: 'both' });
+      await limit(200);
       // The page's own picture is underneath, with whatever stands on it.
       await Promise.race([big.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, fill: 'both' }).finished, limit(700)]);
       big.remove(); veil.remove();
@@ -346,6 +343,8 @@ function squares(root) {
   };
   const play = () => { clearTimeout(timer); if (on && !still.matches) timer = setTimeout(beat, 1200); };
   new ResizeObserver(() => { layout(); play(); }).observe(stage);
+  // The facts can take another line once their font is in.
+  document.fonts.ready.then(layout);
   new IntersectionObserver(([e]) => { on = e.isIntersecting; play(); }).observe(root);
 }
 document.querySelectorAll('[data-squares]').forEach(squares);
@@ -359,7 +358,7 @@ if (deck) {
   let now = -1, turning = 0, before = 0;
   // Everything that slides in, in reading order. Full-bleed pictures stay put.
   for (const s of slides) {
-    s.querySelectorAll('.slide-text > :not(ul, dl), .slide-cards figure, .slide-centre figure, .slide-say figure, .slide-ending figure, .slide-bullets > li, .slide-words > li, .slide-results > div, .next > *').forEach((el, i) => { el.dataset.in = ''; el.style.setProperty('--i', i); });
+    s.querySelectorAll('.slide-text > :not(.slide-bullets, .slide-words, .slide-results), .slide-cards figure, .slide-centre figure, .slide-say figure, .slide-bullets > li, .slide-words > li, .slide-plate figure, .slide-inset figure + figure, .slide-stack figure, .slide-screens figure, .slide-board figure, .slide-logo, .slide-strips img, .slide-word, ul.slide-results > li, .next > *').forEach((el, i) => { el.dataset.in = ''; el.style.setProperty('--i', i); });
   }
   deck.classList.add('is-live');
   const update = () => {
@@ -442,21 +441,19 @@ if (deck) {
 }
 
 // ---- Lines that cross a picture ------------------------------------------
-// White where a line lies over the picture, dark on the paper: a white copy of
+// White where a title lies over the picture, dark on the paper: a white copy of
 // the words, cut to the picture's edges.
-for (const say of document.querySelectorAll('.sheet-tall .sheet-say, .sheet-four .sheet-say')) {
-  const pic = say.parentElement.querySelector('figure');
-  if (pic.closest('.is-cutout, .is-wide')) continue;
+for (const title of document.querySelectorAll('.slide-over h2, .slide-bleed h2')) {
+  const pic = $('figure', title.closest('.slide'));
   const light = document.createElement('span');
   light.className = 'say-light';
   light.ariaHidden = 'true';
-  light.innerHTML = say.innerHTML;
-  say.append(light);
-  say.classList.add('is-cut');
+  light.innerHTML = title.innerHTML;
+  title.append(light);
   const cut = () => {
-    const a = say.getBoundingClientRect(), b = pic.getBoundingClientRect();
+    const a = title.getBoundingClientRect(), b = pic.getBoundingClientRect();
     light.style.clipPath = `inset(${b.top - a.top}px ${a.right - b.right}px ${a.bottom - b.bottom}px ${b.left - a.left}px)`;
   };
   new ResizeObserver(cut).observe(pic);
-  new ResizeObserver(cut).observe(say);
+  new ResizeObserver(cut).observe(title);
 }

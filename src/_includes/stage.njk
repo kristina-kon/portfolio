@@ -1,6 +1,6 @@
 {# Hero and facts, together exactly one screen tall. #}
 <header class="stage">
-  <div class="stage-hero" data-squares><img src="{{ hero }}" alt="{{ heroAlt }}"{% if heroPos %} style="object-position:{{ heroPos }}"{% endif %}></div>
+  <div class="stage-hero" data-squares><img src="{{ hero }}" alt="{{ heroAlt }}"{% if heroAs %} class="{{ heroAs }}"{% endif %}{% if heroPos %} style="object-position:{{ heroPos }}"{% endif %}></div>
   <div class="stage-facts">
     <h1>{{ title }}</h1>
     <dl>

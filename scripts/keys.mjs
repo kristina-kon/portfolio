@@ -18,20 +18,25 @@ const at = (cx, cy, r, deg) => { const [x, y] = pol(r, (deg * Math.PI) / 180); r
 // The loops only: each says what the text beside it says. Stem and bit are
 // added below, flat for print and turned in keys3d.js.
 export const heads = {
-  // Global adapter: a globe on its stand. In 3D the globe is round (GLOBE).
+  // Global adapter: a globe on its stand, flat like a medal.
   global() {
     const { x, y, r, tilt } = GLOBE, arm = Array.from({ length: 28 }, (_, i) => at(x, y, r + 15, tilt - 90 - i * 7.52));
     const wire = ring(x, y, r, 6) + ring(x, y, r * 0.42, 4.5, r) + [-0.5, 0, 0.5].map((k) => { const w = r * Math.sqrt(1 - k * k); return line(`M${n(x - w)} ${n(y + k * r)}Q${x} ${n(y + k * r + 12)} ${n(x + w)} ${n(y + k * r)}`, 4.5); }).join('');
-    return `<g data-globe="" transform="rotate(${tilt} ${x} ${y})">${wire}</g>` + line('M' + arm.map((p) => p.map(n).join(' ')).join('L'), 8) + [tilt - 90, tilt + 90].map((a) => dot(...at(x, y, r + 7.5, a), 8)).join('') + line(`M${x} ${y + r + 15}V180`, 9);
+    return `<g transform="rotate(${tilt} ${x} ${y})">${wire}</g>` + line('M' + arm.map((p) => p.map(n).join(' ')).join('L'), 8) + [tilt - 90, tilt + 90].map((a) => dot(...at(x, y, r + 7.5, a), 8)).join('') + line(`M${x} ${y + r + 15}V180`, 9);
   },
-  // Bridge between creativity and technology: one gesture in two languages, a
-  // free curl and a square one, with a span from the one to the other
+  // Bridge between creativity and technology: a stone footbridge from a
+  // garden, one high arch over water; the ripples gather into the stem
   bridge() {
-    const free = Array.from({ length: 60 }, (_, i) => { const t = i / 59, a = 90 + t * 610, r = 41 - 31 * t ** 0.9; return at(40, 84, r, a).map(n).join(' '); });
-    return line(`M80 180V158C80 138 62 126 40 125L${free.join('L')}`, 7)
-      + line('M80 160L98 125L158 125L158 44L88 44L88 107L141 107L141 61L105 61L105 90L122 90L122 78', 7)
-      + line('M38 54C40 6 116 -4 122 44', 6) + dot(122, 76, 8) + dot(80, 158, 8.5)
-      + `<g transform="translate(48 86) rotate(-38)">${solid('M-13 0C-6 -10 6 -10 14 0C6 10 -6 10 -13 0Z')}</g>`;
+    const X = 80, Y = 116, R = 43, half = 76, deck = (d) => Y - 12 - 55 * Math.cos((d / half) * (Math.PI / 2)) ** 1.3;
+    const run = (w, f) => Array.from({ length: 41 }, (_, i) => { const d = (i / 20 - 1) * w; return `${n(X + d)} ${n(f(d))}`; }).join('L');
+    const arc = (r, a, b) => Array.from({ length: 25 }, (_, i) => at(X, Y, r, a + ((b - a) * i) / 24).map(n).join(' ')).join('L');
+    // walls, then the stones of the arch, held by a wire behind their joints
+    let s = solid(`M${run(half, deck)}L${X + half} ${Y}L${arc(R + 15, 0, -180)}L${X - half} ${Y}Z`) + line(`M${arc(R + 10, 0, -180)}`, 5);
+    for (let i = 0; i < 9; i++) s += solid(`M${arc(R, -i * 20 - 1.6, -i * 20 - 18.4)}L${arc(R + 11.5, -i * 20 - 18.4, -i * 20 - 1.6)}Z`);
+    s += line(`M${run(70, (d) => deck(d) - 21)}`, 5);
+    for (const d of [-70, -47, -24, 0, 24, 47, 70]) s += line(`M${X + d} ${n(deck(d) - 21)}V${n(deck(d) + 3)}`, 4.5) + dot(X + d, deck(d) - 23, 6);
+    for (const [y, w] of [[132, 52], [146, 36], [160, 21]]) s += line(`M${X - w} ${y}Q${X - w / 2} ${y - 7} ${X} ${y}Q${X + w / 2} ${y + 7} ${X + w} ${y}`, 5);
+    return s + line(`M${X - half + 2} ${Y}H${X + half - 2}`, 6) + line(`M${X} ${Y}V180`, 8);
   },
   // Creator of strategies that work: a labyrinth, and the way to its heart
   works() {
@@ -51,7 +56,7 @@ export const heads = {
     return s + line(`M80 ${111}V180`, 8);
   },
 };
-export const GLOBE = { x: 80, y: 84, r: 57, tilt: 23 };
+const GLOBE = { x: 80, y: 84, r: 57, tilt: 23 };
 
 // ---- The main key, flat. It hangs, bow up. ------------------------------
 function mainKey(small = false) {

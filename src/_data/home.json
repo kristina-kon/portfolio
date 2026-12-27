@@ -1,22 +1,22 @@
 {
   "why": [
     {
-      "art": "globe",
+      "key": "global",
       "title": "Global adapter",
       "text": "I help brands find common ground with diverse audiences and cultures."
     },
     {
-      "art": "bridge",
+      "key": "bridge",
       "title": "Bridge between creativity and technology",
       "text": "I translate complex products and ideas into language that’s clear to clients and users."
     },
     {
-      "art": "works",
+      "key": "works",
       "title": "Creator of strategies that work",
       "text": "The projects I lead aren’t just beautiful ideas, they are practical solutions that deliver real results."
     },
     {
-      "art": "hybrid",
+      "key": "hybrid",
       "title": "Hybrid expert",
       "text": "I combine analytics, branding and management to create comprehensive solutions."
     }
@@ -54,7 +54,7 @@
   "offer": [
     {
       "title": "Brand Strategy",
-      "art": "works",
+      "key": "works",
       "text": "Who a brand is for, what it stands for and where it sits in its market, grounded in research.",
       "items": [
         "Brand Audit",
@@ -68,7 +68,7 @@
     },
     {
       "title": "Creative Concept Development",
-      "art": "hybrid",
+      "key": "hybrid",
       "text": "How a brand looks, sounds and tells its story, from the first concept to creative direction.",
       "items": [
         "Semiotic/Brand Attributes Analysis",

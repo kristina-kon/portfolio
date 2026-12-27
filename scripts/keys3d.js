@@ -4,10 +4,9 @@
 import {
   ACESFilmicToneMapping, BoxGeometry, CatmullRomCurve3, Color, DirectionalLight, ExtrudeGeometry, Group,
   LatheGeometry, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, PMREMGenerator, Scene, SphereGeometry,
-  TorusGeometry, TubeGeometry, Vector2, Vector3, WebGLRenderer, Path, Shape,
+  TubeGeometry, Vector2, Vector3, WebGLRenderer, Path, Shape,
 } from 'three';
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
-import { GLOBE } from './keys.mjs';
 import { BEADS, ENAMEL, STROKES, width } from './monogram.mjs';
 import { mergeGeometries, toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
@@ -58,7 +57,7 @@ function smallKey(name, svg) {
   const { paths } = new SVGLoader().parse(svg);
   paths.forEach((path, i) => {
     const node = path.userData.node, st = path.userData.style;
-    if (node.hasAttribute('data-turned') || node.parentNode.hasAttribute('data-globe')) return;
+    if (node.hasAttribute('data-turned')) return;
     const box = path.subPaths, bump = (i % 9) * 0.35;
     if (st.stroke && st.stroke !== 'none' && st.fill === 'none') {
       const w = Math.max(2.1, st.strokeWidth * 0.62), wire = (p) => { if (p.length === 2) p.splice(1, 0, p[0].clone().lerp(p[1], 0.5)); return new TubeGeometry(new CatmullRomCurve3(p.map((q) => V(q.x, q.y))), Math.max(8, p.length * 2), w, 10); };
@@ -78,13 +77,6 @@ function smallKey(name, svg) {
     const bit = node.hasAttribute('data-bit');
     for (const s of SVGLoader.createShapes(path)) (bit ? b : a).push(cut(s, bit ? 9 : 11 + bump, bit ? 1.5 : 2.4, bit ? -4 : 0));
   });
-  // the globe is round: meridians and parallels, turned to the tilt of its axis
-  if (name === 'global') {
-    const { x, y, r, tilt } = GLOBE, hoop = (R, w) => new TorusGeometry(R, w, 8, 56), globe = [];
-    for (let i = 0; i < 4; i++) globe.push(hoop(r, i ? 1.7 : 2.6).rotateY((i * Math.PI) / 4));
-    for (const k of [-0.5, 0, 0.5]) globe.push(hoop(r * Math.sqrt(1 - k * k), k ? 1.7 : 2.6).rotateX(Math.PI / 2).translate(0, k * r, 0));
-    b.push(join(globe).rotateZ((tilt * Math.PI) / 180).translate(x, y, 0));
-  }
   // drawings run downwards; turn them over
   const flip = (g) => { g.applyMatrix4(new Matrix4().makeScale(1, -1, 1)); const p = g.attributes.position, q = g.attributes.normal; for (let i = 0; i < p.count; i += 3) for (const at of [p, q]) { const [x, y, z] = [at.getX(i), at.getY(i), at.getZ(i)]; at.setXYZ(i, at.getX(i + 1), at.getY(i + 1), at.getZ(i + 1)); at.setXYZ(i + 1, x, y, z); } return g.translate(-80, 0, 0); };
   const metal = [flip(join(a)), flip(join(b))];

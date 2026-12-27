@@ -3,26 +3,57 @@ layout: base.njk
 section: work
 bare: true
 ---
-{# The alternative case study: a story told in full-screen slides.
+{# A case study: a story told in full-screen slides.
    Each slide in the front matter names its layout:
-   scene  - full-bleed picture, one line of text
-   split  - picture beside text, or beside a list of items
-   cards  - text with a row of pictures
-   centre - up to three small pictures above text, in the middle of the slide
-   say    - one large sentence, picture optional
-   words  - two pictures and a list of what a brand is, and is not
-   ending - results #}
+   scene    - full-bleed picture, one line of text; big: true for a key line
+   split    - picture beside text, or beside a list of items
+   cards    - text with a row of pictures; wide: true for screens
+   centre   - up to three small pictures above text, in the middle of the slide
+   say      - one large sentence, picture optional
+   words    - two pictures and a list of what a brand is, and is not
+   After a printed magazine:
+   over     - a big title that runs into a standing picture, text in columns
+   bleed    - a wide picture in the corner, the title crossing its edge
+   inset    - a picture lying on another picture, text in columns
+   stack    - two pictures one above the other, text in columns
+   plate    - a sentence, and one object on tinted paper
+   loop     - short words running round a track, the title in its middle
+   screens  - text beside one tall screen and two wide ones
+   palette  - a brand's colours, large, with its lettering (word)
+   board    - logo, pictures and small colours, beside a long page in strips
+   results  - cards one under the other, beside a picture #}
 <main id="main" class="deck" data-deck tabindex="0" aria-label="{{ title }} case study, slides">
   <section class="slide slide-cover" data-name="Intro">{% include "stage.njk" %}</section>
   {% for s in slides %}
-  <section class="slide slide-{{ s.layout }}{% if s.dark %} is-dark{% endif %}{% if s.flip %} is-flip{% endif %}" data-name="{{ s.name }}">
+  <section class="slide slide-{{ s.layout }}{% if s.dark %} is-dark{% endif %}{% if s.flip %} is-flip{% endif %}{% if s.wide %} is-wide{% endif %}{% if s.big %} is-big{% endif %}" data-name="{{ s.name }}">
     {% if s.images %}<div class="slide-pics">{% for i in s.images %}<figure><img src="/assets/photos/{{ i.src }}" alt="{{ i.alt }}"{% if i.pos %} style="object-position:{{ i.pos }}"{% endif %}></figure>{% endfor %}</div>{% endif %}
+    {% if s.word %}<div class="slide-word">{% set art = "art/word-" + s.word + ".svg" %}{% include art %}<p>{{ s.font }}</p></div>{% endif %}
+    {% if s.logo %}<img class="slide-logo" src="/assets/photos/{{ s.logo.src }}" alt="{{ s.logo.alt }}">{% endif %}
+    {% if s.strips %}<div class="slide-strips">{% for i in s.strips %}<img src="/assets/photos/{{ i.src }}" alt="{{ i.alt }}">{% endfor %}</div>{% endif %}
+    {% if s.colours %}<ul class="slide-colours">{% for c in s.colours %}<li style="background:{{ c.fill or c.name }}{% if c.dark %};color:#fff{% endif %}">{{ c.name }}</li>{% endfor %}</ul>{% endif %}
+    {% if s.key %}<ul class="loop-key">{% for k in s.key %}<li><i style="background:{{ k.tone }}"></i>{{ k.text }}</li>{% endfor %}</ul>{% endif %}
+    {% if s.loop %}
+    {# The words go round clockwise: along the top, the right end, back along
+       the foot, the left end. Four or fewer share the track without ends. On
+       phones the track stands upright (--mc, --mr). #}
+    {% set n = s.loop.length %}{% set ends = n > 4 %}{% set k = (n - 2) / 2 if ends else n / 2 %}
+    <ul class="loop" style="--k:{{ k }}">
+      {% for w in s.loop %}{% set i = loop.index0 %}
+      {% if i < k %}{% set at = 'top' %}{% set c = i + 1 %}
+      {% elif ends and i == k %}{% set at = 'right' %}{% set c = 0 %}
+      {% elif ends and i == n - 1 %}{% set at = 'left' %}{% set c = 0 %}
+      {% else %}{% set at = 'foot' %}{% set c = (n - 1 - i) if ends else (n - i) %}{% endif %}
+      <li class="at-{{ at }}" style="--c:{{ c }};--i:{{ i }};background:{{ w.tone }}{% if w.light %};color:#fff{% endif %}"><span>{{ w.word }}</span></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
     <div class="slide-text">
       <h2>{{ s.title }}</h2>
       {% if s.text %}{% if s.text is string %}<p>{{ s.text }}</p>{% else %}{% for p in s.text %}<p>{{ p }}</p>{% endfor %}{% endif %}{% endif %}
       {% if s.words %}<ul class="slide-words">{% for w in s.words %}<li><strong>{{ w.is }}</strong> {{ w.not }}</li>{% endfor %}</ul>{% endif %}
       {% if s.items %}<ul class="slide-bullets">{% for i in s.items %}<li>{{ i }}</li>{% endfor %}</ul>{% endif %}
-      {% if s.results %}<dl class="slide-results">{% for r in s.results %}<div><dt>{{ r.label }}</dt><dd>{{ r.figure }}</dd></div>{% endfor %}</dl>{% endif %}
+      {% if s.cards %}<ul class="slide-results">{% for c in s.cards %}<li><span>{{ c.text }}</span> <strong>{{ c.head }}</strong></li>{% endfor %}</ul>{% endif %}
+      {% if s.note %}<p class="loop-note">{{ s.note }}</p>{% endif %}
     </div>
   </section>
   {% endfor %}

@@ -19,11 +19,6 @@ export default function (config) {
   config.addWatchTarget('scripts/keys3d.js');
   config.on('eleventy.after', ({ directories }) => build({ entryPoints: ['scripts/keys3d.js'], outfile: `${directories.output}js/keys3d.js`, bundle: true, minify: true, format: 'esm', target: 'es2022', logLevel: 'error' }));
 
-  // Case study building blocks, used inside the markdown files.
-  config.addShortcode('tags', (...items) => `<ul class="traits">${items.map((t) => `<li>${t}</li>`).join('')}</ul>`);
-  config.addShortcode('wide', (src, alt) => `<figure class="wide"><img src="/assets/photos/${src}" alt="${alt}" loading="lazy"></figure>`);
-  config.addShortcode('trio', (images, caption = '') =>
-    `<figure class="wide trio"><div>${images.map(([src, alt]) => `<img src="/assets/photos/${src}" alt="${alt}" loading="lazy">`).join('')}</div>${caption ? `<figcaption>${caption}</figcaption>` : ''}</figure>`);
   // Text still to be written. Shows on the page so nothing slips through.
   config.addShortcode('todo', (text) => `<p class="todo"><b>To write</b> ${text}</p>`);
 

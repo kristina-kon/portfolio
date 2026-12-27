@@ -17,7 +17,7 @@ section: home
 <main id="main">
   <section class="intro" id="about">
     <div class="intro-in">
-      <img src="/assets/photos/kristina-home.webp" width="974" height="964" alt="Portrait of Kristina, with long auburn hair, smiling slightly">
+      <img src="/assets/photos/kristina-wall.webp" width="2000" height="694" alt="Portrait of Kristina, with straight brown hair to the shoulders, smiling slightly">
       <div>
         <h2><span lang="ru">Привет!</span> I’m Kristina</h2>
         <p>I transform complex ideas into emotionally compelling brand narratives that serve design and business strategy</p>
@@ -30,8 +30,8 @@ section: home
     <h2 class="big">why me</h2>
     <div class="why-grid">
       {% for item in home.why %}
-      <div class="why-item">
-        <img class="why-art" src="/assets/art/roundel-{{ item.art }}.webp" alt="" width="560" height="560" loading="lazy">
+      <div class="why-item" data-key-area>
+        <span class="why-key" data-key3d="{{ item.key }}">{% set art = "art/key-" + item.key + ".svg" %}{% include art %}</span>
         <div><h3>{{ item.title }}</h3><p>{{ item.text }}</p></div>
       </div>
       {% endfor %}
@@ -66,7 +66,7 @@ section: home
             <p>{{ o.text }}</p>
             <ul>{% for i in o.items %}<li>{{ i }}</li>{% endfor %}</ul>
           </div>
-          <div class="offer-art" style="--i:{{ loop.index0 }}"><img src="/assets/art/roundel-{{ o.art }}.webp" alt="" width="720" height="720" loading="lazy"></div>
+          <div class="offer-art key-{{ o.key }}" data-key-area style="--i:{{ loop.index0 }}"><span data-key3d="{{ o.key }}">{% set art = "art/key-" + o.key + ".svg" %}{% include art %}</span></div>
         </article>
         {% endfor %}
       </div>
