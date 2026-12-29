@@ -78,21 +78,24 @@ if (keys.length) {
 // ---- Home hero: images arrive on an orbit, then float ------------------
 const floats = $('[data-floats]');
 if (floats) {
-  const LENGTH = 6200;
+  const LENGTH = 5200;
   const items = [...floats.querySelectorAll('.float')].map((el, i) => ({
     el, depth: +el.dataset.depth, px: 7 + ((i * 2.7) % 5), py: 8 + ((i * 3.9) % 6), phase: i * 1.9, wait: ((i * 7) % 11) * 55,
   }));
   const aim = { x: 0, y: 0 }, at = { x: 0, y: 0 };
   let W, H, start = null;
   let arriving = !still.matches && scrollY < innerHeight / 3 && !location.hash;
+  // The role waits until the images have passed.
+  if (arriving) floats.classList.add('is-arriving');
   const measure = () => {
     W = floats.clientWidth; H = floats.clientHeight;
-    for (const f of items) { f.x = f.el.offsetLeft + f.el.offsetWidth / 2 - W / 2; f.y = f.el.offsetTop + f.el.offsetHeight / 2 - H / 2; }
+    for (const f of items) { f.x = f.el.offsetLeft + f.el.offsetWidth / 2 - W / 2; f.y = f.el.offsetTop + f.el.offsetHeight / 2 - H / 2; f.side = Math.sign(f.y); f.half = f.el.offsetHeight / 2; }
   };
   const draw = (ms) => {
     start ??= ms;
     const t = still.matches ? 0 : ms / 1000, gone = ms - start;
     const s = arriving ? Math.min(1, gone / LENGTH) : 1;
+    if (s > 0.62) floats.classList.add('is-in');
     if (s === 1) arriving = false;
     // One turn around the middle of the hero: gathers speed, then a long settle.
     const turn = (1 - (1 - (1 - s ** 1.7) ** 2.6)) * -Math.PI * 2;
@@ -106,7 +109,8 @@ if (floats) {
       const k = (eye - z0) / (eye - z);
       const reach = (10 + f.depth * 16) * calm;
       const dx = x * k - f.x + Math.sin((t / f.px) * 2 + f.phase) * reach * 0.7 + at.x * f.depth * -46 * calm;
-      const dy = f.y * k - f.y + Math.cos((t / f.py) * 2 + f.phase) * reach + at.y * f.depth * -30 * calm - scrollY * f.depth * 0.22;
+      // Its size changes on the way round; the edge towards the name stays where it is.
+      const dy = f.side * f.half * (k - 1) + Math.cos((t / f.py) * 2 + f.phase) * reach + at.y * f.depth * -30 * calm + f.side * scrollY * f.depth * 0.22;
       f.el.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${k.toFixed(4)})`;
       f.el.style.zIndex = 100 + Math.round((z / W) * 90);
       f.el.style.opacity = arriving ? Math.max(0, Math.min(1, (gone - f.wait) / 380)) : 1;
@@ -164,7 +168,7 @@ for (const link of document.querySelectorAll('[data-into]')) {
     big.style.backgroundColor = tone;
     document.body.append(big);
     link.closest('.hero')?.classList.add('is-leaving');
-    const grown = big.animate([{ ...box(link.getBoundingClientRect()), objectPosition: '50% 50%' }, { ...box({ left: 0, top: 0, width: innerWidth, height: innerHeight }), objectPosition: look.pos }], { duration: 850, easing: SWIFT, fill: 'both' }).finished;
+    const grown = big.animate([{ ...box(link.getBoundingClientRect()), objectPosition: '50% 50%', borderRadius: '4px' }, { ...box({ left: 0, top: 0, width: innerWidth, height: innerHeight }), objectPosition: look.pos, borderRadius: '0px' }], { duration: 850, easing: SWIFT, fill: 'both' }).finished;
     // Never hold the visitor back if the browser is too busy to animate.
     await Promise.race([grown, new Promise((ok) => setTimeout(ok, 1400))]);
     try { sessionStorage.setItem('into', JSON.stringify({ path: link.pathname, src: img.getAttribute('src'), tone, ...look })); } catch { /* the case simply opens */ }

@@ -10,7 +10,7 @@ npm run build   # writes _site/
 
 ## The idea
 
-A modern fairy tale, told quietly. White pages, and behind a pair of painted doors a garden by moonlight, drawn after Ivan Bilibin's night forests: one flat, muted colour inside each ink line, foliage tangled out of the dark, light only on a few pale things.
+A modern fairy tale, told quietly. White pages, and behind a pair of night-blue doors a garden by moonlight, drawn after Ivan Bilibin's night forests: one flat, muted colour inside each ink line, foliage tangled out of the dark, light only on a few pale things.
 
 The doors stand under Kristina's story on the About page. Her key, with a K in its loop, hangs on a plain plate across the seam. It turns, the doors swing into the garden, and the garden grows to fill the screen. Six small rhombuses mark the things that open a page about Kristina.
 
@@ -47,10 +47,10 @@ The earlier layouts, a column of text (Tajmi) and a printed page (Cambrian), are
 
 ## Illustrations
 
-The garden comes from the drawings Ramiro supplied, kept in `drawings/garden/`: `complete.jpeg` is the finished picture, `background.jpeg` the same one without the objects, and each object is on its own as a `.webp`. The doors, keys and frames are drawn by code. `npm run draw` puts everything into `src/assets/art/` in a few seconds.
+The garden comes from the drawings Ramiro supplied, kept in `drawings/garden/`: `complete.jpeg` is the finished picture, `background.jpeg` the same one without the objects, and each object is on its own as a `.webp`. The doors and keys are drawn by code. `npm run draw` puts everything into `src/assets/art/` in a few seconds.
 
 - `garden.mjs` prepares the scene. By comparing the two pictures it cuts out each object exactly as it stands, behind the ivy and flowers in front of it, so it can light up on its own. It also writes `src/_data/spots.json`, the place of each clickable thing; don't edit that file by hand. To replace a drawing, keep its file name; if an object moves, change its place in `PLACES`.
-- `door.mjs` draws the painted doors (an orange tree by moonlight, the moon shared by both leaves), the hinges and the plate for the key, in the manner of the garden drawings; `print.mjs` gives them night light and grain. The doors use the same `frame.svg` as the story above them. The earlier doors, with the firebird, are in `archive/ideas/door-firebird.mjs`.
+- `door.mjs` draws the hinges of the doors and the plate for the key. The leaves are plain night blue. The painted doors, one with an orange tree and one with the firebird, are in `archive/ideas/`.
 - `roundels.mjs` cuts the four watercolour roundels Ramiro supplied (`drawings/roundels.webp`) off their paper: clover, two lilies, yellow pods, the blue and orange flower. They are not on the site at present: "what I offer" shows two of the small keys instead. A redrawn set in pen and flat colour is in `archive/ideas/roundels-ink.mjs`.
 - `keys.mjs` draws the key to the garden, and `monogram.mjs` its scrollwork, enamel and K. `keys3d.js` casts it in worn gold with three.js; the build bundles it into `/js/keys3d.js`, and it loads only when the key comes near the screen. Without WebGL the flat key stays. The four small keys of "why me" (silver, copper, bronze, iron) are made the same way.
 

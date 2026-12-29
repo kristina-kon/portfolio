@@ -75,19 +75,6 @@ export const objects = {
 };
 
 // ---- Ornament ---------------------------------------------------------
-// 9-slice frame: tulips and points between two rules, corners as rosettes.
-export function frame(ground, a, b) {
-  const T = 48, M = 96, size = T * 2 + M;
-  const side = `<rect width="${M}" height="${T}" fill="${ground}"/>` + [0, 48].map((x) =>
-    `<path d="M${x} 40L${x + 24} 12L${x + 48} 40Z" fill="${a}"/><path d="M${x + 24} 40C${x + 12} 34 ${x + 14} 26 ${x + 15} 21L${x + 20} 27L${x + 24} 18L${x + 28} 27L${x + 33} 21C${x + 34} 26 ${x + 36} 34 ${x + 24} 40Z" fill="${ground}"/><circle cx="${x}" cy="17" r="5" fill="${b}"/><circle cx="${x + 48}" cy="17" r="5" fill="${b}"/>`).join('') +
-    `<path d="M0 4H${M}M0 44H${M}" stroke="${a}" stroke-width="3"/>`;
-  const corner = `<rect width="48" height="48" fill="${ground}"/><rect x="4" y="4" width="40" height="40" fill="none" stroke="${a}" stroke-width="3"/>` + [0, 90, 180, 270].map((r) => `<path transform="rotate(${r} 24 24)" d="M24 24C16 18 17 12 24 8C31 12 32 18 24 24Z" fill="${a}"/>`).join('') + `<circle cx="24" cy="24" r="4.5" fill="${b}"/>`;
-  const at = (x, y, r, w, h, body) => `<g transform="translate(${x} ${y}) rotate(${r})">${body}</g>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">` +
-    at(T, 0, 0, 0, 0, side) + at(size, T, 90, 0, 0, side) + at(T + M, size, 180, 0, 0, side) + at(0, T + M, 270, 0, 0, side) +
-    [[0, 0], [T + M, 0], [0, T + M], [T + M, T + M]].map(([x, y]) => at(x, y, 0, 0, 0, corner)).join('') + '</svg>';
-}
-
 // Vines behind an illuminated initial; the letter itself is live text.
 export function initial() {
   const r = rng(12), c = ['#31493f', '#33456a'];

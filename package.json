@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "eleventy --serve --port=8321",
     "build": "eleventy",
-    "draw": "node scripts/garden.mjs & for p in door rest; do node scripts/draw.mjs $p & done; wait"
+    "draw": "node scripts/garden.mjs & node scripts/draw.mjs; wait"
   },
   "devDependencies": {
     "@11ty/eleventy": "^3.2.0",
